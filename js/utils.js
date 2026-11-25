@@ -118,6 +118,14 @@ function createAutocomplete(inputEl, suggestions, onSelect) {
   inputEl.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       dropdown.style.display = 'none';
+    } else if (e.key === 'Enter') {
+      const firstItem = dropdown.querySelector('.autocomplete-item');
+      if (dropdown.style.display !== 'none' && firstItem) {
+        const val = firstItem.dataset.value;
+        inputEl.value = val;
+        dropdown.style.display = 'none';
+        onSelect(val);
+      }
     }
   });
   

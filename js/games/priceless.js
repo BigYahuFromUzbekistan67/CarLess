@@ -42,10 +42,15 @@ const PriceLess = {
     await this.renderCarCard('right', this.rightCar, false); // price hidden
     
     // Setup buttons
-    document.getElementById('pl-pick-left').onclick = () => this.pickCar('left');
-    document.getElementById('pl-pick-right').onclick = () => this.pickCar('right');
+    const btnLeft = document.getElementById('pl-pick-left');
+    const btnRight = document.getElementById('pl-pick-right');
+    btnLeft.disabled = false;
+    btnRight.disabled = false;
+    btnLeft.onclick = () => this.pickCar('left');
+    btnRight.onclick = () => this.pickCar('right');
     
     document.getElementById('pl-feedback').textContent = '';
+    document.getElementById('pl-feedback').className = 'feedback';
   },
   
   async renderCarCard(side, car, showPrice) {
@@ -108,19 +113,19 @@ const PriceLess = {
       document.getElementById('pl-highscore').textContent = `Best: ${ScoreManager.getHighScore('priceless')}`;
       
       setTimeout(async () => {
-        // Winning car (picked side) moves to left, new car appears on right
-        // Left car always stays (with price visible), right becomes new
+        // Right car moves to Left (now with price visible, completing its 2nd round)
+        // Old left car leaves (it has been on screen for 2 rounds)
+        this.leftCar = this.rightCar;
         
-        if (side === 'right') {
-          // Right was more expensive, it becomes the new "left"
-          this.leftCar = this.rightCar;
+        // Get new right car (round 1 for this car, without price)
+        let available = CARS_DB.filter(c => !this.usedCarIds.includes(c.id));
+        if (available.length === 0) {
+          this.usedCarIds = [this.leftCar.id];
+          available = CARS_DB.filter(c => c.id !== this.leftCar.id);
         }
-        // else left was more expensive, leftCar stays as-is
         
-        // Get new right car
-        const [newCar] = getRandomCars(1, this.usedCarIds);
+        const newCar = available[Math.floor(Math.random() * available.length)];
         if (!newCar) {
-          // No more cars
           showResultScreen({
             gameId: 'priceless',
             gameName: 'PriceLess',
@@ -139,7 +144,7 @@ const PriceLess = {
         document.getElementById('pl-pick-right').disabled = false;
         
         await this.renderGame();
-        // Left car price should stay visible
+        // Left car price is revealed for the new round
         await this.revealPrice('left', this.leftCar);
       }, 1800);
       

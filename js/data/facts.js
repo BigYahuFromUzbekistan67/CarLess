@@ -251,6 +251,56 @@ const FACTS_DB = [
       "The Alfa Romeo Giulia Quadrifoglio's chassis was co-developed with Maserati using a shared platform."
     ],
     category: "performance"
+  },
+  {
+    id: 26, carId: 68, carName: "Rimac Nevera",
+    trueFact: "The Rimac Nevera can accelerate from 0 to 100 km/h in an astonishing 1.81 seconds, with four independent electric motors.",
+    falseFacts: [
+      "The Rimac Nevera uses a three-motor setup similar to the Tesla Model S Plaid.",
+      "The Rimac Nevera has a top speed limited to 320 km/h for battery safety.",
+      "The Rimac Nevera is built entirely on a modified Porsche Taycan platform."
+    ],
+    category: "performance"
+  },
+  {
+    id: 27, carId: 88, carName: "Lexus LFA",
+    trueFact: "The Lexus LFA's 4.8L V10 revs so quickly from idle to 9,000 RPM (0.6 seconds) that an analog tachometer could not keep up, necessitating a digital display.",
+    falseFacts: [
+      "The Lexus LFA was built with an aluminum monocoque co-developed with Aston Martin.",
+      "The Lexus LFA used a standard 6-speed manual transmission as its only gearbox choice.",
+      "The Lexus LFA was manufactured in over 2,500 units worldwide."
+    ],
+    category: "engineering"
+  },
+  {
+    id: 28, carId: 49, carName: "Dodge Viper ACR",
+    trueFact: "The Dodge Viper ACR produces nearly 1,000 kg of downforce at top speed thanks to its massive adjustable carbon fiber wing and aerodynamic diffuser.",
+    falseFacts: [
+      "The Dodge Viper ACR featured an active rear wing that functioned as an air brake.",
+      "The Dodge Viper ACR was powered by a supercharged 6.2-litre Hellcat V8 engine.",
+      "The Dodge Viper ACR used ceramic brakes borrowed from the Ferrari 458."
+    ],
+    category: "performance"
+  },
+  {
+    id: 29, carId: 101, carName: "Škoda Octavia RS TDI",
+    trueFact: "The Škoda Octavia RS TDI combines sports styling and suspension tuning with a high-torque 2.0 TDI engine capable of over 1,000 km on a single tank.",
+    falseFacts: [
+      "The Škoda Octavia RS TDI uses a twin-turbocharged 3.0-litre V6 diesel engine.",
+      "The Škoda Octavia RS TDI was only sold with a 6-speed manual gearbox.",
+      "The Škoda Octavia RS TDI is the only modern front-wheel drive car with rear-wheel steering."
+    ],
+    category: "powertrain"
+  },
+  {
+    id: 30, carId: 106, carName: "Volkswagen Touareg V10 TDI",
+    trueFact: "In 2006, a standard Volkswagen Touareg V10 TDI towed a 155-tonne Boeing 747 aircraft along a runway to prove its massive 750 Nm torque.",
+    falseFacts: [
+      "The Volkswagen Touareg V10 TDI was created specifically for the Paris-Dakar rally with 900 hp.",
+      "The Volkswagen Touareg V10 TDI was the first diesel car to win the 24 Hours of Le Mans.",
+      "The Volkswagen Touareg V10 TDI used two separate 5-cylinder petrol engines joined at the crankshaft."
+    ],
+    category: "history"
   }
 ];
 

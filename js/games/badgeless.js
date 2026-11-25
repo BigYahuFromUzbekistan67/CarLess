@@ -8,6 +8,8 @@ const BadgeLess = {
   totalRounds: 0,
   maxHintsShown: 0,
   originalImgElement: null,
+  usedLogoIds: [],
+  isTransitioning: false,
   
   PIXEL_LEVELS: [32, 16, 8, 4, 2], // pixelation decreases with wrong guesses
   HINTS_AFTER_GUESSES: 3,
@@ -22,10 +24,10 @@ const BadgeLess = {
   
   setupScreen() {
     document.querySelectorAll('.difficulty-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
+      btn.onclick = () => {
         const tier = parseInt(btn.dataset.tier);
         this.startGame(tier);
-      });
+      };
     });
   },
   
@@ -33,29 +35,51 @@ const BadgeLess = {
     this.currentDifficulty = tier;
     this.score = 0;
     this.totalRounds = 0;
+    this.usedLogoIds = [];
+    this.isTransitioning = false;
     this.nextRound();
   },
   
   nextRound() {
     this.wrongGuesses = 0;
     this.maxHintsShown = 0;
+    this.isTransitioning = false;
     
     const logos = getLogosByTier(this.currentDifficulty);
-    this.currentLogo = logos[Math.floor(Math.random() * logos.length)];
+    let available = logos.filter(l => !this.usedLogoIds.includes(l.id));
+    if (available.length === 0) {
+      // Keep last one excluded to avoid immediate repeat
+      const lastId = this.currentLogo ? this.currentLogo.id : null;
+      this.usedLogoIds = [];
+      available = logos.filter(l => l.id !== lastId);
+      if (available.length === 0) available = logos;
+    }
+    
+    this.currentLogo = available[Math.floor(Math.random() * available.length)];
+    this.usedLogoIds.push(this.currentLogo.id);
     this.totalRounds++;
     
-    Router.show('screen-badgeless');
+    if (Router.currentScreen !== 'screen-badgeless') {
+      Router.show('screen-badgeless');
+    }
     this.renderRound();
   },
   
   async renderRound() {
-    const screen = document.getElementById('screen-badgeless');
+    this.isTransitioning = false;
     
     // Reset UI
-    document.getElementById('bl-feedback').textContent = '';
-    document.getElementById('bl-feedback').className = 'feedback';
+    const feedback = document.getElementById('bl-feedback');
+    feedback.textContent = '';
+    feedback.className = 'feedback';
     document.getElementById('bl-hints').innerHTML = '';
-    document.getElementById('bl-answer-input').value = '';
+    
+    const input = document.getElementById('bl-answer-input');
+    input.value = '';
+    input.disabled = false;
+    document.getElementById('bl-submit').disabled = false;
+    document.getElementById('bl-skip').disabled = false;
+    
     document.getElementById('bl-wrong-count').textContent = `Wrong guesses: ${this.wrongGuesses}`;
     document.getElementById('bl-score').textContent = `Score: ${this.score}`;
     document.getElementById('bl-round').textContent = `Round ${this.totalRounds}`;
@@ -78,23 +102,61 @@ const BadgeLess = {
       
       img.onload = () => {
         this.applyDifficultyEffect(img);
+        this.applyTextMask();
       };
     } else {
       imgContainer.innerHTML = `<div class="no-image"><span>🏎️</span><p>${this.currentLogo.make}</p></div>`;
     }
     
     // Setup autocomplete
-    const input = document.getElementById('bl-answer-input');
     createAutocomplete(input, searchMakes, (val) => {
       input.value = val;
     });
     
     // Submit button
     document.getElementById('bl-submit').onclick = () => this.checkAnswer();
-    input.onkeydown = (e) => { if (e.key === 'Enter') this.checkAnswer(); };
+    input.onkeydown = (e) => { 
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        this.checkAnswer(); 
+      }
+    };
     
     // Skip button
     document.getElementById('bl-skip').onclick = () => this.skipRound();
+    input.focus();
+  },
+  
+  applyTextMask() {
+    // Remove existing mask if any
+    const existingMask = document.getElementById('bl-censor-mask');
+    if (existingMask) existingMask.remove();
+    
+    // Only apply mask if current logo has textMask definition and tier is 1 or 2
+    if (!this.currentLogo.textMask || this.currentDifficulty === 3) return;
+    
+    const container = document.getElementById('bl-image-container');
+    const mask = document.createElement('div');
+    mask.id = 'bl-censor-mask';
+    mask.className = 'logo-censor-mask';
+    
+    const tm = this.currentLogo.textMask;
+    if (tm.top) mask.style.top = tm.top;
+    if (tm.bottom) mask.style.bottom = tm.bottom;
+    if (tm.left) mask.style.left = tm.left;
+    if (tm.right) mask.style.right = tm.right;
+    if (tm.width) mask.style.width = tm.width;
+    if (tm.height) mask.style.height = tm.height;
+    
+    container.appendChild(mask);
+  },
+  
+  removeTextMask() {
+    const mask = document.getElementById('bl-censor-mask');
+    if (mask) {
+      mask.classList.add('hidden');
+      setTimeout(() => mask.remove(), 300);
+    }
   },
   
   applyDifficultyEffect(img) {
@@ -109,14 +171,6 @@ const BadgeLess = {
       const pixelLevel = this.PIXEL_LEVELS[Math.min(this.wrongGuesses, this.PIXEL_LEVELS.length - 1)];
       
       if (pixelLevel > 2) {
-        // Apply CSS pixelation
-        const scale = 1 / pixelLevel;
-        img.style.imageRendering = 'pixelated';
-        img.style.transform = `scale(${scale})`;
-        img.style.transformOrigin = 'center';
-        img.style.width = `${100 / scale}%`;
-        
-        // Use canvas for true pixelation
         const canvas = document.createElement('canvas');
         canvas.id = 'bl-logo-img';
         canvas.className = 'logo-image';
@@ -140,7 +194,6 @@ const BadgeLess = {
       // Color bar only
       img.style.display = 'none';
       
-      // Try to extract colors after a small delay
       setTimeout(() => {
         try {
           const colors = extractColors(img);
@@ -152,7 +205,6 @@ const BadgeLess = {
           renderColorBar(colors, colorBar);
           container.appendChild(colorBar);
         } catch(e) {
-          // CORS issue fallback
           container.innerHTML += `<p class="color-bar-fallback">Color analysis unavailable for this logo</p>`;
         }
       }, 100);
@@ -160,6 +212,8 @@ const BadgeLess = {
   },
   
   checkAnswer() {
+    if (this.isTransitioning) return;
+    
     const input = document.getElementById('bl-answer-input');
     const answer = input.value.trim().toLowerCase();
     const correct = this.currentLogo.make.toLowerCase();
@@ -167,22 +221,28 @@ const BadgeLess = {
     
     if (!answer) return;
     
-    if (answer === correct || correct.includes(answer) && answer.length > 3) {
+    if (answer === correct || (correct.includes(answer) && answer.length >= 4)) {
+      this.isTransitioning = true;
+      input.disabled = true;
+      document.getElementById('bl-submit').disabled = true;
+      
       feedback.textContent = `✅ Correct! It's ${this.currentLogo.make}!`;
       feedback.className = 'feedback correct';
       this.score++;
       document.getElementById('bl-score').textContent = `Score: ${this.score}`;
+      
+      this.removeTextMask();
       
       // Show full logo if difficulty > 1
       if (this.currentDifficulty > 1) {
         this.revealLogo();
       }
       
-      const isNewRecord = ScoreManager.setHighScore('badgeless', this.score);
+      ScoreManager.setHighScore('badgeless', this.score);
       
       setTimeout(() => {
         this.nextRound();
-      }, 1500);
+      }, 1400);
     } else {
       this.wrongGuesses++;
       feedback.textContent = `❌ Wrong! Try again...`;
@@ -212,11 +272,13 @@ const BadgeLess = {
     img.onload = () => {
       this.originalImgElement = img;
       this.applyDifficultyEffect(img);
+      this.applyTextMask();
     };
   },
   
   revealLogo() {
     const container = document.getElementById('bl-image-container');
+    this.removeTextMask();
     WikimediaAPI.getLogoUrl(this.currentLogo, 300).then(url => {
       if (url) {
         const img = document.createElement('img');
@@ -243,13 +305,20 @@ const BadgeLess = {
   },
   
   skipRound() {
+    if (this.isTransitioning) return;
+    this.isTransitioning = true;
+    
+    const input = document.getElementById('bl-answer-input');
+    input.disabled = true;
+    document.getElementById('bl-submit').disabled = true;
+    document.getElementById('bl-skip').disabled = true;
+    
     const feedback = document.getElementById('bl-feedback');
     feedback.textContent = `The answer was: ${this.currentLogo.make}`;
     feedback.className = 'feedback info';
     this.revealLogo();
     
     setTimeout(() => {
-      // Show result after skipping
       showResultScreen({
         gameId: 'badgeless',
         gameName: 'BadgeLess',

@@ -8,11 +8,20 @@ const FactLess = {
   usedFactIds: [],
   currentFact: null,
   currentQuestion: null,
+  isWaitingForNext: false,
   
   init() {
     document.addEventListener('screenChange', (e) => {
       if (e.detail.screen === 'screen-factless-setup') {
         this.setupScreen();
+      }
+    });
+
+    // Enter key listener for advancing to next question
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && this.isWaitingForNext && Router.currentScreen === 'screen-factless') {
+        e.preventDefault();
+        this.advance();
       }
     });
   },
@@ -48,10 +57,12 @@ const FactLess = {
     this.currentRound = 0;
     this.score = 0;
     this.usedFactIds = [];
+    this.isWaitingForNext = false;
     this.nextRound();
   },
   
   nextRound() {
+    this.isWaitingForNext = false;
     this.currentRound++;
     
     // Check if game should end
@@ -61,17 +72,24 @@ const FactLess = {
     }
     
     // Pick a random fact not used yet
-    const available = FACTS_DB.filter(f => !this.usedFactIds.includes(f.id));
+    let available = FACTS_DB.filter(f => !this.usedFactIds.includes(f.id));
     if (available.length === 0) {
-      this.endGame();
-      return;
+      if (this.rounds === Infinity) {
+        this.usedFactIds = [];
+        available = FACTS_DB;
+      } else {
+        this.endGame();
+        return;
+      }
     }
     
     this.currentFact = available[Math.floor(Math.random() * available.length)];
     this.usedFactIds.push(this.currentFact.id);
     this.currentQuestion = buildFactQuestion(this.currentFact, this.mode);
     
-    Router.show('screen-factless');
+    if (Router.currentScreen !== 'screen-factless') {
+      Router.show('screen-factless');
+    }
     this.renderRound();
   },
   
@@ -87,6 +105,10 @@ const FactLess = {
     // Car name
     document.getElementById('fl-car-name').textContent = this.currentFact.carName;
     
+    // Hide next button
+    const nextBtn = document.getElementById('fl-next');
+    if (nextBtn) nextBtn.style.display = 'none';
+    
     // Load car image
     const car = CARS_DB.find(c => c.id === this.currentFact.carId);
     const imgContainer = document.getElementById('fl-car-image');
@@ -99,11 +121,13 @@ const FactLess = {
         const img = document.createElement('img');
         img.src = imgUrl;
         img.className = 'car-image-large';
-        img.alt = car ? `${car.make} ${car.model}` : '';
+        img.alt = `${car.make} ${car.model}`;
         imgContainer.appendChild(img);
       } else {
         imgContainer.innerHTML = `<div class="no-image large"><span>🚗</span><p>${this.currentFact.carName}</p></div>`;
       }
+    } else {
+      imgContainer.innerHTML = `<div class="no-image large"><span>🚗</span><p>${this.currentFact.carName}</p></div>`;
     }
     
     // Render answer options
@@ -125,7 +149,9 @@ const FactLess = {
   },
   
   checkAnswer(selected, btn) {
-    // Disable all buttons
+    if (this.isWaitingForNext) return;
+    
+    // Disable all option buttons
     document.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
     
     const isCorrect = selected === this.currentQuestion.correct;
@@ -139,7 +165,7 @@ const FactLess = {
       document.getElementById('fl-score').textContent = `Score: ${this.score}`;
     } else {
       btn.classList.add('wrong');
-      feedback.textContent = `❌ Wrong! The answer was: "${this.currentQuestion.correct}"`;
+      feedback.textContent = `❌ Wrong! The correct answer was: "${this.currentQuestion.correct}"`;
       feedback.className = 'feedback wrong';
       
       // Highlight correct answer
@@ -150,17 +176,30 @@ const FactLess = {
       });
     }
     
-    // Also show the correct answer label
-    const correctType = this.mode === 'find_truth' ? 'TRUE fact' : 'FALSE fact';
-    feedback.textContent += ` | The ${correctType}: "${this.currentQuestion.correct.substring(0, 60)}..."`;
+    // Show next button and enable Enter key
+    this.isWaitingForNext = true;
+    const nextBtn = document.getElementById('fl-next');
+    if (nextBtn) {
+      const isLastRound = this.rounds !== Infinity && this.currentRound >= this.rounds;
+      nextBtn.textContent = isLastRound ? 'See Results 🏆' : 'Next Question → (or press Enter)';
+      nextBtn.style.display = 'block';
+      nextBtn.onclick = () => this.advance();
+      nextBtn.focus();
+    }
+  },
+  
+  advance() {
+    if (!this.isWaitingForNext) return;
+    this.isWaitingForNext = false;
     
-    setTimeout(() => {
-      if (this.rounds === Infinity || this.currentRound < this.rounds) {
-        this.nextRound();
-      } else {
-        this.endGame();
-      }
-    }, 2500);
+    const nextBtn = document.getElementById('fl-next');
+    if (nextBtn) nextBtn.style.display = 'none';
+    
+    if (this.rounds === Infinity || this.currentRound < this.rounds) {
+      this.nextRound();
+    } else {
+      this.endGame();
+    }
   },
   
   endGame() {

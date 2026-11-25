@@ -23,7 +23,7 @@ const CARS_DB = [
     id: 3, make: "Ferrari", model: "LaFerrari", year: 2013, type: "Hypercar",
     bodyStyle: "Coupe", doors: 2, origin: "Italy",
     drivetrain: "RWD", powerSystem: "Hybrid",
-    engine: null,
+    engine: { type: "V", cylinders: 12, displacement: 6.3, fuel: "Petrol", aspiration: "Naturally Aspirated" },
     price: 1690000, wikimediaImage: "LaFerrari.jpg",
     topSpeed: 350, horsepower: 963
   },
@@ -39,7 +39,7 @@ const CARS_DB = [
     id: 5, make: "Ferrari", model: "SF90 Stradale", year: 2019, type: "Hypercar",
     bodyStyle: "Coupe", doors: 2, origin: "Italy",
     drivetrain: "AWD", powerSystem: "Hybrid",
-    engine: null,
+    engine: { type: "V", cylinders: 8, displacement: 4.0, fuel: "Petrol", aspiration: "Twin-Turbo" },
     price: 625000, wikimediaImage: "Ferrari_SF90_Stradale.jpg",
     topSpeed: 340, horsepower: 1000
   },
@@ -129,7 +129,7 @@ const CARS_DB = [
     id: 16, make: "Porsche", model: "918 Spyder", year: 2013, type: "Hypercar",
     bodyStyle: "Roadster", doors: 2, origin: "Germany",
     drivetrain: "AWD", powerSystem: "Hybrid",
-    engine: null,
+    engine: { type: "V", cylinders: 8, displacement: 4.6, fuel: "Petrol", aspiration: "Naturally Aspirated" },
     price: 1700000, wikimediaImage: "Porsche_918_Spyder.jpg",
     topSpeed: 345, horsepower: 887
   },
@@ -162,7 +162,7 @@ const CARS_DB = [
     id: 20, make: "BMW", model: "i8", year: 2014, type: "Sports Car",
     bodyStyle: "Coupe", doors: 2, origin: "Germany",
     drivetrain: "AWD", powerSystem: "Hybrid",
-    engine: null,
+    engine: { type: "Inline", cylinders: 3, displacement: 1.5, fuel: "Petrol", aspiration: "Turbo" },
     price: 85000, wikimediaImage: "BMW_i8.jpg",
     topSpeed: 250, horsepower: 374
   },
@@ -319,7 +319,7 @@ const CARS_DB = [
     id: 39, make: "Honda", model: "NSX NC1", year: 2016, type: "Supercar",
     bodyStyle: "Coupe", doors: 2, origin: "Japan",
     drivetrain: "AWD", powerSystem: "Hybrid",
-    engine: null,
+    engine: { type: "V", cylinders: 6, displacement: 3.5, fuel: "Petrol", aspiration: "Twin-Turbo" },
     price: 180000, wikimediaImage: "Honda_NSX_NC1.jpg",
     topSpeed: 308, horsepower: 573
   },
@@ -435,7 +435,7 @@ const CARS_DB = [
     id: 53, make: "McLaren", model: "P1", year: 2013, type: "Hypercar",
     bodyStyle: "Coupe", doors: 2, origin: "UK",
     drivetrain: "RWD", powerSystem: "Hybrid",
-    engine: null,
+    engine: { type: "V", cylinders: 8, displacement: 3.8, fuel: "Petrol", aspiration: "Twin-Turbo" },
     price: 1500000, wikimediaImage: "McLaren_P1.jpg",
     topSpeed: 350, horsepower: 916
   },
@@ -570,7 +570,7 @@ const CARS_DB = [
     id: 69, make: "Aston Martin", model: "Valkyrie", year: 2021, type: "Hypercar",
     bodyStyle: "Roadster", doors: 2, origin: "UK",
     drivetrain: "RWD", powerSystem: "Hybrid",
-    engine: null,
+    engine: { type: "V", cylinders: 12, displacement: 6.5, fuel: "Petrol", aspiration: "Naturally Aspirated" },
     price: 3000000, wikimediaImage: "Aston_Martin_Valkyrie.jpg",
     topSpeed: 402, horsepower: 1160
   },
@@ -837,6 +837,315 @@ const CARS_DB = [
     engine: { type: "V", cylinders: 8, displacement: 5.0, fuel: "Petrol", aspiration: "Supercharged" },
     price: 120000, wikimediaImage: "Land_Rover_Defender_110.jpg",
     topSpeed: 240, horsepower: 525
+  },
+  // === ŠKODA & DIESEL CARS ===
+  {
+    id: 101, make: "Škoda", model: "Octavia RS TDI", year: 2021, type: "Sports Car",
+    bodyStyle: "Estate", doors: 4, origin: "Czech Republic",
+    drivetrain: "FWD", powerSystem: "Combustion",
+    engine: { type: "Inline", cylinders: 4, displacement: 2.0, fuel: "Diesel", aspiration: "Turbo" },
+    price: 42000, wikimediaImage: "Skoda_Octavia_IV_Combi_RS.jpg",
+    topSpeed: 249, horsepower: 200
+  },
+  {
+    id: 102, make: "Škoda", model: "Superb 2.0 TDI", year: 2020, type: "Luxury",
+    bodyStyle: "Sedan", doors: 4, origin: "Czech Republic",
+    drivetrain: "AWD", powerSystem: "Combustion",
+    engine: { type: "Inline", cylinders: 4, displacement: 2.0, fuel: "Diesel", aspiration: "Turbo" },
+    price: 45000, wikimediaImage: "Skoda_Superb_III_Facelift.jpg",
+    topSpeed: 237, horsepower: 200
+  },
+  {
+    id: 103, make: "Škoda", model: "Kodiaq RS", year: 2022, type: "SUV",
+    bodyStyle: "SUV", doors: 4, origin: "Czech Republic",
+    drivetrain: "AWD", powerSystem: "Combustion",
+    engine: { type: "Inline", cylinders: 4, displacement: 2.0, fuel: "Petrol", aspiration: "Turbo" },
+    price: 55000, wikimediaImage: "Skoda_Kodiaq_RS.jpg",
+    topSpeed: 234, horsepower: 245
+  },
+  {
+    id: 104, make: "Volkswagen", model: "Golf GTD", year: 2021, type: "Hot Hatch",
+    bodyStyle: "Hatchback", doors: 4, origin: "Germany",
+    drivetrain: "FWD", powerSystem: "Combustion",
+    engine: { type: "Inline", cylinders: 4, displacement: 2.0, fuel: "Diesel", aspiration: "Turbo" },
+    price: 43000, wikimediaImage: "VW_Golf_VIII_GTD.jpg",
+    topSpeed: 245, horsepower: 200
+  },
+  {
+    id: 105, make: "Volkswagen", model: "Passat 2.0 BiTDI", year: 2018, type: "Sedan",
+    bodyStyle: "Sedan", doors: 4, origin: "Germany",
+    drivetrain: "AWD", powerSystem: "Combustion",
+    engine: { type: "Inline", cylinders: 4, displacement: 2.0, fuel: "Diesel", aspiration: "Twin-Turbo" },
+    price: 38000, wikimediaImage: "VW_Passat_B8.jpg",
+    topSpeed: 240, horsepower: 240
+  },
+  {
+    id: 106, make: "Volkswagen", model: "Touareg V10 TDI", year: 2004, type: "SUV",
+    bodyStyle: "SUV", doors: 4, origin: "Germany",
+    drivetrain: "AWD", powerSystem: "Combustion",
+    engine: { type: "V", cylinders: 10, displacement: 5.0, fuel: "Diesel", aspiration: "Twin-Turbo" },
+    price: 30000, wikimediaImage: "VW_Touareg_I.jpg",
+    topSpeed: 225, horsepower: 313
+  },
+  {
+    id: 107, make: "BMW", model: "330d xDrive", year: 2020, type: "Sports Car",
+    bodyStyle: "Sedan", doors: 4, origin: "Germany",
+    drivetrain: "AWD", powerSystem: "Combustion",
+    engine: { type: "Inline", cylinders: 6, displacement: 3.0, fuel: "Diesel", aspiration: "Turbo" },
+    price: 58000, wikimediaImage: "BMW_G20_Sedan.jpg",
+    topSpeed: 250, horsepower: 286
+  },
+  {
+    id: 108, make: "BMW", model: "M550d xDrive", year: 2018, type: "Luxury",
+    bodyStyle: "Sedan", doors: 4, origin: "Germany",
+    drivetrain: "AWD", powerSystem: "Combustion",
+    engine: { type: "Inline", cylinders: 6, displacement: 3.0, fuel: "Diesel", aspiration: "Quad-Turbo" },
+    price: 75000, wikimediaImage: "BMW_G30_Sedan.jpg",
+    topSpeed: 250, horsepower: 400
+  },
+  {
+    id: 109, make: "Audi", model: "A6 3.0 TDI", year: 2019, type: "Luxury",
+    bodyStyle: "Sedan", doors: 4, origin: "Germany",
+    drivetrain: "AWD", powerSystem: "Combustion",
+    engine: { type: "V", cylinders: 6, displacement: 3.0, fuel: "Diesel", aspiration: "Turbo" },
+    price: 62000, wikimediaImage: "Audi_A6_C8.jpg",
+    topSpeed: 250, horsepower: 286
+  },
+  {
+    id: 110, make: "Audi", model: "SQ7 TDI", year: 2017, type: "SUV",
+    bodyStyle: "SUV", doors: 4, origin: "Germany",
+    drivetrain: "AWD", powerSystem: "Combustion",
+    engine: { type: "V", cylinders: 8, displacement: 4.0, fuel: "Diesel", aspiration: "Twin-Turbo" },
+    price: 85000, wikimediaImage: "Audi_SQ7.jpg",
+    topSpeed: 250, horsepower: 435
+  },
+  {
+    id: 111, make: "Mercedes-Benz", model: "E400d", year: 2020, type: "Luxury",
+    bodyStyle: "Sedan", doors: 4, origin: "Germany",
+    drivetrain: "AWD", powerSystem: "Combustion",
+    engine: { type: "Inline", cylinders: 6, displacement: 2.9, fuel: "Diesel", aspiration: "Twin-Turbo" },
+    price: 72000, wikimediaImage: "Mercedes-Benz_W213.jpg",
+    topSpeed: 250, horsepower: 340
+  },
+  // === HOT HATCHES & MORE MAINSTREAM ===
+  {
+    id: 112, make: "Hyundai", model: "i20 N", year: 2021, type: "Hot Hatch",
+    bodyStyle: "Hatchback", doors: 4, origin: "South Korea",
+    drivetrain: "FWD", powerSystem: "Combustion",
+    engine: { type: "Inline", cylinders: 4, displacement: 1.6, fuel: "Petrol", aspiration: "Turbo" },
+    price: 30000, wikimediaImage: "Hyundai_i20_N.jpg",
+    topSpeed: 230, horsepower: 204
+  },
+  {
+    id: 113, make: "Kia", model: "EV6 GT", year: 2022, type: "Sports Car",
+    bodyStyle: "SUV", doors: 4, origin: "South Korea",
+    drivetrain: "AWD", powerSystem: "Electric",
+    engine: null,
+    price: 65000, wikimediaImage: "Kia_EV6_GT.jpg",
+    topSpeed: 260, horsepower: 585
+  },
+  {
+    id: 114, make: "Lancia", model: "Delta HF Integrale", year: 1992, type: "Hot Hatch",
+    bodyStyle: "Hatchback", doors: 4, origin: "Italy",
+    drivetrain: "AWD", powerSystem: "Combustion",
+    engine: { type: "Inline", cylinders: 4, displacement: 2.0, fuel: "Petrol", aspiration: "Turbo" },
+    price: 85000, wikimediaImage: "Lancia_Delta_HF_Integrale.jpg",
+    topSpeed: 220, horsepower: 215
+  },
+  {
+    id: 115, make: "Fiat", model: "500 Abarth 695", year: 2020, type: "Hot Hatch",
+    bodyStyle: "Hatchback", doors: 2, origin: "Italy",
+    drivetrain: "FWD", powerSystem: "Combustion",
+    engine: { type: "Inline", cylinders: 4, displacement: 1.4, fuel: "Petrol", aspiration: "Turbo" },
+    price: 32000, wikimediaImage: "Abarth_695.jpg",
+    topSpeed: 225, horsepower: 180
+  },
+  {
+    id: 116, make: "Volvo", model: "850 R", year: 1996, type: "Sports Car",
+    bodyStyle: "Estate", doors: 4, origin: "Sweden",
+    drivetrain: "FWD", powerSystem: "Combustion",
+    engine: { type: "Inline", cylinders: 5, displacement: 2.3, fuel: "Petrol", aspiration: "Turbo" },
+    price: 25000, wikimediaImage: "Volvo_850_R.jpg",
+    topSpeed: 250, horsepower: 250
+  },
+  {
+    id: 117, make: "Volvo", model: "V60 Polestar", year: 2017, type: "Sports Car",
+    bodyStyle: "Estate", doors: 4, origin: "Sweden",
+    drivetrain: "AWD", powerSystem: "Combustion",
+    engine: { type: "Inline", cylinders: 4, displacement: 2.0, fuel: "Petrol", aspiration: "Twin-Turbo" },
+    price: 45000, wikimediaImage: "Volvo_V60_Polestar.jpg",
+    topSpeed: 250, horsepower: 367
+  },
+  {
+    id: 118, make: "Ford", model: "Sierra RS Cosworth", year: 1986, type: "Sports Car",
+    bodyStyle: "Coupe", doors: 2, origin: "UK",
+    drivetrain: "RWD", powerSystem: "Combustion",
+    engine: { type: "Inline", cylinders: 4, displacement: 2.0, fuel: "Petrol", aspiration: "Turbo" },
+    price: 75000, wikimediaImage: "Ford_Sierra_RS_Cosworth.jpg",
+    topSpeed: 240, horsepower: 204
+  },
+  {
+    id: 119, make: "Renault", model: "Clio V6", year: 2003, type: "Hot Hatch",
+    bodyStyle: "Hatchback", doors: 2, origin: "France",
+    drivetrain: "RWD", powerSystem: "Combustion",
+    engine: { type: "V", cylinders: 6, displacement: 3.0, fuel: "Petrol", aspiration: "Naturally Aspirated" },
+    price: 65000, wikimediaImage: "Renault_Clio_V6.jpg",
+    topSpeed: 246, horsepower: 255
+  },
+  {
+    id: 120, make: "Peugeot", model: "205 GTi", year: 1988, type: "Hot Hatch",
+    bodyStyle: "Hatchback", doors: 2, origin: "France",
+    drivetrain: "FWD", powerSystem: "Combustion",
+    engine: { type: "Inline", cylinders: 4, displacement: 1.9, fuel: "Petrol", aspiration: "Naturally Aspirated" },
+    price: 30000, wikimediaImage: "Peugeot_205_GTI.jpg",
+    topSpeed: 206, horsepower: 128
+  },
+  {
+    id: 121, make: "Alpine", model: "A110", year: 2018, type: "Sports Car",
+    bodyStyle: "Coupe", doors: 2, origin: "France",
+    drivetrain: "RWD", powerSystem: "Combustion",
+    engine: { type: "Inline", cylinders: 4, displacement: 1.8, fuel: "Petrol", aspiration: "Turbo" },
+    price: 68000, wikimediaImage: "Alpine_A110.jpg",
+    topSpeed: 250, horsepower: 252
+  },
+  // === JAPANESE CLASSICS ===
+  {
+    id: 122, make: "Nissan", model: "Silvia S15", year: 1999, type: "Sports Car",
+    bodyStyle: "Coupe", doors: 2, origin: "Japan",
+    drivetrain: "RWD", powerSystem: "Combustion",
+    engine: { type: "Inline", cylinders: 4, displacement: 2.0, fuel: "Petrol", aspiration: "Turbo" },
+    price: 45000, wikimediaImage: "Nissan_Silvia_S15.jpg",
+    topSpeed: 235, horsepower: 250
+  },
+  {
+    id: 123, make: "Nissan", model: "350Z", year: 2003, type: "Sports Car",
+    bodyStyle: "Coupe", doors: 2, origin: "Japan",
+    drivetrain: "RWD", powerSystem: "Combustion",
+    engine: { type: "V", cylinders: 6, displacement: 3.5, fuel: "Petrol", aspiration: "Naturally Aspirated" },
+    price: 18000, wikimediaImage: "Nissan_350Z.jpg",
+    topSpeed: 250, horsepower: 287
+  },
+  {
+    id: 124, make: "Honda", model: "Integra Type R DC2", year: 1998, type: "Hot Hatch",
+    bodyStyle: "Coupe", doors: 2, origin: "Japan",
+    drivetrain: "FWD", powerSystem: "Combustion",
+    engine: { type: "Inline", cylinders: 4, displacement: 1.8, fuel: "Petrol", aspiration: "Naturally Aspirated" },
+    price: 35000, wikimediaImage: "Honda_Integra_DC2.jpg",
+    topSpeed: 233, horsepower: 190
+  },
+  {
+    id: 125, make: "Toyota", model: "MR2 Turbo SW20", year: 1994, type: "Sports Car",
+    bodyStyle: "Coupe", doors: 2, origin: "Japan",
+    drivetrain: "RWD", powerSystem: "Combustion",
+    engine: { type: "Inline", cylinders: 4, displacement: 2.0, fuel: "Petrol", aspiration: "Turbo" },
+    price: 28000, wikimediaImage: "Toyota_MR2_SW20.jpg",
+    topSpeed: 245, horsepower: 200
+  },
+  {
+    id: 126, make: "Toyota", model: "Chaser JZX100", year: 1997, type: "Sports Car",
+    bodyStyle: "Sedan", doors: 4, origin: "Japan",
+    drivetrain: "RWD", powerSystem: "Combustion",
+    engine: { type: "Inline", cylinders: 6, displacement: 2.5, fuel: "Petrol", aspiration: "Turbo" },
+    price: 30000, wikimediaImage: "Toyota_Chaser_JZX100.jpg",
+    topSpeed: 250, horsepower: 280
+  },
+  {
+    id: 127, make: "Mitsubishi", model: "3000GT VR4", year: 1994, type: "Sports Car",
+    bodyStyle: "Coupe", doors: 2, origin: "Japan",
+    drivetrain: "AWD", powerSystem: "Combustion",
+    engine: { type: "V", cylinders: 6, displacement: 3.0, fuel: "Petrol", aspiration: "Twin-Turbo" },
+    price: 35000, wikimediaImage: "Mitsubishi_3000GT.jpg",
+    topSpeed: 256, horsepower: 320
+  },
+  {
+    id: 128, make: "Mazda", model: "RX-8", year: 2004, type: "Sports Car",
+    bodyStyle: "Coupe", doors: 4, origin: "Japan",
+    drivetrain: "RWD", powerSystem: "Combustion",
+    engine: { type: "Rotary", cylinders: 2, displacement: 1.3, fuel: "Petrol", aspiration: "Naturally Aspirated" },
+    price: 12000, wikimediaImage: "Mazda_RX-8.jpg",
+    topSpeed: 235, horsepower: 232
+  },
+  // === AMERICAN CLASSICS & TRUCKS ===
+  {
+    id: 129, make: "Dodge", model: "Charger R/T 1969", year: 1969, type: "Muscle Car",
+    bodyStyle: "Coupe", doors: 2, origin: "USA",
+    drivetrain: "RWD", powerSystem: "Combustion",
+    engine: { type: "V", cylinders: 8, displacement: 7.2, fuel: "Petrol", aspiration: "Naturally Aspirated" },
+    price: 110000, wikimediaImage: "1969_Dodge_Charger.jpg",
+    topSpeed: 215, horsepower: 375
+  },
+  {
+    id: 130, make: "Chevrolet", model: "Camaro SS 1969", year: 1969, type: "Muscle Car",
+    bodyStyle: "Coupe", doors: 2, origin: "USA",
+    drivetrain: "RWD", powerSystem: "Combustion",
+    engine: { type: "V", cylinders: 8, displacement: 5.7, fuel: "Petrol", aspiration: "Naturally Aspirated" },
+    price: 85000, wikimediaImage: "1969_Chevrolet_Camaro.jpg",
+    topSpeed: 205, horsepower: 300
+  },
+  {
+    id: 131, make: "Ford", model: "Mustang Mach 1", year: 1969, type: "Muscle Car",
+    bodyStyle: "Coupe", doors: 2, origin: "USA",
+    drivetrain: "RWD", powerSystem: "Combustion",
+    engine: { type: "V", cylinders: 8, displacement: 5.8, fuel: "Petrol", aspiration: "Naturally Aspirated" },
+    price: 80000, wikimediaImage: "1969_Ford_Mustang_Mach_1.jpg",
+    topSpeed: 208, horsepower: 290
+  },
+  {
+    id: 132, make: "Chevrolet", model: "Corvette C6 Z06", year: 2006, type: "Sports Car",
+    bodyStyle: "Coupe", doors: 2, origin: "USA",
+    drivetrain: "RWD", powerSystem: "Combustion",
+    engine: { type: "V", cylinders: 8, displacement: 7.0, fuel: "Petrol", aspiration: "Naturally Aspirated" },
+    price: 50000, wikimediaImage: "Corvette_C6_Z06.jpg",
+    topSpeed: 319, horsepower: 505
+  },
+  {
+    id: 133, make: "Ram", model: "1500 TRX", year: 2021, type: "Pickup",
+    bodyStyle: "Pickup", doors: 4, origin: "USA",
+    drivetrain: "4WD", powerSystem: "Combustion",
+    engine: { type: "V", cylinders: 8, displacement: 6.2, fuel: "Petrol", aspiration: "Supercharged" },
+    price: 95000, wikimediaImage: "Ram_1500_TRX.jpg",
+    topSpeed: 190, horsepower: 702
+  },
+  {
+    id: 134, make: "Jeep", model: "Grand Cherokee Trackhawk", year: 2018, type: "SUV",
+    bodyStyle: "SUV", doors: 4, origin: "USA",
+    drivetrain: "AWD", powerSystem: "Combustion",
+    engine: { type: "V", cylinders: 8, displacement: 6.2, fuel: "Petrol", aspiration: "Supercharged" },
+    price: 90000, wikimediaImage: "Jeep_Trackhawk.jpg",
+    topSpeed: 290, horsepower: 707
+  },
+  // === BRITISH CLASSICS & SUPERCARS ===
+  {
+    id: 135, make: "Aston Martin", model: "DB9", year: 2004, type: "Luxury",
+    bodyStyle: "Coupe", doors: 2, origin: "UK",
+    drivetrain: "RWD", powerSystem: "Combustion",
+    engine: { type: "V", cylinders: 12, displacement: 5.9, fuel: "Petrol", aspiration: "Naturally Aspirated" },
+    price: 60000, wikimediaImage: "Aston_Martin_DB9.jpg",
+    topSpeed: 300, horsepower: 450
+  },
+  {
+    id: 136, make: "Jaguar", model: "XJ220", year: 1992, type: "Supercar",
+    bodyStyle: "Coupe", doors: 2, origin: "UK",
+    drivetrain: "RWD", powerSystem: "Combustion",
+    engine: { type: "V", cylinders: 6, displacement: 3.5, fuel: "Petrol", aspiration: "Twin-Turbo" },
+    price: 550000, wikimediaImage: "Jaguar_XJ220.jpg",
+    topSpeed: 342, horsepower: 542
+  },
+  {
+    id: 137, make: "Ariel", model: "Atom 4", year: 2019, type: "Sports Car",
+    bodyStyle: "Roadster", doors: 2, origin: "UK",
+    drivetrain: "RWD", powerSystem: "Combustion",
+    engine: { type: "Inline", cylinders: 4, displacement: 2.0, fuel: "Petrol", aspiration: "Turbo" },
+    price: 75000, wikimediaImage: "Ariel_Atom.jpg",
+    topSpeed: 260, horsepower: 320
+  },
+  {
+    id: 138, make: "Caterham", model: "Seven 620R", year: 2015, type: "Sports Car",
+    bodyStyle: "Roadster", doors: 2, origin: "UK",
+    drivetrain: "RWD", powerSystem: "Combustion",
+    engine: { type: "Inline", cylinders: 4, displacement: 2.0, fuel: "Petrol", aspiration: "Supercharged" },
+    price: 70000, wikimediaImage: "Caterham_Seven.jpg",
+    topSpeed: 250, horsepower: 310
   }
 ];
 

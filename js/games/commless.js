@@ -6,16 +6,35 @@ const CommLess = {
   totalRounds: 0,
   usedIds: [],
   currentTemplate: null, // 1 or 2
+  isPlaying: false,
+  isWaitingNext: false,
   
   init() {
     document.addEventListener('screenChange', (e) => {
-      if (e.detail.screen === 'screen-commless') {
+      if (e.detail.screen === 'screen-commless' && !this.isPlaying) {
         this.startGame();
+      }
+    });
+
+    document.addEventListener('gameEnd', () => {
+      this.isPlaying = false;
+      this.isWaitingNext = false;
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && this.isWaitingNext && Router.currentScreen === 'screen-commless') {
+        e.preventDefault();
+        const nextBtn = document.getElementById('cl-next');
+        if (nextBtn && nextBtn.style.display !== 'none') {
+          nextBtn.click();
+        }
       }
     });
   },
   
   startGame() {
+    this.isPlaying = true;
+    this.isWaitingNext = false;
     this.score = 0;
     this.totalRounds = 0;
     this.usedIds = [];
@@ -23,11 +42,19 @@ const CommLess = {
   },
   
   nextRound() {
-    const available = RADIO_DB.filter(r => !this.usedIds.includes(r.id));
+    this.isWaitingNext = false;
+    const skipBtn = document.getElementById('cl-next');
+    if (skipBtn) skipBtn.style.display = 'none';
+
+    let available = RADIO_DB.filter(r => !this.usedIds.includes(r.id));
     
     if (available.length === 0) {
-      this.endGame();
-      return;
+      if (this.totalRounds > 0) {
+        this.endGame();
+        return;
+      }
+      this.usedIds = [];
+      available = RADIO_DB;
     }
     
     this.currentRound = available[Math.floor(Math.random() * available.length)];
@@ -38,7 +65,9 @@ const CommLess = {
     const hasTemplate2 = this.currentRound.partialQuote && this.currentRound.missingPart;
     this.currentTemplate = hasTemplate2 && Math.random() > 0.5 ? 2 : 1;
     
-    Router.show('screen-commless');
+    if (Router.currentScreen !== 'screen-commless') {
+      Router.show('screen-commless');
+    }
     this.renderRound();
   },
   
@@ -131,20 +160,26 @@ const CommLess = {
     ScoreManager.setHighScore('commless', this.score);
     
     // Next round or end
+    this.isWaitingNext = true;
     const skipBtn = document.getElementById('cl-next');
-    skipBtn.textContent = this.totalRounds >= RADIO_DB.length - 1 ? 'Finish' : 'Next →';
+    const isLast = this.usedIds.length >= RADIO_DB.length;
+    skipBtn.textContent = isLast ? 'Finish 🏁' : 'Next → (or press Enter)';
     skipBtn.style.display = 'block';
     skipBtn.onclick = () => {
       skipBtn.style.display = 'none';
-      if (this.totalRounds >= RADIO_DB.length) {
+      this.isWaitingNext = false;
+      if (isLast) {
         this.endGame();
       } else {
         this.nextRound();
       }
     };
+    skipBtn.focus();
   },
   
   endGame() {
+    this.isPlaying = false;
+    this.isWaitingNext = false;
     const isNewRecord = ScoreManager.setHighScore('commless', this.score);
     
     showResultScreen({

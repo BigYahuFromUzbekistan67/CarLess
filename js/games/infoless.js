@@ -5,22 +5,23 @@ const InfoLess = {
   guesses: [],
   hintsUsed: 0,
   guessCount: 0,
+  isRevealing: false,
   
   // Category config: key, label, comparison type
   CATEGORIES: [
-    { key: 'make',          label: 'Brand',           type: 'exact' },
-    { key: 'model',         label: 'Model',           type: 'exact' },
-    { key: 'type',          label: 'Body Type',       type: 'exact' },
-    { key: 'powerSystem',   label: 'Power System',    type: 'exact' },
-    { key: 'engineType',    label: 'Engine Type',     type: 'exact_combustion' },
-    { key: 'cylinders',     label: 'Cylinders',       type: 'numeric_combustion' },
-    { key: 'displacement',  label: 'Displacement (L)', type: 'numeric_combustion' },
-    { key: 'fuel',          label: 'Fuel Type',       type: 'exact_combustion' },
-    { key: 'aspiration',    label: 'Aspiration',      type: 'exact_combustion' },
-    { key: 'drivetrain',    label: 'Drivetrain',      type: 'exact' },
-    { key: 'year',          label: 'Year',            type: 'numeric' },
-    { key: 'doors',         label: 'Doors',           type: 'numeric' },
-    { key: 'origin',        label: 'Country of Origin', type: 'exact' }
+    { key: 'make',          label: 'Brand',             type: 'exact' },
+    { key: 'model',         label: 'Model',             type: 'exact' },
+    { key: 'type',          label: 'Body Type',         type: 'exact' },
+    { key: 'powerSystem',   label: 'Power System',      type: 'exact' },
+    { key: 'engineType',    label: 'Engine Type',       type: 'exact_combustion' },
+    { key: 'cylinders',     label: 'Cylinders',         type: 'numeric_combustion' },
+    { key: 'displacement',  label: 'Displacement (L)',  type: 'numeric_combustion' },
+    { key: 'fuel',          label: 'Fuel Type',         type: 'exact_combustion' },
+    { key: 'aspiration',    label: 'Aspiration',        type: 'exact_combustion' },
+    { key: 'drivetrain',    label: 'Drivetrain',        type: 'exact' },
+    { key: 'year',          label: 'Year',              type: 'numeric' },
+    { key: 'doors',         label: 'Doors',             type: 'numeric' },
+    { key: 'origin',        label: 'Origin',            type: 'exact' }
   ],
   
   init() {
@@ -36,22 +37,36 @@ const InfoLess = {
     this.guesses = [];
     this.hintsUsed = 0;
     this.guessCount = 0;
+    this.isRevealing = false;
     this.renderGame();
   },
   
   renderGame() {
     document.getElementById('il-guess-count').textContent = `Guesses: ${this.guessCount}`;
     document.getElementById('il-hints-count').textContent = `Hints used: ${this.hintsUsed}`;
+    document.getElementById('il-feedback').textContent = '';
+    document.getElementById('il-feedback').className = 'feedback';
+    document.getElementById('il-hint-display').style.display = 'none';
+    document.getElementById('il-answer-reveal').style.display = 'none';
     
     // Setup autocomplete input
     const input = document.getElementById('il-car-input');
     input.value = '';
+    input.disabled = false;
+    document.getElementById('il-submit').disabled = false;
+    
     createAutocomplete(input, searchCars, (val) => {
       input.value = val;
+      this.submitGuess();
     });
     
     document.getElementById('il-submit').onclick = () => this.submitGuess();
-    input.onkeydown = (e) => { if (e.key === 'Enter') this.submitGuess(); };
+    input.onkeydown = (e) => { 
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        this.submitGuess(); 
+      } 
+    };
     
     document.getElementById('il-hint-btn').onclick = () => this.useHint();
     document.getElementById('il-give-up').onclick = () => this.giveUp();
@@ -59,8 +74,8 @@ const InfoLess = {
     // Render category headers
     this.renderCategoryHeaders();
     
-    // Render existing guesses
-    this.renderAllGuesses();
+    // Clear guess grid
+    document.getElementById('il-guesses-grid').innerHTML = '';
   },
   
   renderCategoryHeaders() {
@@ -75,6 +90,8 @@ const InfoLess = {
   },
   
   submitGuess() {
+    if (this.isRevealing) return;
+    
     const input = document.getElementById('il-car-input');
     const query = input.value.trim();
     if (!query) return;
@@ -86,13 +103,13 @@ const InfoLess = {
     );
     
     if (!guessedCar) {
-      document.getElementById('il-feedback').textContent = 'Car not found! Try the autocomplete suggestions.';
+      document.getElementById('il-feedback').textContent = '⚠️ Car not found! Pick from the autocomplete suggestions.';
       document.getElementById('il-feedback').className = 'feedback wrong';
       return;
     }
     
     if (this.guesses.find(g => g.id === guessedCar.id)) {
-      document.getElementById('il-feedback').textContent = 'You already guessed this car!';
+      document.getElementById('il-feedback').textContent = 'ℹ️ You already guessed this car!';
       document.getElementById('il-feedback').className = 'feedback info';
       return;
     }
@@ -104,44 +121,67 @@ const InfoLess = {
     
     input.value = '';
     
-    this.renderAllGuesses();
-    
-    // Check win condition
-    if (guessedCar.id === this.targetCar.id) {
-      this.winGame();
-    }
+    const isWin = guessedCar.id === this.targetCar.id;
+    this.revealGuessRow(guessedCar, isWin);
   },
   
-  renderAllGuesses() {
-    const grid = document.getElementById('il-guesses-grid');
-    grid.innerHTML = '';
+  revealGuessRow(car, isWin) {
+    this.isRevealing = true;
+    const input = document.getElementById('il-car-input');
+    input.disabled = true;
+    document.getElementById('il-submit').disabled = true;
     
-    // Render in reverse order (newest first)
-    [...this.guesses].reverse().forEach(car => {
-      const row = document.createElement('div');
-      row.className = 'guess-row';
-      
-      this.CATEGORIES.forEach(cat => {
-        const cell = document.createElement('div');
-        cell.className = 'guess-cell';
-        
-        const result = this.evaluateCategory(cat, car, this.targetCar);
-        cell.classList.add(result.status); // correct, wrong, partial, na
-        cell.innerHTML = `<span class="cell-value">${result.displayValue}</span>
-          ${result.arrow ? `<span class="cell-arrow">${result.arrow}</span>` : ''}`;
-        
-        row.appendChild(cell);
-      });
-      
-      grid.appendChild(row);
+    const grid = document.getElementById('il-guesses-grid');
+    const row = document.createElement('div');
+    row.className = 'guess-row';
+    
+    // Create empty cells first
+    const cells = [];
+    this.CATEGORIES.forEach(cat => {
+      const cell = document.createElement('div');
+      cell.className = 'guess-cell';
+      cell.style.opacity = '0';
+      row.appendChild(cell);
+      cells.push({ cell, cat });
     });
+    
+    // Insert new row at the very top of guesses
+    grid.insertBefore(row, grid.firstChild);
+    
+    // Sequentially reveal each cell from left to right (130ms per cell)
+    let currentIdx = 0;
+    const revealInterval = setInterval(() => {
+      if (currentIdx >= cells.length) {
+        clearInterval(revealInterval);
+        this.isRevealing = false;
+        input.disabled = false;
+        document.getElementById('il-submit').disabled = false;
+        
+        if (isWin) {
+          setTimeout(() => this.winGame(), 600);
+        } else {
+          input.focus();
+        }
+        return;
+      }
+      
+      const { cell, cat } = cells[currentIdx];
+      const result = this.evaluateCategory(cat, car, this.targetCar);
+      
+      cell.classList.add(result.status);
+      cell.classList.add('animate-pop');
+      cell.style.opacity = '1';
+      cell.innerHTML = `<span class="cell-value">${result.displayValue}</span>
+        ${result.arrow ? `<span class="cell-arrow">${result.arrow}</span>` : ''}`;
+      
+      currentIdx++;
+    }, 130);
   },
   
   evaluateCategory(cat, guessedCar, targetCar) {
-    const isCombustion = targetCar.powerSystem === 'Combustion';
-    const guessIsCombustion = guessedCar.powerSystem === 'Combustion';
+    const hasTargetEngine = targetCar.engine !== null;
+    const hasGuessEngine = guessedCar.engine !== null;
     
-    // Get the actual values
     let guessVal, targetVal, displayValue, status, arrow;
     
     switch(cat.key) {
@@ -174,8 +214,8 @@ const InfoLess = {
         break;
         
       case 'engineType':
-        if (!isCombustion) { return { displayValue: 'N/A', status: 'na', arrow: '' }; }
-        if (!guessIsCombustion || !guessedCar.engine) { return { displayValue: '—', status: 'wrong', arrow: '' }; }
+        if (!hasTargetEngine) { return { displayValue: 'N/A', status: 'na', arrow: '' }; }
+        if (!hasGuessEngine) { return { displayValue: 'N/A', status: 'wrong', arrow: '' }; }
         guessVal = guessedCar.engine.type;
         targetVal = targetCar.engine?.type;
         displayValue = guessVal || '—';
@@ -183,8 +223,8 @@ const InfoLess = {
         break;
         
       case 'cylinders':
-        if (!isCombustion) { return { displayValue: 'N/A', status: 'na', arrow: '' }; }
-        if (!guessIsCombustion || !guessedCar.engine) { return { displayValue: '—', status: 'wrong', arrow: '' }; }
+        if (!hasTargetEngine) { return { displayValue: 'N/A', status: 'na', arrow: '' }; }
+        if (!hasGuessEngine) { return { displayValue: 'N/A', status: 'wrong', arrow: '' }; }
         guessVal = guessedCar.engine.cylinders;
         targetVal = targetCar.engine?.cylinders;
         displayValue = guessVal !== undefined ? String(guessVal) : '—';
@@ -194,8 +234,8 @@ const InfoLess = {
         break;
         
       case 'displacement':
-        if (!isCombustion) { return { displayValue: 'N/A', status: 'na', arrow: '' }; }
-        if (!guessIsCombustion || !guessedCar.engine) { return { displayValue: '—', status: 'wrong', arrow: '' }; }
+        if (!hasTargetEngine) { return { displayValue: 'N/A', status: 'na', arrow: '' }; }
+        if (!hasGuessEngine) { return { displayValue: 'N/A', status: 'wrong', arrow: '' }; }
         guessVal = guessedCar.engine.displacement;
         targetVal = targetCar.engine?.displacement;
         displayValue = guessVal !== undefined ? `${guessVal}L` : '—';
@@ -205,8 +245,8 @@ const InfoLess = {
         break;
         
       case 'fuel':
-        if (!isCombustion) { return { displayValue: 'N/A', status: 'na', arrow: '' }; }
-        if (!guessIsCombustion || !guessedCar.engine) { return { displayValue: '—', status: 'wrong', arrow: '' }; }
+        if (!hasTargetEngine) { return { displayValue: 'N/A', status: 'na', arrow: '' }; }
+        if (!hasGuessEngine) { return { displayValue: 'N/A', status: 'wrong', arrow: '' }; }
         guessVal = guessedCar.engine.fuel;
         targetVal = targetCar.engine?.fuel;
         displayValue = guessVal || '—';
@@ -214,8 +254,8 @@ const InfoLess = {
         break;
         
       case 'aspiration':
-        if (!isCombustion) { return { displayValue: 'N/A', status: 'na', arrow: '' }; }
-        if (!guessIsCombustion || !guessedCar.engine) { return { displayValue: '—', status: 'wrong', arrow: '' }; }
+        if (!hasTargetEngine) { return { displayValue: 'N/A', status: 'na', arrow: '' }; }
+        if (!hasGuessEngine) { return { displayValue: 'N/A', status: 'wrong', arrow: '' }; }
         guessVal = guessedCar.engine.aspiration;
         targetVal = targetCar.engine?.aspiration;
         displayValue = guessVal || '—';
@@ -262,44 +302,45 @@ const InfoLess = {
   },
   
   useHint() {
-    // Find a category that hasn't been fully revealed yet
-    const correctCategories = new Set();
+    const t = this.targetCar;
+    const hintsPool = [];
     
-    if (this.guesses.length > 0) {
-      this.CATEGORIES.forEach(cat => {
-        const result = this.evaluateCategory(cat, this.targetCar, this.targetCar);
-        if (result.status === 'correct') correctCategories.add(cat.key);
-      });
+    // Build subtle clues without giving away make/model name
+    if (t.horsepower) {
+      hintsPool.push(`🔥 Power output: It develops approximately ${Math.round(t.horsepower / 20) * 20} horsepower.`);
+    }
+    if (t.topSpeed) {
+      hintsPool.push(`⚡ Top speed: It can reach roughly ${Math.round(t.topSpeed / 10) * 10} km/h.`);
+    }
+    const decade = Math.floor(t.year / 10) * 10;
+    hintsPool.push(`📅 Era: This machine was manufactured during the ${decade}s.`);
+    
+    if (t.price) {
+      if (t.price > 1000000) hintsPool.push(`💎 Market value: This is a multi-million-dollar collector piece.`);
+      else if (t.price > 250000) hintsPool.push(`💰 Market value: In today's market, it is valued well above $250,000.`);
+      else hintsPool.push(`🏷️ Market value: It is priced under $250,000 in today's market.`);
     }
     
-    // Find unrevealed category
-    const revealed = this.guesses.flatMap(g => 
-      this.CATEGORIES
-        .filter(cat => this.evaluateCategory(cat, g, this.targetCar).status === 'correct')
-        .map(cat => cat.key)
-    );
-    
-    const unrevealed = this.CATEGORIES.filter(c => !revealed.includes(c.key) && 
-      this.evaluateCategory(c, this.targetCar, this.targetCar).status !== 'na');
-    
-    if (unrevealed.length === 0) {
-      document.getElementById('il-feedback').textContent = 'No more hints available!';
-      return;
+    if (t.doors) {
+      hintsPool.push(`🚪 Configuration: It features a ${t.doors}-door ${t.bodyStyle} layout.`);
     }
     
-    // Show a hint about a random unrevealed category
-    const hintCat = unrevealed[Math.floor(Math.random() * unrevealed.length)];
-    const result = this.evaluateCategory(hintCat, this.targetCar, this.targetCar);
+    if (t.engine) {
+      hintsPool.push(`⚙️ Engine note: Powered by an engine with ${t.engine.cylinders} cylinders and ${t.engine.aspiration.toLowerCase()} induction.`);
+    } else {
+      hintsPool.push(`🔋 Powertrain: Powered by an advanced all-electric drive.`);
+    }
     
+    const hintText = hintsPool[(this.hintsUsed) % hintsPool.length];
     this.hintsUsed++;
     document.getElementById('il-hints-count').textContent = `Hints used: ${this.hintsUsed}`;
     
     const hintEl = document.getElementById('il-hint-display');
-    hintEl.textContent = `💡 Hint: ${hintCat.label} is "${result.displayValue}"`;
+    hintEl.textContent = `💡 Hint: ${hintText}`;
     hintEl.style.display = 'block';
     hintEl.className = 'hint-item animate-in';
     
-    setTimeout(() => { hintEl.style.display = 'none'; }, 5000);
+    setTimeout(() => { hintEl.style.display = 'none'; }, 6000);
   },
   
   giveUp() {
@@ -312,10 +353,10 @@ const InfoLess = {
         score: 0,
         maxScore: this.guessCount,
         isNewRecord: false,
-        message: `The car was ${this.targetCar.make} ${this.targetCar.model} (${this.targetCar.year}). Better luck next time!`,
+        message: `The mystery car was ${this.targetCar.make} ${this.targetCar.model} (${this.targetCar.year}).`,
         onPlayAgain: () => Router.show('screen-infoless')
       });
-    }, 3000);
+    }, 2800);
   },
   
   async revealAnswer() {
@@ -326,20 +367,16 @@ const InfoLess = {
     const imgUrl = await WikimediaAPI.getCarImage(car, 300);
     
     revealEl.innerHTML = `
-      <div class="reveal-card">
-        <h3>The car was:</h3>
-        ${imgUrl ? `<img src="${imgUrl}" alt="${car.make} ${car.model}" class="car-thumb">` : ''}
+      <div class="answer-reveal">
+        <h3>The mystery car was:</h3>
+        ${imgUrl ? `<img src="${imgUrl}" alt="${car.make} ${car.model}" class="car-thumb" style="max-height:180px;margin:10px auto;">` : ''}
         <h2>${car.make} ${car.model} (${car.year})</h2>
       </div>
     `;
   },
   
   async winGame() {
-    const car = this.targetCar;
-    const imgUrl = await WikimediaAPI.getCarImage(car, 300);
-    
-    // Score: penalize for hints and extra guesses
-    const rawScore = Math.max(0, 100 - (this.guessCount - 1) * 10 - this.hintsUsed * 15);
+    const rawScore = Math.max(10, 100 - (this.guessCount - 1) * 10 - this.hintsUsed * 15);
     const isNewRecord = ScoreManager.setHighScore('infoless', rawScore);
     
     showResultScreen({
@@ -348,7 +385,7 @@ const InfoLess = {
       score: rawScore,
       maxScore: 100,
       isNewRecord,
-      message: `You found it in ${this.guessCount} guess${this.guessCount > 1 ? 'es' : ''} with ${this.hintsUsed} hint${this.hintsUsed !== 1 ? 's' : ''}!`,
+      message: `Brilliant! You guessed ${this.targetCar.make} ${this.targetCar.model} in ${this.guessCount} guess${this.guessCount > 1 ? 'es' : ''} with ${this.hintsUsed} hint${this.hintsUsed !== 1 ? 's' : ''}! 🏁`,
       onPlayAgain: () => Router.show('screen-infoless')
     });
   }

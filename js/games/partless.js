@@ -7,16 +7,35 @@ const PartLess = {
   totalRounds: 0,
   usedPartIds: [],
   phase: 1, // 1 = name, 2 = function
+  isPlaying: false,
+  isWaitingNext: false,
   
   init() {
     document.addEventListener('screenChange', (e) => {
-      if (e.detail.screen === 'screen-partless') {
+      if (e.detail.screen === 'screen-partless' && !this.isPlaying) {
         this.startGame();
+      }
+    });
+
+    document.addEventListener('gameEnd', () => {
+      this.isPlaying = false;
+      this.isWaitingNext = false;
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && this.isWaitingNext && Router.currentScreen === 'screen-partless') {
+        e.preventDefault();
+        const nextBtn = document.getElementById('prt-next');
+        if (nextBtn && nextBtn.style.display !== 'none') {
+          nextBtn.click();
+        }
       }
     });
   },
   
   startGame() {
+    this.isPlaying = true;
+    this.isWaitingNext = false;
     this.score = 0;
     this.maxScore = 0;
     this.totalRounds = 0;
@@ -25,11 +44,19 @@ const PartLess = {
   },
   
   nextRound() {
-    const available = PARTS_DB.filter(p => !this.usedPartIds.includes(p.id));
+    this.isWaitingNext = false;
+    const nextBtn = document.getElementById('prt-next');
+    if (nextBtn) nextBtn.style.display = 'none';
+    
+    let available = PARTS_DB.filter(p => !this.usedPartIds.includes(p.id));
     
     if (available.length === 0) {
-      this.endGame();
-      return;
+      if (this.totalRounds > 0) {
+        this.endGame();
+        return;
+      }
+      this.usedPartIds = [];
+      available = PARTS_DB;
     }
     
     this.currentPart = available[Math.floor(Math.random() * available.length)];
@@ -38,7 +65,9 @@ const PartLess = {
     this.phase = 1;
     this.maxScore += 2; // 2 points per round (name + function)
     
-    Router.show('screen-partless');
+    if (Router.currentScreen !== 'screen-partless') {
+      Router.show('screen-partless');
+    }
     this.renderPhase1();
   },
   
@@ -48,6 +77,9 @@ const PartLess = {
     document.getElementById('prt-phase').textContent = 'Phase 1: What is this part?';
     document.getElementById('prt-feedback').textContent = '';
     document.getElementById('prt-feedback').className = 'feedback';
+    
+    const nextBtn = document.getElementById('prt-next');
+    if (nextBtn) nextBtn.style.display = 'none';
     
     // Load image
     const imgContainer = document.getElementById('prt-image');
@@ -66,7 +98,7 @@ const PartLess = {
     }
     
     // Part location hint
-    document.getElementById('prt-location').textContent = `📍 Found in: ${this.currentPart.location}`;
+    document.getElementById('prt-location').textContent = `📍 Location: ${this.currentPart.location}`;
     
     // Build options
     const correct = this.currentPart.name;
@@ -74,7 +106,8 @@ const PartLess = {
     const options = shuffle([correct, ...wrongNames]);
     
     this.renderOptions(options, correct, (isCorrect) => {
-      setTimeout(() => this.renderPhase2(isCorrect), 1500);
+      // Advance to phase 2 whether correct or wrong, so user is never stuck
+      setTimeout(() => this.renderPhase2(isCorrect), 1400);
     });
   },
   
@@ -95,12 +128,23 @@ const PartLess = {
       if (isCorrect) this.score++;
       document.getElementById('prt-score').textContent = `Score: ${this.score}/${this.maxScore}`;
       
+      this.isWaitingNext = true;
       const nextBtn = document.getElementById('prt-next');
-      nextBtn.style.display = 'block';
-      nextBtn.onclick = () => {
-        nextBtn.style.display = 'none';
-        this.nextRound();
-      };
+      if (nextBtn) {
+        const isLast = this.usedPartIds.length >= PARTS_DB.length;
+        nextBtn.textContent = isLast ? 'See Results 🏆' : 'Next Part → (or press Enter)';
+        nextBtn.style.display = 'block';
+        nextBtn.onclick = () => {
+          nextBtn.style.display = 'none';
+          this.isWaitingNext = false;
+          if (isLast) {
+            this.endGame();
+          } else {
+            this.nextRound();
+          }
+        };
+        nextBtn.focus();
+      }
     });
   },
   
@@ -125,9 +169,9 @@ const PartLess = {
           feedback.className = 'feedback correct';
         } else {
           btn.classList.add('wrong');
-          feedback.textContent = `❌ Wrong! The answer was: "${correct}"`;
+          feedback.textContent = `❌ Wrong! The correct answer was: "${correct}"`;
           feedback.className = 'feedback wrong';
-          // Highlight correct
+          
           container.querySelectorAll('.option-btn').forEach(b => {
             if (b.textContent === correct) b.classList.add('correct');
           });
@@ -140,6 +184,8 @@ const PartLess = {
   },
   
   endGame() {
+    this.isPlaying = false;
+    this.isWaitingNext = false;
     const isNewRecord = ScoreManager.setHighScore('partless', this.score);
     
     showResultScreen({
