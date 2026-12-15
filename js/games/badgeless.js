@@ -88,7 +88,7 @@ const BadgeLess = {
     const imgContainer = document.getElementById('bl-image-container');
     showLoading(imgContainer, 'Loading logo...');
     
-    const imageUrl = await WikimediaAPI.getLogoUrl(this.currentLogo, 300);
+    const imageUrl = await WikimediaAPI.getLogoUrl(this.currentLogo);
     imgContainer.innerHTML = '';
     
     if (imageUrl) {
@@ -96,16 +96,17 @@ const BadgeLess = {
       img.src = imageUrl;
       img.id = 'bl-logo-img';
       img.className = 'logo-image';
-      img.crossOrigin = 'anonymous';
       imgContainer.appendChild(img);
       this.originalImgElement = img;
       
       img.onload = () => {
         this.applyDifficultyEffect(img);
-        this.applyTextMask();
       };
     } else {
-      imgContainer.innerHTML = `<div class="no-image"><span>🏎️</span><p>${this.currentLogo.make}</p></div>`;
+      // Automatically skip to another working logo if this image fails to load
+      this.totalRounds = Math.max(0, this.totalRounds - 1);
+      this.nextRound();
+      return;
     }
     
     // Setup autocomplete
@@ -263,16 +264,14 @@ const BadgeLess = {
   },
   
   async reloadPixelated() {
-    const imageUrl = await WikimediaAPI.getLogoUrl(this.currentLogo, 300);
+    const imageUrl = await WikimediaAPI.getLogoUrl(this.currentLogo);
     if (!imageUrl) return;
     
     const img = new Image();
-    img.crossOrigin = 'anonymous';
     img.src = imageUrl;
     img.onload = () => {
       this.originalImgElement = img;
       this.applyDifficultyEffect(img);
-      this.applyTextMask();
     };
   },
   

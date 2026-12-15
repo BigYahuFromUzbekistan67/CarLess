@@ -25,46 +25,50 @@ const ScoreManager = {
 };
 
 // ============================================================
-// WIKIMEDIA IMAGE API
+// LOCAL IMAGE LOADER (all images pre-downloaded from Wikipedia)
 // ============================================================
 const WikimediaAPI = {
   cache: {},
-  
-  async getImageUrl(filename, width = 400) {
-    if (this.cache[filename]) return this.cache[filename];
-    
-    try {
-      const encoded = encodeURIComponent(filename);
-      const url = `https://en.wikipedia.org/w/api.php?action=query&titles=File:${encoded}&prop=imageinfo&iiprop=url&iiurlwidth=${width}&format=json&origin=*`;
-      const response = await fetch(url);
-      const data = await response.json();
-      const pages = data.query.pages;
-      const page = Object.values(pages)[0];
-      
-      if (page.imageinfo && page.imageinfo[0]) {
-        const imgUrl = page.imageinfo[0].thumburl || page.imageinfo[0].url;
-        this.cache[filename] = imgUrl;
-        return imgUrl;
-      }
-    } catch (e) {
-      console.warn('Wikimedia API error for', filename, e);
-    }
-    return null;
-  },
-  
-  async getCarImage(car, width = 400) {
-    if (!car.wikimediaImage) return null;
-    return this.getImageUrl(car.wikimediaImage, width);
+
+  verifyImageLoad(url) {
+    if (!url) return Promise.resolve(null);
+    if (this.cache[url] !== undefined) return Promise.resolve(this.cache[url]);
+
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+          this.cache[url] = url;
+          resolve(url);
+        } else {
+          this.cache[url] = null;
+          resolve(null);
+        }
+      };
+      img.onerror = () => {
+        this.cache[url] = null;
+        resolve(null);
+      };
+      img.src = url;
+    });
   },
 
-  async getLogoUrl(logo, width = 200) {
-    if (!logo.wikimediaFile) return null;
-    return this.getImageUrl(logo.wikimediaFile, width);
+  async getCarImage(car) {
+    if (!car || !car.id) return null;
+    const localPath = car.localImage || `images/cars/car_${car.id}.jpg`;
+    return this.verifyImageLoad(localPath);
   },
 
-  async getPartImage(part, width = 400) {
-    if (!part.wikimediaImage) return null;
-    return this.getImageUrl(part.wikimediaImage, width);
+  async getLogoUrl(logo) {
+    if (!logo || !logo.id) return null;
+    const localPath = logo.localImage || `images/logos/logo_${logo.id}.png`;
+    return this.verifyImageLoad(localPath);
+  },
+
+  async getPartImage(part) {
+    if (!part || !part.id) return null;
+    const localPath = part.localImage || `images/parts/part_${part.id}.jpg`;
+    return this.verifyImageLoad(localPath);
   }
 };
 
