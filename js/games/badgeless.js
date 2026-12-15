@@ -61,8 +61,8 @@ const BadgeLess = {
     this.usedLogoIds.push(this.currentLogo.id);
     this.totalRounds++;
 
-    // Pick random quadrant origin for Zoomed mode (shows 1/4 of the logo at 2x scale)
-    const origins = ['0% 0%', '100% 0%', '0% 100%', '100% 100%', '50% 0%', '50% 100%'];
+    // Pick random crop origin for Zoomed mode (includes center and off-center detail crops)
+    const origins = ['50% 50%', '50% 50%', '25% 25%', '75% 25%', '25% 75%', '75% 75%', '50% 20%', '50% 80%'];
     this.zoomOrigin = origins[Math.floor(Math.random() * origins.length)];
 
     if (Router.currentScreen !== 'screen-badgeless') {
@@ -192,7 +192,7 @@ const BadgeLess = {
       frame.id = 'bl-zoom-frame';
 
       img.style.transformOrigin = this.zoomOrigin;
-      img.style.transform = 'scale(2)';
+      img.style.transform = 'scale(2.8)';
       frame.appendChild(img);
       container.appendChild(frame);
     }

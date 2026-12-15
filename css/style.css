@@ -1,23 +1,23 @@
 /* CarLess - Global Styles */
 
 :root {
-  --bg-primary: #0d0d0d;
-  --bg-secondary: #1a1a1a;
-  --bg-card: #222222;
-  --bg-card-hover: #2a2a2a;
-  --accent: #e50000;
-  --accent-dark: #b30000;
-  --accent-glow: rgba(229, 0, 0, 0.3);
-  --text-primary: #ffffff;
-  --text-secondary: #aaaaaa;
-  --text-muted: #666666;
-  --correct: #22c55e;
-  --wrong: #ef4444;
+  --bg-primary: #0b1120;
+  --bg-secondary: #111827;
+  --bg-card: #1e293b;
+  --bg-card-hover: #263449;
+  --accent: #06b6d4;
+  --accent-dark: #0891b2;
+  --accent-glow: rgba(6, 182, 212, 0.35);
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --correct: #10b981;
+  --wrong: #f43f5e;
   --partial: #f59e0b;
-  --info: #3b82f6;
-  --border: #333333;
-  --border-light: #444444;
-  --shadow: rgba(0, 0, 0, 0.5);
+  --info: #38bdf8;
+  --border: #2c3b52;
+  --border-light: #3e506b;
+  --shadow: rgba(2, 6, 23, 0.65);
   --radius: 12px;
   --radius-sm: 8px;
   --radius-lg: 16px;
@@ -130,7 +130,7 @@ html, body {
 .rollin-menu-wrapper:hover .rollin-trigger,
 .rollin-menu-wrapper.open .rollin-trigger {
   border-color: var(--accent);
-  background: rgba(229, 0, 0, 0.15);
+  background: rgba(6, 182, 212, 0.16);
 }
 
 .rollin-menu-wrapper:hover .rollin-trigger span,
@@ -144,9 +144,9 @@ html, body {
   left: 0;
   width: 250px;
   height: 100vh;
-  background: rgba(18, 18, 20, 0.98);
+  background: rgba(15, 23, 42, 0.98);
   border-right: 1px solid var(--border-light);
-  box-shadow: 12px 0 36px rgba(0, 0, 0, 0.65);
+  box-shadow: 12px 0 36px rgba(2, 6, 23, 0.75);
   padding: 68px 18px 24px;
   transform: translateX(-105%);
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
@@ -226,16 +226,17 @@ html, body {
    HOME SCREEN
    ============================================================ */
 .home-hero {
-  background: linear-gradient(135deg, var(--bg-primary) 0%, #1a0000 50%, var(--bg-primary) 100%);
+  background: linear-gradient(135deg, #0b1120 0%, #0f2942 50%, #0b1120 100%);
   padding: 60px 20px 40px;
   text-align: center;
+  border-bottom: 1px solid var(--border);
 }
 
 .home-logo {
   font-size: clamp(3rem, 10vw, 6rem);
   font-weight: 900;
   letter-spacing: -2px;
-  background: linear-gradient(90deg, #fff 0%, var(--accent) 50%, #fff 100%);
+  background: linear-gradient(90deg, #f8fafc 0%, #22d3ee 48%, #38bdf8 75%, #f8fafc 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -729,15 +730,15 @@ html, body {
 }
 
 .price-card.anim-out-left {
-  animation: plSlideOutLeft 0.42s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  animation: plSlideOutLeft 0.72s cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 
 .price-card.anim-move-left {
-  animation: plMoveFromRight 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: plMoveFromRight 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .price-card.anim-in-right {
-  animation: plSlideInRight 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: plSlideInRight 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @keyframes plSlideOutLeft {
@@ -1003,7 +1004,7 @@ html, body {
 }
 
 .blank-input:focus {
-  border-color: #ff6666;
+  border-color: #22d3ee;
   box-shadow: 0 0 0 3px var(--accent-glow);
 }
 
@@ -1172,7 +1173,7 @@ html, body {
 
 .difficulty-btn:hover, .difficulty-btn.active {
   border-color: var(--accent);
-  background: rgba(229, 0, 0, 0.1);
+  background: rgba(6, 182, 212, 0.14);
 }
 
 .difficulty-btn h3 { 
@@ -1210,7 +1211,7 @@ html, body {
 .rounds-btn:hover, .rounds-btn.active,
 .mode-btn:hover, .mode-btn.active {
   border-color: var(--accent);
-  background: rgba(229, 0, 0, 0.1);
+  background: rgba(6, 182, 212, 0.14);
   color: var(--accent);
 }
 
@@ -1253,7 +1254,7 @@ html, body {
 }
 
 .result-new-record {
-  background: linear-gradient(90deg, var(--accent), #ff6600);
+  background: linear-gradient(90deg, var(--accent), #3b82f6);
   color: white;
   padding: 8px 20px;
   border-radius: 20px;

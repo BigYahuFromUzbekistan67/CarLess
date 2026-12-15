@@ -97,9 +97,9 @@ const PriceLess = {
     
     const isCorrect = pickedCar.price >= otherCar.price;
     
-    // Always show prices
+    // Left car price is already shown on round 2+, ensure it's visible; animate right car price counting up!
     await this.revealPrice('left', this.leftCar);
-    await this.revealPrice('right', this.rightCar);
+    await this.animatePrice('right', this.rightCar.price, 950);
     
     if (isCorrect) {
       this.score++;
@@ -166,9 +166,9 @@ const PriceLess = {
           setTimeout(() => {
             if (leftCard) leftCard.classList.remove('anim-move-left');
             if (rightCard) rightCard.classList.remove('anim-in-right');
-          }, 500);
-        }, 380);
-      }, 1400);
+          }, 900);
+        }, 720);
+      }, 1500);
       
     } else {
       // Wrong answer
@@ -196,5 +196,31 @@ const PriceLess = {
     const priceEl = card.querySelector('.car-price');
     priceEl.textContent = `$${car.price.toLocaleString()}`;
     priceEl.style.display = 'block';
+  },
+
+  animatePrice(side, targetPrice, duration = 950) {
+    return new Promise((resolve) => {
+      const card = document.getElementById(`pl-card-${side}`);
+      const priceEl = card.querySelector('.car-price');
+      priceEl.style.display = 'block';
+
+      const startTime = performance.now();
+      const step = (now) => {
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / duration);
+        // Smooth easeOutCubic so it slows down dramatically near the final price
+        const eased = 1 - Math.pow(1 - t, 3);
+        const current = Math.round(targetPrice * eased);
+        priceEl.textContent = `$${current.toLocaleString()}`;
+
+        if (t < 1) {
+          requestAnimationFrame(step);
+        } else {
+          priceEl.textContent = `$${targetPrice.toLocaleString()}`;
+          resolve();
+        }
+      };
+      requestAnimationFrame(step);
+    });
   }
 };
