@@ -113,40 +113,62 @@ const PriceLess = {
       document.getElementById('pl-highscore').textContent = `Best: ${ScoreManager.getHighScore('priceless')}`;
       
       setTimeout(async () => {
-        // Right car moves to Left (now with price visible, completing its 2nd round)
-        // Old left car leaves (it has been on screen for 2 rounds)
-        this.leftCar = this.rightCar;
-        
-        // Get new right car (round 1 for this car, without price)
-        let available = CARS_DB.filter(c => !this.usedCarIds.includes(c.id));
-        if (available.length === 0) {
-          this.usedCarIds = [this.leftCar.id];
-          available = CARS_DB.filter(c => c.id !== this.leftCar.id);
-        }
-        
-        const newCar = available[Math.floor(Math.random() * available.length)];
-        if (!newCar) {
-          showResultScreen({
-            gameId: 'priceless',
-            gameName: 'PriceLess',
-            score: this.score,
-            maxScore: 0,
-            isNewRecord: ScoreManager.setHighScore('priceless', this.score),
-            onPlayAgain: () => Router.show('screen-priceless')
-          });
-          return;
-        }
-        
-        this.rightCar = newCar;
-        this.usedCarIds.push(newCar.id);
-        
-        document.getElementById('pl-pick-left').disabled = false;
-        document.getElementById('pl-pick-right').disabled = false;
-        
-        await this.renderGame();
-        // Left car price is revealed for the new round
-        await this.revealPrice('left', this.leftCar);
-      }, 1800);
+        const leftCard = document.getElementById('pl-card-left');
+        const rightCard = document.getElementById('pl-card-right');
+
+        // Animate old left car sliding out
+        if (leftCard) leftCard.classList.add('anim-out-left');
+
+        setTimeout(async () => {
+          // Right car moves to Left (now with price visible, completing its 2nd round)
+          // Old left car leaves (it has been on screen for 2 rounds)
+          this.leftCar = this.rightCar;
+
+          // Get new right car (round 1 for this car, without price)
+          let available = CARS_DB.filter(c => !this.usedCarIds.includes(c.id));
+          if (available.length === 0) {
+            this.usedCarIds = [this.leftCar.id];
+            available = CARS_DB.filter(c => c.id !== this.leftCar.id);
+          }
+
+          const newCar = available[Math.floor(Math.random() * available.length)];
+          if (!newCar) {
+            showResultScreen({
+              gameId: 'priceless',
+              gameName: 'PriceLess',
+              score: this.score,
+              maxScore: 0,
+              isNewRecord: ScoreManager.setHighScore('priceless', this.score),
+              onPlayAgain: () => Router.show('screen-priceless')
+            });
+            return;
+          }
+
+          this.rightCar = newCar;
+          this.usedCarIds.push(newCar.id);
+
+          if (leftCard) leftCard.classList.remove('anim-out-left', 'anim-move-left');
+          if (rightCard) rightCard.classList.remove('anim-in-right');
+
+          await this.renderGame();
+          await this.revealPrice('left', this.leftCar);
+
+          // Trigger slide-in animations for the new positions
+          if (leftCard) {
+            void leftCard.offsetWidth;
+            leftCard.classList.add('anim-move-left');
+          }
+          if (rightCard) {
+            void rightCard.offsetWidth;
+            rightCard.classList.add('anim-in-right');
+          }
+
+          setTimeout(() => {
+            if (leftCard) leftCard.classList.remove('anim-move-left');
+            if (rightCard) rightCard.classList.remove('anim-in-right');
+          }, 500);
+        }, 380);
+      }, 1400);
       
     } else {
       // Wrong answer

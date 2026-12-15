@@ -10,6 +10,30 @@
 <body>
 
 <!-- ============================================================
+     ROLL-IN SIDEBAR MENU (Hover on 3 bars top-left)
+     ============================================================ -->
+<div id="rollin-menu-wrapper" class="rollin-menu-wrapper">
+  <button id="rollin-trigger" class="rollin-trigger" aria-label="Open menu">
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+  <nav id="rollin-drawer" class="rollin-drawer">
+    <div class="rollin-logo" data-nav="home">CarLess</div>
+    <div class="rollin-divider"></div>
+    <ul class="rollin-links">
+      <li><button class="rollin-item" data-nav="badgeless-setup">🏅 BadgeLess</button></li>
+      <li><button class="rollin-item" data-nav="priceless">💰 PriceLess</button></li>
+      <li><button class="rollin-item" data-nav="factless-setup">📋 FactLess</button></li>
+      <li><button class="rollin-item" data-nav="infoless">🔍 InfoLess</button></li>
+      <li><button class="rollin-item" data-nav="commless">🎙️ CommLess</button></li>
+      <li><button class="rollin-item" data-nav="partless">⚙️ PartLess</button></li>
+      <li><button class="rollin-item" data-nav="textless">📝 TextLess</button></li>
+    </ul>
+  </nav>
+</div>
+
+<!-- ============================================================
      HOME SCREEN
      ============================================================ -->
 <div id="screen-home" class="screen">
@@ -24,7 +48,7 @@
       <span class="game-card-badge">Logo Quiz</span>
       <div class="game-card-icon">🏅</div>
       <div class="game-card-title">BadgeLess</div>
-      <div class="game-card-desc">Can you recognise car brands from their logo? Three difficulty levels from HD to color-only.</div>
+      <div class="game-card-desc">Can you recognise car brands from their logo? Three modes: Standard, Pixelated, and Zoomed.</div>
     </div>
     
     <!-- PriceLess -->
@@ -95,29 +119,29 @@
      ============================================================ -->
 <div id="screen-badgeless-setup" class="screen">
   <div class="game-header">
+    <div class="header-left-spacer"></div>
     <h2>🏅 BADGELESS</h2>
     <div class="header-stats"></div>
-    <button class="home-btn" data-goto-home>🏠 Home</button>
   </div>
   <div class="setup-content">
-    <h2>Choose Difficulty</h2>
-    <p class="subtitle">How hard do you want the logo challenge to be?</p>
+    <h2>Choose Mode</h2>
+    <p class="subtitle">Pick how you want to guess the car brand logos</p>
     
     <div class="difficulty-selector">
-      <button class="difficulty-btn" data-tier="1">
+      <button class="difficulty-btn" data-mode="standard">
         <div style="font-size:2rem;margin-bottom:8px">👁️</div>
-        <h3>Easy</h3>
-        <p>Top mainstream brands. Logo shown in full HD.</p>
+        <h3>Standard</h3>
+        <p>Full logo shown in crisp resolution. Classic brand quiz.</p>
       </button>
-      <button class="difficulty-btn" data-tier="2">
+      <button class="difficulty-btn" data-mode="pixelated">
         <div style="font-size:2rem;margin-bottom:8px">🔲</div>
-        <h3>Medium</h3>
-        <p>Less common brands. Logo starts pixelated — improves with wrong guesses.</p>
+        <h3>Pixelated</h3>
+        <p>Starts heavily pixelated — every wrong guess gradually reveals more detail.</p>
       </button>
-      <button class="difficulty-btn" data-tier="3">
-        <div style="font-size:2rem;margin-bottom:8px">🎨</div>
-        <h3>Hard</h3>
-        <p>Rare brands. Only colour proportions shown. Hints appear after 3 wrong guesses.</p>
+      <button class="difficulty-btn" data-mode="zoomed">
+        <div style="font-size:2rem;margin-bottom:8px">🔎</div>
+        <h3>Zoomed</h3>
+        <p>Zoomed in 2× so only a quarter of the logo is visible.</p>
       </button>
     </div>
   </div>
@@ -128,13 +152,13 @@
      ============================================================ -->
 <div id="screen-badgeless" class="screen">
   <div class="game-header">
+    <div class="header-left-spacer"></div>
     <h2>🏅 BADGELESS</h2>
     <div class="header-stats">
       <span id="bl-round">Round 1</span>
       <span id="bl-score">Score: 0</span>
       <span id="bl-wrong-count">Wrong: 0</span>
     </div>
-    <button class="home-btn" data-goto-home>🏠 Home</button>
   </div>
   
   <div class="game-content">
@@ -167,16 +191,16 @@
      ============================================================ -->
 <div id="screen-priceless" class="screen">
   <div class="game-header">
+    <div class="header-left-spacer"></div>
     <h2>💰 PRICELESS</h2>
     <div class="header-stats">
       <span id="pl-score">Score: 0</span>
       <span id="pl-streak">Streak: 0</span>
       <span id="pl-highscore">Best: 0</span>
     </div>
-    <button class="home-btn" data-goto-home>🏠 Home</button>
   </div>
   
-  <div class="game-content">
+  <div class="game-content priceless-content">
     <p style="text-align:center;color:var(--text-muted);margin-bottom:16px;">
       Which car costs <strong style="color:var(--text-primary)">more</strong> today?
     </p>
@@ -216,9 +240,9 @@
      ============================================================ -->
 <div id="screen-factless-setup" class="screen">
   <div class="game-header">
+    <div class="header-left-spacer"></div>
     <h2>📋 FACTLESS</h2>
     <div class="header-stats"></div>
-    <button class="home-btn" data-goto-home>🏠 Home</button>
   </div>
   <div class="setup-content">
     <h2>Fact Check Setup</h2>
@@ -251,13 +275,13 @@
      ============================================================ -->
 <div id="screen-factless" class="screen">
   <div class="game-header">
+    <div class="header-left-spacer"></div>
     <h2>📋 FACTLESS</h2>
     <div class="header-stats">
       <span id="fl-round">Round 1/5</span>
       <span id="fl-score">Score: 0</span>
       <span id="fl-mode-label">Find the TRUE fact</span>
     </div>
-    <button class="home-btn" data-goto-home>🏠 Home</button>
   </div>
   
   <div class="game-content">
@@ -281,12 +305,12 @@
      ============================================================ -->
 <div id="screen-infoless" class="screen">
   <div class="game-header">
+    <div class="header-left-spacer"></div>
     <h2>🔍 INFOLESS</h2>
     <div class="header-stats">
       <span id="il-guess-count">Guesses: 0</span>
       <span id="il-hints-count">Hints: 0</span>
     </div>
-    <button class="home-btn" data-goto-home>🏠 Home</button>
   </div>
   
   <div class="game-content">
@@ -332,12 +356,12 @@
      ============================================================ -->
 <div id="screen-commless" class="screen">
   <div class="game-header">
+    <div class="header-left-spacer"></div>
     <h2>🎙️ COMMLESS</h2>
     <div class="header-stats">
       <span id="cl-round">Round 1</span>
       <span id="cl-score">Score: 0</span>
     </div>
-    <button class="home-btn" data-goto-home>🏠 Home</button>
   </div>
   
   <div class="game-content">
@@ -360,12 +384,12 @@
      ============================================================ -->
 <div id="screen-partless" class="screen">
   <div class="game-header">
+    <div class="header-left-spacer"></div>
     <h2>⚙️ PARTLESS</h2>
     <div class="header-stats">
       <span id="prt-round">Round 1</span>
       <span id="prt-score">Score: 0/0</span>
     </div>
-    <button class="home-btn" data-goto-home>🏠 Home</button>
   </div>
   
   <div class="game-content">
@@ -389,13 +413,13 @@
      ============================================================ -->
 <div id="screen-textless" class="screen">
   <div class="game-header">
+    <div class="header-left-spacer"></div>
     <h2>📝 TEXTLESS</h2>
     <div class="header-stats">
       <span id="tl-round">Round 1</span>
       <span id="tl-score">Score: 0</span>
       <span id="tl-category" style="color:var(--accent);">Category</span>
     </div>
-    <button class="home-btn" data-goto-home>🏠 Home</button>
   </div>
   
   <div class="game-content">
@@ -424,9 +448,9 @@
      ============================================================ -->
 <div id="screen-result" class="screen">
   <div class="game-header">
+    <div class="header-left-spacer"></div>
     <h2>🏆 RESULTS</h2>
     <div class="header-stats"></div>
-    <button class="home-btn" data-goto-home>🏠 Home</button>
   </div>
   
   <div class="result-content">

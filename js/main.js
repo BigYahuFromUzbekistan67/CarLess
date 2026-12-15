@@ -22,16 +22,42 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
   
-  // Home button on all screens (data-goto-home)
+  // Roll-in sidebar menu (hover on desktop, tap toggle on touch)
+  const rollinWrapper = document.getElementById('rollin-menu-wrapper');
+  const rollinTrigger = document.getElementById('rollin-trigger');
+  if (rollinTrigger && rollinWrapper) {
+    rollinTrigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      rollinWrapper.classList.toggle('open');
+    });
+    document.addEventListener('click', (e) => {
+      if (!rollinWrapper.contains(e.target)) {
+        rollinWrapper.classList.remove('open');
+      }
+    });
+  }
+
+  // Handle clicks inside roll-in menu (CarLess logo -> home, minigame -> direct launch)
+  document.querySelectorAll('[data-nav]').forEach(el => {
+    el.addEventListener('click', () => {
+      const target = el.dataset.nav;
+      if (rollinWrapper) rollinWrapper.classList.remove('open');
+      if (target === 'home') {
+        Router.goHome();
+        updateHomeHighScores();
+      } else {
+        document.dispatchEvent(new CustomEvent('gameEnd', {}));
+        Router.show(`screen-${target}`);
+      }
+    });
+  });
+
+  // Legacy home button fallback (e.g. Result screen Home button)
   document.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-goto-home]');
     if (!btn) return;
-    if (Router.currentScreen === 'screen-home') return;
-    const confirmed = confirm('Return to home? Current progress will be lost.');
-    if (confirmed) {
-      Router.goHome();
-      updateHomeHighScores();
-    }
+    Router.goHome();
+    updateHomeHighScores();
   });
   
   // Also update scores when returning home

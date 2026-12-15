@@ -55,29 +55,164 @@ html, body {
    GLOBAL HEADER / NAV BAR
    ============================================================ */
 .game-header {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
-  padding: 12px 20px;
+  padding: 14px 24px 14px 70px;
   background: var(--bg-secondary);
   border-bottom: 1px solid var(--border);
   position: sticky;
   top: 0;
   z-index: 100;
+  min-height: 68px;
+}
+
+.header-left-spacer {
+  min-width: 1px;
 }
 
 .game-header h2 {
-  font-size: 1.1rem;
+  font-size: clamp(1.35rem, 2.8vw, 1.85rem);
   color: var(--accent);
-  font-weight: 700;
-  letter-spacing: 2px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  text-align: center;
+  white-space: nowrap;
 }
 
 .header-stats {
   display: flex;
-  gap: 16px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
   font-size: 0.85rem;
   color: var(--text-secondary);
+}
+
+/* ============================================================
+   ROLL-IN SIDEBAR MENU (3 BARS TOP-LEFT)
+   ============================================================ */
+.rollin-menu-wrapper {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2000;
+}
+
+.rollin-trigger {
+  position: fixed;
+  top: 14px;
+  left: 16px;
+  width: 42px;
+  height: 40px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  z-index: 2002;
+  transition: all 0.2s ease;
+}
+
+.rollin-trigger span {
+  display: block;
+  width: 22px;
+  height: 2.5px;
+  background: var(--text-primary);
+  border-radius: 2px;
+  transition: all 0.25s ease;
+}
+
+.rollin-menu-wrapper:hover .rollin-trigger,
+.rollin-menu-wrapper.open .rollin-trigger {
+  border-color: var(--accent);
+  background: rgba(229, 0, 0, 0.15);
+}
+
+.rollin-menu-wrapper:hover .rollin-trigger span,
+.rollin-menu-wrapper.open .rollin-trigger span {
+  background: var(--accent);
+}
+
+.rollin-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 250px;
+  height: 100vh;
+  background: rgba(18, 18, 20, 0.98);
+  border-right: 1px solid var(--border-light);
+  box-shadow: 12px 0 36px rgba(0, 0, 0, 0.65);
+  padding: 68px 18px 24px;
+  transform: translateX(-105%);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 2001;
+  display: flex;
+  flex-direction: column;
+}
+
+.rollin-menu-wrapper:hover .rollin-drawer,
+.rollin-menu-wrapper.open .rollin-drawer {
+  transform: translateX(0);
+}
+
+.rollin-logo {
+  font-size: 2rem;
+  font-weight: 900;
+  letter-spacing: -1px;
+  text-align: center;
+  padding: 10px 8px 14px;
+  cursor: pointer;
+  background: linear-gradient(90deg, #fff 0%, var(--accent) 55%, #fff 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  transition: transform 0.15s ease;
+}
+
+.rollin-logo:hover {
+  transform: scale(1.04);
+}
+
+.rollin-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 4px 0 14px;
+}
+
+.rollin-links {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rollin-item {
+  width: 100%;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  font-size: 0.98rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rollin-item:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--accent);
+  color: var(--accent);
+  transform: translateX(4px);
 }
 
 .header-stats span {
@@ -553,24 +688,30 @@ html, body {
 }
 
 /* ============================================================
-   PRICELESS - CAR CARDS
+   PRICELESS - CAR CARDS (LARGER & ANIMATED)
    ============================================================ */
+.priceless-content {
+  max-width: 1140px;
+}
+
 .price-arena {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
-  gap: 16px;
-  align-items: start;
-  margin: 20px 0;
+  gap: 24px;
+  align-items: stretch;
+  margin: 24px 0;
+  overflow: hidden;
+  padding: 6px 2px;
 }
 
 .vs-badge {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.5rem;
+  font-size: 2rem;
   font-weight: 900;
   color: var(--accent);
-  padding-top: 80px;
+  padding: 0 4px;
 }
 
 .price-card {
@@ -578,39 +719,73 @@ html, body {
   border: 2px solid var(--border);
   border-radius: var(--radius-lg);
   overflow: hidden;
-  transition: all 0.2s;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.price-card:hover {
+  border-color: var(--border-light);
+}
+
+.price-card.anim-out-left {
+  animation: plSlideOutLeft 0.42s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.price-card.anim-move-left {
+  animation: plMoveFromRight 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.price-card.anim-in-right {
+  animation: plSlideInRight 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes plSlideOutLeft {
+  0%   { opacity: 1; transform: translateX(0) scale(1); }
+  100% { opacity: 0; transform: translateX(-70px) scale(0.94); }
+}
+
+@keyframes plMoveFromRight {
+  0%   { opacity: 0.4; transform: translateX(90px) scale(0.98); }
+  100% { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+@keyframes plSlideInRight {
+  0%   { opacity: 0; transform: translateX(80px) scale(0.95); }
+  100% { opacity: 1; transform: translateX(0) scale(1); }
 }
 
 .price-card-header {
-  padding: 14px;
+  padding: 18px 20px;
+  flex: 1;
 }
 
 .car-name {
-  font-size: 1rem;
+  font-size: 1.25rem;
   font-weight: 700;
-  margin-bottom: 2px;
+  margin-bottom: 4px;
 }
 
 .car-year {
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   color: var(--text-muted);
 }
 
 .car-price {
-  font-size: 1.3rem;
+  font-size: 1.65rem;
   font-weight: 800;
   color: var(--correct);
-  margin-top: 4px;
+  margin-top: 8px;
 }
 
 .car-img-container {
-  height: 200px;
+  height: 290px;
   overflow: hidden;
   background: var(--bg-secondary);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 8px;
+  padding: 12px;
 }
 
 .price-pick-btn {
@@ -619,9 +794,9 @@ html, body {
   border: none;
   border-top: 1px solid var(--border);
   color: var(--text-primary);
-  padding: 14px;
-  font-size: 0.95rem;
-  font-weight: 600;
+  padding: 18px;
+  font-size: 1.05rem;
+  font-weight: 700;
   cursor: pointer;
   transition: all 0.15s;
 }
@@ -915,12 +1090,32 @@ html, body {
   border-radius: var(--radius-lg);
   padding: 30px;
   text-align: center;
-  min-height: 200px;
+  min-height: 240px;
   display: flex;
   align-items: center;
   justify-content: center;
   margin: 20px 0;
   position: relative;
+  overflow: hidden;
+}
+
+.logo-zoom-frame {
+  width: 260px;
+  height: 200px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  border: 1px dashed var(--border-light);
+  background: var(--bg-secondary);
+}
+
+.logo-zoom-frame img {
+  max-width: 240px;
+  max-height: 185px;
+  object-fit: contain;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .logo-censor-mask {
