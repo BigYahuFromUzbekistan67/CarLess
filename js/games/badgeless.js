@@ -9,6 +9,7 @@ const BadgeLess = {
   maxHintsShown: 0,
   originalImgElement: null,
   usedLogoIds: [],
+  triedMakes: [],
   isTransitioning: false,
   zoomOrigin: '0% 0%',
 
@@ -48,6 +49,7 @@ const BadgeLess = {
   nextRound() {
     this.wrongGuesses = 0;
     this.maxHintsShown = 0;
+    this.triedMakes = [];
     this.isTransitioning = false;
 
     const logos = LOGOS_DB;
@@ -117,7 +119,13 @@ const BadgeLess = {
       return;
     }
 
-    createAutocomplete(input, searchMakes, (val) => {
+    // Filter out already-guessed wrong brands for the rest of this round
+    const norm = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const filteredSearchMakes = (query) => {
+      return searchMakes(query).filter(m => !this.triedMakes.includes(norm(m)));
+    };
+
+    createAutocomplete(input, filteredSearchMakes, (val) => {
       input.value = val;
     });
 
@@ -239,11 +247,17 @@ const BadgeLess = {
         this.nextRound();
       }, 1400);
     } else {
+      // Remember this wrong guess so it won't appear in autocomplete again this round
+      if (!this.triedMakes.includes(nAns)) {
+        this.triedMakes.push(nAns);
+      }
       this.wrongGuesses++;
       feedback.textContent = `❌ Wrong! Try again...`;
       feedback.className = 'feedback wrong';
       document.getElementById('bl-wrong-count').textContent = `Wrong: ${this.wrongGuesses}`;
       input.value = '';
+      const dd = document.querySelector('#screen-badgeless .autocomplete-dropdown');
+      if (dd) dd.style.display = 'none';
 
       if ((this.currentMode === 'pixelated' || this.currentMode === 'zoomed') && this.originalImgElement) {
         this.renderLogoForMode(this.originalImgElement);

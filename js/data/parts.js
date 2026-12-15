@@ -214,17 +214,17 @@ const PARTS_DB = [
   },
   {
     id: 16,
-    name: "Power Steering Pump",
-    wrongNames: ["Hydraulic Brake Booster", "Power Steering Rack", "Steering Column"],
-    function: "Pressurises hydraulic fluid to assist the driver in turning the steering wheel.",
+    name: "Clutch Disc",
+    wrongNames: ["Flywheel", "Torque Converter", "Brake Rotor"],
+    function: "Engages and disengages power transfer between the engine flywheel and the manual gearbox.",
     wrongFunctions: [
-      "Uses pressurised brake fluid to amplify braking force in heavy vehicles.",
-      "Converts the rotational motion of the steering wheel into linear motion to steer the wheels.",
-      "Transfers the rotational input from the steering wheel down to the steering rack."
+      "Stores rotational energy to smooth out engine vibrations and assist starting.",
+      "Multiplies engine torque hydraulically inside an automatic transmission.",
+      "Provides the friction surface that brake pads clamp against to slow the wheels."
     ],
-    location: "steering system",
-    wikimediaImage: "Power_steering_pump.jpg",
-    difficulty: "medium"
+    location: "transmission / drivetrain",
+    wikimediaImage: "Clutchdisc.jpg",
+    difficulty: "easy"
   },
   {
     id: 17,
