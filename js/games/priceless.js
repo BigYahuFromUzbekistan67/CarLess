@@ -1,4 +1,4 @@
-// PriceLess - Car Price Comparison Game
+// PriceLess - Car Price Comparison Game (Zero-lag preloaded transitions)
 
 const PriceLess = {
   leftCar: null,
@@ -6,7 +6,8 @@ const PriceLess = {
   usedCarIds: [],
   score: 0,
   streak: 0,
-  
+  isBusy: false,
+
   init() {
     document.addEventListener('screenChange', (e) => {
       if (e.detail.screen === 'screen-priceless') {
@@ -14,169 +15,190 @@ const PriceLess = {
       }
     });
   },
-  
+
   startGame() {
     this.usedCarIds = [];
     this.score = 0;
     this.streak = 0;
+    this.isBusy = false;
     this.setupInitialCars();
   },
-  
+
+  async preloadDecodedImage(car) {
+    const url = await WikimediaAPI.getCarImage(car);
+    if (!url) return null;
+    const img = new Image();
+    img.className = 'car-thumb';
+    img.alt = `${car.make} ${car.model}`;
+    img.src = url;
+    try {
+      await img.decode();
+    } catch (_) {
+      // fallback if decode rejects
+    }
+    return img;
+  },
+
   async setupInitialCars() {
     const [car1, car2] = getRandomCars(2);
     this.leftCar = car1;
     this.rightCar = car2;
     this.usedCarIds = [car1.id, car2.id];
-    
-    await this.renderGame();
+
+    const [leftImg, rightImg] = await Promise.all([
+      this.preloadDecodedImage(this.leftCar),
+      this.preloadDecodedImage(this.rightCar)
+    ]);
+
+    this.renderGameSync(leftImg, rightImg);
   },
-  
-  async renderGame() {
+
+  renderGameSync(leftImgEl, rightImgEl) {
     document.getElementById('pl-score').textContent = `Score: ${this.score}`;
     document.getElementById('pl-streak').textContent = `Streak: ${this.streak}`;
     document.getElementById('pl-highscore').textContent = `Best: ${ScoreManager.getHighScore('priceless')}`;
-    
-    // Render left car
-    await this.renderCarCard('left', this.leftCar, true); // price visible after correct guess
-    // Render right car  
-    await this.renderCarCard('right', this.rightCar, false); // price hidden
-    
-    // Setup buttons
+
+    this.renderCarCardSync('left', this.leftCar, true, leftImgEl);
+    this.renderCarCardSync('right', this.rightCar, false, rightImgEl);
+
     const btnLeft = document.getElementById('pl-pick-left');
     const btnRight = document.getElementById('pl-pick-right');
     btnLeft.disabled = false;
     btnRight.disabled = false;
     btnLeft.onclick = () => this.pickCar('left');
     btnRight.onclick = () => this.pickCar('right');
-    
-    document.getElementById('pl-feedback').textContent = '';
-    document.getElementById('pl-feedback').className = 'feedback';
+
+    const fb = document.getElementById('pl-feedback');
+    fb.textContent = '';
+    fb.className = 'feedback';
+    this.isBusy = false;
   },
-  
-  async renderCarCard(side, car, showPrice) {
+
+  renderCarCardSync(side, car, showPrice, imgEl) {
     const card = document.getElementById(`pl-card-${side}`);
     const imgContainer = card.querySelector('.car-img-container');
     const nameEl = card.querySelector('.car-name');
     const priceEl = card.querySelector('.car-price');
     const yearEl = card.querySelector('.car-year');
-    
+
     nameEl.textContent = `${car.make} ${car.model}`;
     yearEl.textContent = `${car.year}`;
-    
+
     if (showPrice && car.price) {
       priceEl.textContent = `$${car.price.toLocaleString()}`;
       priceEl.style.display = 'block';
     } else {
+      priceEl.textContent = '';
       priceEl.style.display = 'none';
     }
-    
-    // Load image
-    showLoading(imgContainer, 'Loading...');
-    const imgUrl = await WikimediaAPI.getCarImage(car, 350);
+
     imgContainer.innerHTML = '';
-    
-    if (imgUrl) {
-      const img = document.createElement('img');
-      img.src = imgUrl;
-      img.className = 'car-thumb';
-      img.alt = `${car.make} ${car.model}`;
-      imgContainer.appendChild(img);
+    if (imgEl) {
+      imgContainer.appendChild(imgEl);
     } else {
       imgContainer.innerHTML = `<div class="no-image"><span>🚗</span></div>`;
     }
   },
-  
+
+  pickNextCar() {
+    let available = CARS_DB.filter(c => !this.usedCarIds.includes(c.id));
+    if (available.length === 0) {
+      this.usedCarIds = [this.rightCar.id];
+      available = CARS_DB.filter(c => c.id !== this.rightCar.id);
+    }
+    if (available.length === 0) return null;
+    return available[Math.floor(Math.random() * available.length)];
+  },
+
   async pickCar(side) {
+    if (this.isBusy) return;
+    this.isBusy = true;
+
     const pickedCar = side === 'left' ? this.leftCar : this.rightCar;
     const otherCar = side === 'left' ? this.rightCar : this.leftCar;
     const feedback = document.getElementById('pl-feedback');
-    
-    // Disable buttons during feedback
+
     document.getElementById('pl-pick-left').disabled = true;
     document.getElementById('pl-pick-right').disabled = true;
-    
+
     const isCorrect = pickedCar.price >= otherCar.price;
-    
-    // Left car price is already shown on round 2+, ensure it's visible; animate right car price counting up!
-    await this.revealPrice('left', this.leftCar);
+
+    // Pre-pick and decode the next car's image IN PARALLEL with the price count-up so transitions are 60fps smooth!
+    const upcomingCar = isCorrect ? this.pickNextCar() : null;
+    const upcomingImgPromise = upcomingCar ? this.preloadDecodedImage(upcomingCar) : Promise.resolve(null);
+
+    this.revealPrice('left', this.leftCar);
     await this.animatePrice('right', this.rightCar.price, 950);
-    
+
     if (isCorrect) {
       this.score++;
       this.streak++;
       feedback.textContent = `✅ Correct! ${pickedCar.make} ${pickedCar.model} ($${pickedCar.price.toLocaleString()}) is more expensive!`;
       feedback.className = 'feedback correct';
-      
+
       ScoreManager.setHighScore('priceless', this.score);
       document.getElementById('pl-score').textContent = `Score: ${this.score}`;
       document.getElementById('pl-streak').textContent = `Streak: ${this.streak}`;
       document.getElementById('pl-highscore').textContent = `Best: ${ScoreManager.getHighScore('priceless')}`;
-      
-      setTimeout(async () => {
+
+      if (!upcomingCar) {
+        setTimeout(() => {
+          showResultScreen({
+            gameId: 'priceless',
+            gameName: 'PriceLess',
+            score: this.score,
+            maxScore: 0,
+            isNewRecord: ScoreManager.setHighScore('priceless', this.score),
+            onPlayAgain: () => Router.show('screen-priceless')
+          });
+        }, 1200);
+        return;
+      }
+
+      // Ensure next image is decoded before starting transition
+      const upcomingImg = await upcomingImgPromise;
+
+      setTimeout(() => {
         const leftCard = document.getElementById('pl-card-left');
         const rightCard = document.getElementById('pl-card-right');
 
-        // Animate old left car sliding out
-        if (leftCard) leftCard.classList.add('anim-out-left');
+        // Grab existing decoded <img> from right card to move cleanly to left without re-decoding
+        const existingRightImg = rightCard.querySelector('.car-img-container img');
 
-        setTimeout(async () => {
-          // Right car moves to Left (now with price visible, completing its 2nd round)
-          // Old left car leaves (it has been on screen for 2 rounds)
+        // Slide old left card out smoothly on GPU
+        leftCard.classList.add('anim-out-left');
+
+        setTimeout(() => {
           this.leftCar = this.rightCar;
+          this.rightCar = upcomingCar;
+          this.usedCarIds.push(upcomingCar.id);
 
-          // Get new right car (round 1 for this car, without price)
-          let available = CARS_DB.filter(c => !this.usedCarIds.includes(c.id));
-          if (available.length === 0) {
-            this.usedCarIds = [this.leftCar.id];
-            available = CARS_DB.filter(c => c.id !== this.leftCar.id);
-          }
+          leftCard.classList.remove('anim-out-left', 'anim-move-left');
+          rightCard.classList.remove('anim-in-right');
 
-          const newCar = available[Math.floor(Math.random() * available.length)];
-          if (!newCar) {
-            showResultScreen({
-              gameId: 'priceless',
-              gameName: 'PriceLess',
-              score: this.score,
-              maxScore: 0,
-              isNewRecord: ScoreManager.setHighScore('priceless', this.score),
-              onPlayAgain: () => Router.show('screen-priceless')
+          this.renderGameSync(existingRightImg, upcomingImg);
+
+          // Start GPU slide-in on next paint frame
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              leftCard.classList.add('anim-move-left');
+              rightCard.classList.add('anim-in-right');
+
+              setTimeout(() => {
+                leftCard.classList.remove('anim-move-left');
+                rightCard.classList.remove('anim-in-right');
+              }, 860);
             });
-            return;
-          }
+          });
+        }, 680);
+      }, 1150);
 
-          this.rightCar = newCar;
-          this.usedCarIds.push(newCar.id);
-
-          if (leftCard) leftCard.classList.remove('anim-out-left', 'anim-move-left');
-          if (rightCard) rightCard.classList.remove('anim-in-right');
-
-          await this.renderGame();
-          await this.revealPrice('left', this.leftCar);
-
-          // Trigger slide-in animations for the new positions
-          if (leftCard) {
-            void leftCard.offsetWidth;
-            leftCard.classList.add('anim-move-left');
-          }
-          if (rightCard) {
-            void rightCard.offsetWidth;
-            rightCard.classList.add('anim-in-right');
-          }
-
-          setTimeout(() => {
-            if (leftCard) leftCard.classList.remove('anim-move-left');
-            if (rightCard) rightCard.classList.remove('anim-in-right');
-          }, 900);
-        }, 720);
-      }, 1500);
-      
     } else {
-      // Wrong answer
-      feedback.textContent = `❌ Wrong! ${otherCar.make} ${otherCar.model} ($${otherCar.price.toLocaleString()}) was more expensive. Score reset!`;
+      feedback.textContent = `❌ Wrong! ${otherCar.make} ${otherCar.model} ($${otherCar.price.toLocaleString()}) was more expensive.`;
       feedback.className = 'feedback wrong';
-      
+
       const isNewRecord = ScoreManager.setHighScore('priceless', this.score);
-      
+
       setTimeout(() => {
         showResultScreen({
           gameId: 'priceless',
@@ -187,11 +209,11 @@ const PriceLess = {
           message: `You had a streak of ${this.streak}! Keep going!`,
           onPlayAgain: () => Router.show('screen-priceless')
         });
-      }, 2500);
+      }, 2200);
     }
   },
-  
-  async revealPrice(side, car) {
+
+  revealPrice(side, car) {
     const card = document.getElementById(`pl-card-${side}`);
     const priceEl = card.querySelector('.car-price');
     priceEl.textContent = `$${car.price.toLocaleString()}`;
@@ -208,7 +230,6 @@ const PriceLess = {
       const step = (now) => {
         const elapsed = now - startTime;
         const t = Math.min(1, elapsed / duration);
-        // Smooth easeOutCubic so it slows down dramatically near the final price
         const eased = 1 - Math.pow(1 - t, 3);
         const current = Math.round(targetPrice * eased);
         priceEl.textContent = `$${current.toLocaleString()}`;

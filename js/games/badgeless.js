@@ -15,6 +15,8 @@ const BadgeLess = {
   // Grid resolution (blocks along longer side) for Pixelated mode:
   // Starts very heavily pixelated (6x6) and gradually reveals with each wrong guess
   PIXEL_GRIDS: [6, 9, 14, 22, 36, 60, 0],
+  // Zoom scale for Zoomed mode: starts zoomed in closely and gradually zooms out on each wrong guess
+  ZOOM_LEVELS: [2.8, 2.35, 1.95, 1.6, 1.25, 1.0],
   HINTS_AFTER_GUESSES: 3,
 
   init() {
@@ -92,7 +94,8 @@ const BadgeLess = {
     const imgContainer = document.getElementById('bl-image-container');
     showLoading(imgContainer, 'Loading logo...');
 
-    const imageUrl = await WikimediaAPI.getLogoUrl(this.currentLogo);
+    const useFullEmblem = this.currentMode === 'pixelated' || this.currentMode === 'zoomed';
+    const imageUrl = await WikimediaAPI.getLogoUrl(this.currentLogo, useFullEmblem);
     imgContainer.innerHTML = '';
 
     if (imageUrl) {
@@ -186,15 +189,18 @@ const BadgeLess = {
     }
 
     if (this.currentMode === 'zoomed') {
-      container.innerHTML = '';
-      const frame = document.createElement('div');
-      frame.className = 'logo-zoom-frame';
-      frame.id = 'bl-zoom-frame';
-
+      const zoomScale = this.ZOOM_LEVELS[Math.min(this.wrongGuesses, this.ZOOM_LEVELS.length - 1)];
+      let frame = document.getElementById('bl-zoom-frame');
+      if (!frame) {
+        container.innerHTML = '';
+        frame = document.createElement('div');
+        frame.className = 'logo-zoom-frame';
+        frame.id = 'bl-zoom-frame';
+        frame.appendChild(img);
+        container.appendChild(frame);
+      }
       img.style.transformOrigin = this.zoomOrigin;
-      img.style.transform = 'scale(2.8)';
-      frame.appendChild(img);
-      container.appendChild(frame);
+      img.style.transform = `scale(${zoomScale})`;
     }
   },
 
@@ -239,7 +245,7 @@ const BadgeLess = {
       document.getElementById('bl-wrong-count').textContent = `Wrong: ${this.wrongGuesses}`;
       input.value = '';
 
-      if (this.currentMode === 'pixelated' && this.originalImgElement) {
+      if ((this.currentMode === 'pixelated' || this.currentMode === 'zoomed') && this.originalImgElement) {
         this.renderLogoForMode(this.originalImgElement);
       }
 

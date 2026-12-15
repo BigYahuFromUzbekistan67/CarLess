@@ -123,25 +123,25 @@
     <h2>🏅 BADGELESS</h2>
     <div class="header-stats"></div>
   </div>
-  <div class="setup-content">
+  <div class="setup-content setup-wide">
     <h2>Choose Mode</h2>
-    <p class="subtitle">Pick how you want to guess the car brand logos</p>
+    <p class="subtitle">Pick how you want to test your car badge knowledge</p>
     
     <div class="difficulty-selector">
-      <button class="difficulty-btn" data-mode="standard">
-        <div style="font-size:2rem;margin-bottom:8px">👁️</div>
+      <button class="difficulty-btn" data-mode="standard" style="--mode-color: #06b6d4;">
+        <div class="mode-icon-badge">👁️</div>
         <h3>Standard</h3>
-        <p>Full logo shown in crisp resolution. Classic brand quiz.</p>
+        <p>Full logo shown in crisp resolution. Classic brand recognition challenge.</p>
       </button>
-      <button class="difficulty-btn" data-mode="pixelated">
-        <div style="font-size:2rem;margin-bottom:8px">🔲</div>
+      <button class="difficulty-btn" data-mode="pixelated" style="--mode-color: #8b5cf6;">
+        <div class="mode-icon-badge">🔲</div>
         <h3>Pixelated</h3>
-        <p>Starts heavily pixelated — every wrong guess gradually reveals more detail.</p>
+        <p>Starts heavily pixelated — every wrong guess sharpens the image step by step.</p>
       </button>
-      <button class="difficulty-btn" data-mode="zoomed">
-        <div style="font-size:2rem;margin-bottom:8px">🔎</div>
+      <button class="difficulty-btn" data-mode="zoomed" style="--mode-color: #f59e0b;">
+        <div class="mode-icon-badge">🔎</div>
         <h3>Zoomed</h3>
-        <p>Zoomed in closely on a detail of the logo — can you still recognise the brand?</p>
+        <p>Starts zoomed closely into a detail — every wrong guess zooms out a little more.</p>
       </button>
     </div>
   </div>
@@ -244,13 +244,13 @@
     <h2>📋 FACTLESS</h2>
     <div class="header-stats"></div>
   </div>
-  <div class="setup-content">
+  <div class="setup-content setup-medium">
     <h2>Fact Check Setup</h2>
-    <p class="subtitle">Configure your quiz session</p>
+    <p class="subtitle">Configure your quiz session before you start</p>
     
-    <div style="margin-bottom:24px;">
-      <h4 style="color:var(--text-secondary);margin-bottom:10px;">Number of Rounds</h4>
-      <div class="setup-options">
+    <div class="setup-card-block">
+      <h4>Number of Rounds</h4>
+      <div class="setup-options setup-options-4">
         <button class="rounds-btn" data-rounds="3">3 Rounds</button>
         <button class="rounds-btn" data-rounds="5">5 Rounds</button>
         <button class="rounds-btn" data-rounds="10">10 Rounds</button>
@@ -258,15 +258,21 @@
       </div>
     </div>
     
-    <div style="margin-bottom:30px;">
-      <h4 style="color:var(--text-secondary);margin-bottom:10px;">Game Mode</h4>
-      <div class="setup-options">
-        <button class="mode-btn" data-mode="find_truth">🔍 Find the TRUE fact</button>
-        <button class="mode-btn" data-mode="find_lie">🕵️ Find the FALSE fact</button>
+    <div class="setup-card-block">
+      <h4>Game Mode</h4>
+      <div class="setup-options setup-options-2">
+        <button class="mode-btn" data-mode="find_truth">
+          <span class="setup-btn-icon">🔍</span>
+          <span><strong>Find the TRUE fact</strong><small>1 truth hidden among 3 convincing lies</small></span>
+        </button>
+        <button class="mode-btn" data-mode="find_lie">
+          <span class="setup-btn-icon">🕵️</span>
+          <span><strong>Find the FALSE fact</strong><small>Spot the single lie among 3 real facts</small></span>
+        </button>
       </div>
     </div>
     
-    <button id="factless-start" class="btn-primary" style="width:100%">Start Game →</button>
+    <button id="factless-start" class="btn-primary setup-start-btn">Start Game →</button>
   </div>
 </div>
 
@@ -313,12 +319,12 @@
     </div>
   </div>
   
-  <div class="game-content">
-    <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:12px;">
+  <div class="game-content infoless-content">
+    <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:14px;">
       Type a car name and each guess shows which categories match. 
-      <strong style="color:var(--correct)">Green</strong> = correct, 
-      <strong style="color:var(--wrong)">Red</strong> = wrong, 
-      arrows show direction.
+      <strong style="color:var(--correct)">Green</strong> = exact match, 
+      <strong style="color:var(--partial)">Amber</strong> = partial match (e.g. same brand or cylinders), 
+      <strong style="color:var(--wrong)">Red</strong> = wrong, arrows show direction.
     </p>
     
     <div class="info-input-area">

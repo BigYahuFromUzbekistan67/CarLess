@@ -59,8 +59,12 @@ const WikimediaAPI = {
     return this.verifyImageLoad(localPath);
   },
 
-  async getLogoUrl(logo) {
+  async getLogoUrl(logo, useFullEmblem = false) {
     if (!logo || !logo.id) return null;
+    if (useFullEmblem && logo.fullImage) {
+      const fullOk = await this.verifyImageLoad(logo.fullImage);
+      if (fullOk) return fullOk;
+    }
     const localPath = logo.localImage || `images/logos/logo_${logo.id}.png`;
     return this.verifyImageLoad(localPath);
   },

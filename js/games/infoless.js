@@ -7,21 +7,17 @@ const InfoLess = {
   guessCount: 0,
   isRevealing: false,
   
-  // Category config: key, label, comparison type
+  // Compact 9-column category config that fits on screen without horizontal scrolling
   CATEGORIES: [
-    { key: 'make',          label: 'Brand',             type: 'exact' },
-    { key: 'model',         label: 'Model',             type: 'exact' },
-    { key: 'type',          label: 'Body Type',         type: 'exact' },
-    { key: 'powerSystem',   label: 'Power System',      type: 'exact' },
-    { key: 'engineType',    label: 'Engine Type',       type: 'exact_combustion' },
-    { key: 'cylinders',     label: 'Cylinders',         type: 'numeric_combustion' },
-    { key: 'displacement',  label: 'Displacement (L)',  type: 'numeric_combustion' },
-    { key: 'fuel',          label: 'Fuel Type',         type: 'exact_combustion' },
-    { key: 'aspiration',    label: 'Aspiration',        type: 'exact_combustion' },
-    { key: 'drivetrain',    label: 'Drivetrain',        type: 'exact' },
-    { key: 'year',          label: 'Year',              type: 'numeric' },
-    { key: 'doors',         label: 'Doors',             type: 'numeric' },
-    { key: 'origin',        label: 'Origin',            type: 'exact' }
+    { key: 'car',          label: 'Car' },
+    { key: 'type',         label: 'Body' },
+    { key: 'origin',       label: 'Origin' },
+    { key: 'year',         label: 'Year' },
+    { key: 'drivetrain',   label: 'Drive' },
+    { key: 'power',        label: 'Power' },
+    { key: 'engine',       label: 'Engine' },
+    { key: 'displacement', label: 'Size' },
+    { key: 'aspiration',   label: 'Induction' }
   ],
   
   init() {
@@ -181,124 +177,102 @@ const InfoLess = {
   evaluateCategory(cat, guessedCar, targetCar) {
     const hasTargetEngine = targetCar.engine !== null;
     const hasGuessEngine = guessedCar.engine !== null;
-    
-    let guessVal, targetVal, displayValue, status, arrow;
-    
+
+    let displayValue = '—', status = 'wrong', arrow = '';
+
     switch(cat.key) {
-      case 'make':
-        guessVal = guessedCar.make;
-        targetVal = targetCar.make;
-        displayValue = guessVal;
-        status = guessVal === targetVal ? 'correct' : 'wrong';
+      case 'car': {
+        displayValue = `${guessedCar.make} ${guessedCar.model}`;
+        if (guessedCar.id === targetCar.id) status = 'correct';
+        else if (guessedCar.make === targetCar.make) status = 'partial';
+        else status = 'wrong';
         break;
-        
-      case 'model':
-        guessVal = guessedCar.model;
-        targetVal = targetCar.model;
-        displayValue = guessVal;
-        status = guessVal === targetVal ? 'correct' : 'wrong';
-        break;
-        
+      }
+
       case 'type':
-        guessVal = guessedCar.type;
-        targetVal = targetCar.type;
-        displayValue = guessVal;
-        status = guessVal === targetVal ? 'correct' : 'wrong';
+        displayValue = guessedCar.type;
+        status = guessedCar.type === targetCar.type ? 'correct' : 'wrong';
         break;
-        
-      case 'powerSystem':
-        guessVal = guessedCar.powerSystem;
-        targetVal = targetCar.powerSystem;
-        displayValue = guessVal;
-        status = guessVal === targetVal ? 'correct' : 'wrong';
+
+      case 'origin':
+        displayValue = guessedCar.origin;
+        status = guessedCar.origin === targetCar.origin ? 'correct' : 'wrong';
         break;
-        
-      case 'engineType':
+
+      case 'year':
+        displayValue = String(guessedCar.year);
+        if (guessedCar.year === targetCar.year) status = 'correct';
+        else {
+          status = 'wrong';
+          arrow = guessedCar.year < targetCar.year ? '↑' : '↓';
+        }
+        break;
+
+      case 'drivetrain':
+        displayValue = guessedCar.drivetrain;
+        status = guessedCar.drivetrain === targetCar.drivetrain ? 'correct' : 'wrong';
+        break;
+
+      case 'power': {
+        const formatPower = (c) => {
+          if (c.powerSystem === 'Electric') return 'Electric';
+          if (c.powerSystem === 'Hybrid') return 'Hybrid';
+          return c.engine?.fuel === 'Diesel' ? 'Diesel' : 'Petrol';
+        };
+        const gPow = formatPower(guessedCar);
+        const tPow = formatPower(targetCar);
+        displayValue = gPow;
+        if (gPow === tPow) status = 'correct';
+        else if (guessedCar.powerSystem === targetCar.powerSystem) status = 'partial';
+        else status = 'wrong';
+        break;
+      }
+
+      case 'engine': {
         if (!hasTargetEngine) { return { displayValue: 'N/A', status: 'na', arrow: '' }; }
-        if (!hasGuessEngine) { return { displayValue: 'N/A', status: 'wrong', arrow: '' }; }
-        guessVal = guessedCar.engine.type;
-        targetVal = targetCar.engine?.type;
-        displayValue = guessVal || '—';
-        status = guessVal === targetVal ? 'correct' : 'wrong';
+        if (!hasGuessEngine) { return { displayValue: 'Electric', status: 'wrong', arrow: '' }; }
+        const shortType = (t) => t === 'Inline' ? 'I' : t === 'Flat' ? 'F' : t === 'Rotary' ? 'R' : t;
+        const gEng = `${shortType(guessedCar.engine.type)}${guessedCar.engine.cylinders}`;
+        const gCyl = guessedCar.engine.cylinders;
+        const tCyl = targetCar.engine.cylinders;
+        displayValue = gEng;
+        if (guessedCar.engine.type === targetCar.engine.type && gCyl === tCyl) {
+          status = 'correct';
+        } else if (guessedCar.engine.type === targetCar.engine.type || gCyl === tCyl) {
+          status = 'partial';
+          if (gCyl !== tCyl) arrow = gCyl < tCyl ? '↑' : '↓';
+        } else {
+          status = 'wrong';
+          arrow = gCyl < tCyl ? '↑' : '↓';
+        }
         break;
-        
-      case 'cylinders':
-        if (!hasTargetEngine) { return { displayValue: 'N/A', status: 'na', arrow: '' }; }
-        if (!hasGuessEngine) { return { displayValue: 'N/A', status: 'wrong', arrow: '' }; }
-        guessVal = guessedCar.engine.cylinders;
-        targetVal = targetCar.engine?.cylinders;
-        displayValue = guessVal !== undefined ? String(guessVal) : '—';
-        if (guessVal === targetVal) { status = 'correct'; arrow = ''; }
-        else if (guessVal < targetVal) { status = 'wrong'; arrow = '↑'; }
-        else { status = 'wrong'; arrow = '↓'; }
-        break;
-        
+      }
+
       case 'displacement':
         if (!hasTargetEngine) { return { displayValue: 'N/A', status: 'na', arrow: '' }; }
-        if (!hasGuessEngine) { return { displayValue: 'N/A', status: 'wrong', arrow: '' }; }
-        guessVal = guessedCar.engine.displacement;
-        targetVal = targetCar.engine?.displacement;
-        displayValue = guessVal !== undefined ? `${guessVal}L` : '—';
-        if (guessVal === targetVal) { status = 'correct'; arrow = ''; }
-        else if (guessVal < targetVal) { status = 'wrong'; arrow = '↑'; }
-        else { status = 'wrong'; arrow = '↓'; }
+        if (!hasGuessEngine) { return { displayValue: '—', status: 'wrong', arrow: '' }; }
+        displayValue = `${guessedCar.engine.displacement}L`;
+        if (guessedCar.engine.displacement === targetCar.engine.displacement) status = 'correct';
+        else {
+          status = 'wrong';
+          arrow = guessedCar.engine.displacement < targetCar.engine.displacement ? '↑' : '↓';
+        }
         break;
-        
-      case 'fuel':
+
+      case 'aspiration': {
         if (!hasTargetEngine) { return { displayValue: 'N/A', status: 'na', arrow: '' }; }
-        if (!hasGuessEngine) { return { displayValue: 'N/A', status: 'wrong', arrow: '' }; }
-        guessVal = guessedCar.engine.fuel;
-        targetVal = targetCar.engine?.fuel;
-        displayValue = guessVal || '—';
-        status = guessVal === targetVal ? 'correct' : 'wrong';
+        if (!hasGuessEngine) { return { displayValue: '—', status: 'wrong', arrow: '' }; }
+        const shortAsp = (a) => a === 'Naturally Aspirated' ? 'NA' : a;
+        displayValue = shortAsp(guessedCar.engine.aspiration);
+        status = guessedCar.engine.aspiration === targetCar.engine.aspiration ? 'correct' : 'wrong';
         break;
-        
-      case 'aspiration':
-        if (!hasTargetEngine) { return { displayValue: 'N/A', status: 'na', arrow: '' }; }
-        if (!hasGuessEngine) { return { displayValue: 'N/A', status: 'wrong', arrow: '' }; }
-        guessVal = guessedCar.engine.aspiration;
-        targetVal = targetCar.engine?.aspiration;
-        displayValue = guessVal || '—';
-        status = guessVal === targetVal ? 'correct' : 'wrong';
-        break;
-        
-      case 'drivetrain':
-        guessVal = guessedCar.drivetrain;
-        targetVal = targetCar.drivetrain;
-        displayValue = guessVal;
-        status = guessVal === targetVal ? 'correct' : 'wrong';
-        break;
-        
-      case 'year':
-        guessVal = guessedCar.year;
-        targetVal = targetCar.year;
-        displayValue = String(guessVal);
-        if (guessVal === targetVal) { status = 'correct'; arrow = ''; }
-        else if (guessVal < targetVal) { status = 'wrong'; arrow = '↑'; }
-        else { status = 'wrong'; arrow = '↓'; }
-        break;
-        
-      case 'doors':
-        guessVal = guessedCar.doors;
-        targetVal = targetCar.doors;
-        displayValue = String(guessVal);
-        if (guessVal === targetVal) { status = 'correct'; arrow = ''; }
-        else if (guessVal < targetVal) { status = 'wrong'; arrow = '↑'; }
-        else { status = 'wrong'; arrow = '↓'; }
-        break;
-        
-      case 'origin':
-        guessVal = guessedCar.origin;
-        targetVal = targetCar.origin;
-        displayValue = guessVal;
-        status = guessVal === targetVal ? 'correct' : 'wrong';
-        break;
-        
+      }
+
       default:
         return { displayValue: '?', status: 'wrong', arrow: '' };
     }
-    
-    return { displayValue, status, arrow: arrow || '' };
+
+    return { displayValue, status, arrow };
   },
   
   useHint() {
