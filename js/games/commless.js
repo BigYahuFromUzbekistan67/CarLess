@@ -126,6 +126,13 @@ const CommLess = {
       });
       container.appendChild(btn);
     });
+
+    if (typeof GodMode !== 'undefined') {
+      GodMode.setHint('CommLess', {
+        correctText: correct,
+        containerId: 'cl-options'
+      });
+    }
   },
   
   checkAnswerT1(selected, correct) {

@@ -77,6 +77,9 @@ const BadgeLess = {
 
   async renderRound() {
     this.isTransitioning = false;
+    if (typeof GodMode !== 'undefined' && this.currentLogo) {
+      GodMode.setHint('BadgeLess', { answer: this.currentLogo.make });
+    }
 
     const feedback = document.getElementById('bl-feedback');
     feedback.textContent = '';

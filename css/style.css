@@ -60,12 +60,61 @@ html, body {
 }
 
 /* ============================================================
+   AUTOMOTIVE PARTS BACKGROUND LAYER
+   ============================================================ */
+.car-parts-bg {
+  --bg-part-color: #22d3ee;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 18% 15%, rgba(6, 182, 212, 0.08), transparent 45%),
+    radial-gradient(circle at 82% 80%, rgba(56, 189, 248, 0.07), transparent 45%);
+}
+
+.car-part-item {
+  position: absolute;
+  color: var(--bg-part-color);
+  opacity: var(--part-opacity, 0.07);
+  transform: rotate(var(--part-rot, 0deg));
+  transition: color 0.6s ease;
+  animation: carPartFloat var(--part-dur, 26s) ease-in-out var(--part-delay, 0s) infinite;
+  will-change: transform;
+}
+
+.car-part-item svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 0 8px rgba(6, 182, 212, 0.15));
+}
+
+@keyframes carPartFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(var(--part-rot, 0deg));
+  }
+  50% {
+    transform: translate3d(0, -10px, 0) rotate(calc(var(--part-rot, 0deg) + 4deg));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .car-part-item {
+    animation: none;
+  }
+}
+
+/* ============================================================
    SCREENS
    ============================================================ */
 .screen {
   display: none;
   min-height: 100vh;
   padding: 0;
+  position: relative;
+  z-index: 1;
 }
 
 .screen.active {
@@ -80,8 +129,10 @@ html, body {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  padding: 14px 24px 14px 70px;
-  background: var(--bg-secondary);
+  padding: 14px 70px 14px 70px;
+  background: rgba(17, 24, 39, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
   position: sticky;
   top: 0;
@@ -248,10 +299,34 @@ html, body {
    HOME SCREEN
    ============================================================ */
 .home-hero {
-  background: linear-gradient(135deg, #0b1120 0%, #0f2942 50%, #0b1120 100%);
-  padding: 60px 20px 40px;
+  position: relative;
+  background: transparent;
+  padding: 56px 20px 18px;
   text-align: center;
-  border-bottom: 1px solid var(--border);
+  border-bottom: none;
+}
+
+.home-hero::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(640px, 90vw);
+  height: 220px;
+  background: radial-gradient(ellipse at center, rgba(6, 182, 212, 0.16) 0%, rgba(15, 41, 66, 0.08) 45%, transparent 72%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.home-hero::after {
+  content: '';
+  display: block;
+  width: min(260px, 60vw);
+  height: 2px;
+  margin: 24px auto 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(34, 211, 238, 0.55) 50%, transparent 100%);
+  border-radius: 2px;
 }
 
 .home-logo {
@@ -262,6 +337,7 @@ html, body {
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
+  filter: drop-shadow(0 6px 24px rgba(6, 182, 212, 0.22));
 }
 
 .home-tagline {
@@ -282,7 +358,9 @@ html, body {
 }
 
 .game-card {
-  background: var(--bg-card);
+  background: rgba(30, 41, 59, 0.84);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   padding: 28px;
@@ -1528,4 +1606,1774 @@ html, body {
 @keyframes fadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
+}
+
+
+/* ============================================================
+   DAILY CHALLENGE BANNER & SCREEN
+   ============================================================ */
+.rollin-daily {
+  border-color: rgba(245, 158, 11, 0.5);
+  background: rgba(245, 158, 11, 0.12);
+}
+
+.daily-banner-wrap {
+  max-width: 1100px;
+  width: 100%;
+  margin: 26px auto 0;
+  padding: 0 24px;
+}
+
+.daily-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 22px 26px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.16) 0%, rgba(30, 41, 59, 0.88) 55%, rgba(6, 182, 212, 0.14) 100%);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.daily-banner:hover {
+  transform: translateY(-3px);
+  border-color: #f59e0b;
+  box-shadow: 0 12px 30px rgba(245, 158, 11, 0.18);
+}
+
+.daily-pill {
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: #fbbf24;
+  background: rgba(245, 158, 11, 0.15);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+.daily-banner-left h3 {
+  font-size: 1.25rem;
+  margin-bottom: 4px;
+  color: var(--text-primary);
+}
+
+.daily-banner-left p {
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+}
+
+.daily-banner-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.daily-status-badge {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #fde68a;
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+
+.daily-status-badge.completed {
+  color: #6ee7b7;
+  border-color: rgba(16, 185, 129, 0.45);
+}
+
+.daily-play-arrow {
+  font-weight: 800;
+  color: #fbbf24;
+  font-size: 1rem;
+}
+
+.daily-q-header {
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.daily-q-badge {
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  color: #fbbf24;
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+
+.daily-media {
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+.daily-car-img {
+  max-width: 100%;
+  max-height: 230px;
+  border-radius: 12px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+}
+
+.daily-logo-img {
+  max-width: 220px;
+  max-height: 150px;
+  object-fit: contain;
+  background: rgba(255, 255, 255, 0.92);
+  padding: 16px;
+  border-radius: 12px;
+}
+
+.daily-prompt {
+  text-align: center;
+  font-size: 1.2rem;
+  margin-bottom: 18px;
+  white-space: pre-line;
+}
+
+@media (max-width: 720px) {
+  .daily-banner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .daily-banner-right {
+    align-items: flex-start;
+  }
+}
+
+/* ============================================================
+   LAPLESS TRACK BADGE
+   ============================================================ */
+.lap-track-badge {
+  display: inline-block;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(239, 68, 68, 0.16);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  color: #fca5a5;
+  font-weight: 800;
+  font-size: 0.95rem;
+  letter-spacing: 0.5px;
+}
+
+/* ============================================================
+   YEARLESS INTERACTIVE TIMELINE
+   ============================================================ */
+.timeline-card {
+  background: rgba(30, 41, 59, 0.86);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px 22px 20px;
+  backdrop-filter: blur(10px);
+}
+
+.timeline-year-readout {
+  text-align: center;
+  font-size: 2.6rem;
+  font-weight: 900;
+  color: #14b8a6;
+  letter-spacing: 1px;
+  margin-bottom: 18px;
+}
+
+.timeline-track-wrap {
+  position: relative;
+  padding: 28px 0 10px;
+}
+
+.timeline-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #1e293b 0%, #14b8a6 100%);
+  outline: none;
+  cursor: pointer;
+}
+
+.timeline-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #f8fafc;
+  border: 4px solid #14b8a6;
+  box-shadow: 0 0 14px rgba(20, 184, 166, 0.65);
+  cursor: pointer;
+}
+
+.timeline-slider::-moz-range-thumb {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #f8fafc;
+  border: 4px solid #14b8a6;
+  box-shadow: 0 0 14px rgba(20, 184, 166, 0.65);
+  cursor: pointer;
+}
+
+.timeline-pins {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 36px;
+  pointer-events: none;
+}
+
+.timeline-diff-bar {
+  position: absolute;
+  top: 30px;
+  height: 6px;
+  background: rgba(245, 158, 11, 0.7);
+  border-radius: 4px;
+}
+
+.timeline-pin {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.timeline-pin.guess-pin {
+  background: rgba(56, 189, 248, 0.25);
+  border: 1px solid #38bdf8;
+  color: #bae6fd;
+}
+
+.timeline-pin.actual-pin {
+  top: -22px;
+  background: rgba(16, 185, 129, 0.25);
+  border: 1px solid #10b981;
+  color: #a7f3d0;
+}
+
+.timeline-ticks {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+
+/* ============================================================
+   LAPLESS TRACK MAP CARD & YEARLESS SMART PICKER
+   ============================================================ */
+.lap-track-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background: rgba(30, 41, 59, 0.84);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px 20px;
+  margin-bottom: 18px;
+  backdrop-filter: blur(10px);
+}
+
+.lap-track-img {
+  width: 118px;
+  height: 76px;
+  object-fit: contain;
+  background: rgba(248, 250, 252, 0.94);
+  border-radius: 10px;
+  padding: 6px;
+  flex-shrink: 0;
+}
+
+.lap-track-details {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.lap-track-meta {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 600px) {
+  .lap-track-card {
+    flex-direction: column;
+    text-align: center;
+  }
+  .lap-track-details {
+    align-items: center;
+  }
+}
+
+.timeline-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.yl-step-btn {
+  background: rgba(15, 23, 42, 0.85);
+  color: var(--text-primary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  padding: 8px 13px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.yl-step-btn:hover:not(:disabled) {
+  border-color: #14b8a6;
+  color: #14b8a6;
+  background: rgba(20, 184, 166, 0.12);
+}
+
+.timeline-year-input {
+  width: 118px;
+  text-align: center;
+  font-size: 2rem;
+  font-weight: 900;
+  color: #14b8a6;
+  background: rgba(15, 23, 42, 0.85);
+  border: 2px solid rgba(20, 184, 166, 0.55);
+  border-radius: var(--radius);
+  padding: 6px 8px;
+  outline: none;
+  -moz-appearance: textfield;
+}
+
+.timeline-year-input::-webkit-outer-spin-button,
+.timeline-year-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.timeline-year-input:focus {
+  border-color: #2dd4bf;
+  box-shadow: 0 0 14px rgba(20, 184, 166, 0.35);
+}
+
+.timeline-decades {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.yl-decade-btn {
+  background: rgba(15, 23, 42, 0.72);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.yl-decade-btn:hover:not(:disabled),
+.yl-decade-btn.active {
+  border-color: #14b8a6;
+  color: #14b8a6;
+  background: rgba(20, 184, 166, 0.16);
+}
+
+.timeline-kbd-hint {
+  text-align: center;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  margin-top: 10px;
+}
+
+
+/* ============================================================
+   DAILY DIVE (rarity trivia)
+   ============================================================ */
+.dive-hint {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.86rem;
+  margin-bottom: 14px;
+}
+
+.dive-input-row {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.dive-catch {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dive-tier-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  background: rgba(30, 41, 59, 0.8);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+}
+
+.dive-tier-label {
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  border: 1px solid;
+  border-radius: 999px;
+  padding: 2px 10px;
+  margin-right: 4px;
+}
+
+.dive-chip {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 2px 8px;
+}
+
+.dive-chip.picked {
+  color: #fff;
+  border-color: var(--accent);
+  background: rgba(6, 182, 212, 0.25);
+  font-weight: 700;
+}
+
+
+/* ============================================================
+   DAILY DRIVE - SUPERCAR INSTRUMENT CLUSTER DASHBOARD
+   ============================================================ */
+.daily-drive-content {
+  max-width: 780px;
+}
+
+.drive-dashboard {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 14px;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.92) 0%, rgba(9, 14, 28, 0.96) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 22px;
+  padding: 18px 20px 14px;
+  margin-bottom: 20px;
+  box-shadow: 0 14px 36px rgba(2, 6, 23, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.gauge-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+.gauge-svg {
+  width: 100%;
+  max-width: 210px;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 6px 18px rgba(2, 6, 23, 0.6));
+}
+
+.gauge-arc {
+  transition: stroke-dashoffset 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gauge-needle {
+  transform-origin: 110px 110px;
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  filter: drop-shadow(0 0 6px rgba(244, 63, 94, 0.55));
+}
+
+.gauge-speed .gauge-needle {
+  filter: drop-shadow(0 0 6px rgba(34, 211, 238, 0.65));
+}
+
+.gauge-tick-text {
+  fill: #cbd5e1;
+  font-size: 10.5px;
+  font-weight: 800;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+}
+
+.gauge-tick-text.redline {
+  fill: #fb7185;
+}
+
+.gauge-label-sub {
+  fill: #94a3b8;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.gauge-label-val {
+  fill: #f8fafc;
+  font-size: 20px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.gauge-label-val.speed-val {
+  font-size: 26px;
+  fill: #38bdf8;
+  filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.45));
+}
+
+.gauge-label-chip {
+  fill: #94a3b8;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+}
+
+.gauge-caption {
+  margin-top: 4px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* Redline pulse on 100-pt hit */
+.gauge-rpm.redline-active .gauge-svg {
+  animation: redlinePulse 0.65s ease-in-out infinite alternate;
+}
+
+@keyframes redlinePulse {
+  from { filter: drop-shadow(0 0 10px rgba(244, 63, 94, 0.45)); }
+  to   { filter: drop-shadow(0 0 24px rgba(244, 63, 94, 0.92)); }
+}
+
+/* Animated perspective road dashes inside Speedometer */
+.road-center-dashes {
+  stroke-dashoffset: 0;
+}
+
+.drive-dashboard.road-moving .road-center-dashes {
+  animation: roadScroll var(--road-dur, 0.9s) linear infinite;
+}
+
+@keyframes roadScroll {
+  from { stroke-dashoffset: 22; }
+  to   { stroke-dashoffset: 0; }
+}
+
+/* Center Gear Console (Kvalt) */
+.gear-console {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-width: 112px;
+}
+
+.shift-lights {
+  display: flex;
+  gap: 5px;
+  padding: 5px 8px;
+  background: rgba(2, 6, 23, 0.75);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.shift-led {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #1e293b;
+  transition: all 0.25s ease;
+}
+
+.shift-led.active {
+  background: #38bdf8;
+  box-shadow: 0 0 8px #38bdf8;
+}
+
+.gear-box {
+  width: 96px;
+  padding: 10px 8px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.95) 0%, rgba(2, 6, 23, 0.95) 100%);
+  border: 2px solid rgba(245, 158, 11, 0.55);
+  box-shadow: 0 0 20px rgba(245, 158, 11, 0.14), inset 0 0 14px rgba(245, 158, 11, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+}
+
+.gear-box.gear-shift-flash {
+  animation: gearPop 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes gearPop {
+  0%   { transform: scale(0.9); border-color: #fbbf24; box-shadow: 0 0 26px rgba(251, 191, 36, 0.65); }
+  60%  { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+.gear-title {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+  color: #fbbf24;
+  margin-bottom: 4px;
+}
+
+.gear-number {
+  font-size: 3.1rem;
+  font-weight: 900;
+  color: #f8fafc;
+  text-shadow: 0 0 18px rgba(251, 191, 36, 0.55);
+  font-variant-numeric: tabular-nums;
+}
+
+.gear-sub {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.drive-odo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: rgba(2, 6, 23, 0.72);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 5px 12px;
+  width: 100%;
+}
+
+.odo-label {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  color: var(--text-muted);
+}
+
+.odo-value {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #38bdf8;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+  .drive-dashboard {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 14px 12px;
+  }
+  .gear-console {
+    grid-column: 1 / -1;
+    order: -1;
+    flex-direction: row;
+    justify-content: space-between;
+    width: 100%;
+  }
+  .gear-box {
+    width: auto;
+    flex-direction: row;
+    gap: 8px;
+    padding: 6px 14px;
+  }
+  .gear-number {
+    font-size: 1.8rem;
+  }
+  .drive-odo {
+    width: auto;
+  }
+  .gauge-svg {
+    max-width: 165px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drive-dashboard.road-moving .road-center-dashes,
+  .gauge-rpm.redline-active .gauge-svg {
+    animation: none;
+  }
+}
+
+
+/* ============================================================
+   DAILY DRIVE - LIVE PROGRESSIVE AGGRESSIVE RPM, GOLD EDITION,
+   25s TIMER, GRAND COCKPIT & FULL 7-GEAR RECAP
+   ============================================================ */
+.gauge-needle-live {
+  transform-origin: 110px 110px;
+  will-change: transform;
+}
+
+.gauge-arc-live {
+  will-change: stroke-dashoffset;
+}
+
+.gauge-rpm .gauge-svg {
+  transition: transform 0.25s ease, filter 0.25s ease;
+}
+
+/* Progressive tachometer visual aggression as RPM climbs */
+.gauge-rpm.rpm-stage-idle .gauge-svg {
+  filter: drop-shadow(0 6px 16px rgba(2, 6, 23, 0.6));
+}
+
+.gauge-rpm.rpm-stage-cruise .gauge-svg {
+  filter: drop-shadow(0 0 12px rgba(148, 163, 184, 0.35));
+}
+
+.gauge-rpm.rpm-stage-street .gauge-svg {
+  transform: scale(1.015);
+  filter: drop-shadow(0 0 16px rgba(56, 189, 248, 0.55));
+}
+
+.gauge-rpm.rpm-stage-sport .gauge-svg {
+  transform: scale(1.03);
+  filter: drop-shadow(0 0 22px rgba(168, 85, 247, 0.72));
+}
+
+.gauge-rpm.rpm-stage-track .gauge-svg {
+  transform: scale(1.045);
+  filter: drop-shadow(0 0 26px rgba(249, 115, 22, 0.85));
+  animation: rpmRumbleSoft 0.14s linear infinite;
+}
+
+.gauge-rpm.rpm-stage-redline .gauge-svg {
+  transform: scale(1.06);
+  filter: drop-shadow(0 0 32px rgba(244, 63, 94, 0.95));
+  animation: rpmRumbleHard 0.09s linear infinite;
+}
+
+@keyframes rpmRumbleSoft {
+  0%, 100% { transform: scale(1.045) translate(0, 0); }
+  25%      { transform: scale(1.045) translate(0.8px, -0.6px); }
+  75%      { transform: scale(1.045) translate(-0.8px, 0.6px); }
+}
+
+@keyframes rpmRumbleHard {
+  0%, 100% { transform: scale(1.06) translate(0, 0); }
+  25%      { transform: scale(1.06) translate(1.6px, -1.2px); }
+  50%      { transform: scale(1.06) translate(-1.4px, 1.3px); }
+  75%      { transform: scale(1.06) translate(1.2px, 1px); }
+}
+
+/* PERMANENT GOLD TACHOMETER (unlocked on hitting a 100-pt Redline answer!) */
+.gold-crown-badge {
+  position: absolute;
+  top: -12px;
+  z-index: 4;
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: #1c1205;
+  background: linear-gradient(90deg, #fef08a 0%, #f59e0b 50%, #fde047 100%);
+  padding: 3px 10px;
+  border-radius: 999px;
+  box-shadow: 0 0 18px rgba(250, 204, 21, 0.8);
+  animation: goldBadgePop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes goldBadgePop {
+  0%   { transform: scale(0.5) translateY(8px); opacity: 0; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+.gauge-rpm.rpm-gold-unlocked .gauge-svg {
+  filter: drop-shadow(0 0 26px rgba(250, 204, 21, 0.78)) !important;
+}
+
+.gauge-rpm.rpm-gold-unlocked .gauge-label-val {
+  fill: #fef08a;
+  filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.65));
+}
+
+.gauge-rpm.rpm-gold-unlocked .gauge-tick-text {
+  fill: #fde68a;
+}
+
+.gauge-rpm.rpm-gold-unlocked .gauge-caption {
+  color: #facc15;
+}
+
+/* GRAND INTERACTIVE ANSWER COCKPIT */
+.drive-cockpit {
+  position: relative;
+  background: linear-gradient(165deg, rgba(22, 33, 54, 0.94) 0%, rgba(11, 17, 32, 0.96) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  border-radius: 22px;
+  padding: 22px 24px 24px;
+  box-shadow: 0 18px 44px rgba(2, 6, 23, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  overflow: hidden;
+}
+
+.drive-cockpit::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #06b6d4 0%, #f59e0b 50%, #f43f5e 100%);
+}
+
+.cockpit-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.cockpit-timer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #38bdf8;
+  font-size: 0.96rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  transition: all 0.2s ease;
+}
+
+.cockpit-timer-pill .timer-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #38bdf8;
+  box-shadow: 0 0 8px #38bdf8;
+}
+
+.cockpit-timer-pill.warning {
+  border-color: #f59e0b;
+  color: #fbbf24;
+}
+
+.cockpit-timer-pill.warning .timer-dot {
+  background: #f59e0b;
+  box-shadow: 0 0 8px #f59e0b;
+}
+
+.cockpit-timer-pill.danger {
+  border-color: #f43f5e;
+  color: #fb7185;
+  background: rgba(244, 63, 94, 0.16);
+  animation: timerPulse 0.5s ease-in-out infinite alternate;
+}
+
+.cockpit-timer-pill.danger .timer-dot {
+  background: #f43f5e;
+  box-shadow: 0 0 10px #f43f5e;
+}
+
+@keyframes timerPulse {
+  from { transform: scale(1); }
+  to   { transform: scale(1.06); }
+}
+
+.cockpit-timer-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.9);
+  overflow: hidden;
+  margin-bottom: 18px;
+}
+
+.cockpit-timer-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #06b6d4 0%, #22d3ee 100%);
+  box-shadow: 0 0 10px rgba(34, 211, 238, 0.6);
+  will-change: width;
+}
+
+.cockpit-timer-fill.warning {
+  background: linear-gradient(90deg, #f59e0b 0%, #fbbf24 100%);
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.7);
+}
+
+.cockpit-timer-fill.danger {
+  background: linear-gradient(90deg, #e11d48 0%, #fb7185 100%);
+  box-shadow: 0 0 14px rgba(244, 63, 94, 0.85);
+}
+
+.cockpit-prompt {
+  text-align: center;
+  font-size: clamp(1.25rem, 2.8vw, 1.62rem);
+  font-weight: 800;
+  color: #f8fafc;
+  line-height: 1.3;
+  margin-bottom: 14px;
+}
+
+.cockpit-rarity-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+
+.legend-chip {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--lc);
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid color-mix(in srgb, var(--lc) 45%, transparent);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.legend-chip.legend-gold {
+  color: #fde047;
+  border-color: rgba(250, 204, 21, 0.55);
+  background: rgba(250, 204, 21, 0.12);
+}
+
+.cockpit-input-shell {
+  display: flex;
+  gap: 10px;
+  background: rgba(9, 14, 28, 0.88);
+  border: 2px solid rgba(56, 189, 248, 0.35);
+  border-radius: 16px;
+  padding: 6px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cockpit-input-shell:focus-within {
+  border-color: #22d3ee;
+  box-shadow: 0 0 24px rgba(6, 182, 212, 0.28);
+}
+
+.cockpit-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: #f8fafc;
+  font-size: 1.12rem;
+  font-weight: 700;
+  padding: 12px 14px;
+  outline: none;
+}
+
+.cockpit-input::placeholder {
+  color: #64748b;
+  font-weight: 500;
+}
+
+.cockpit-launch-btn {
+  background: linear-gradient(135deg, #06b6d4 0%, #2563eb 55%, #f59e0b 100%);
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  padding: 0 24px;
+  font-size: 0.96rem;
+  font-weight: 900;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+  box-shadow: 0 4px 18px rgba(6, 182, 212, 0.35);
+}
+
+.cockpit-launch-btn:hover:not(:disabled) {
+  transform: translateY(-1px) scale(1.02);
+  box-shadow: 0 8px 24px rgba(245, 158, 11, 0.45);
+}
+
+.cockpit-error-toast {
+  min-height: 0;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #fb7185;
+  text-align: center;
+  margin-top: 0;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.cockpit-error-toast.visible {
+  margin-top: 12px;
+  opacity: 1;
+  animation: toastShake 0.32s ease;
+}
+
+@keyframes toastShake {
+  0%, 100% { transform: translateX(0); }
+  25%      { transform: translateX(-6px); }
+  75%      { transform: translateX(6px); }
+}
+
+/* CURRENT ROUND POINTS CARD (shown right after each answer; full list stays hidden until Gear 7!) */
+.round-result-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 22px;
+  border-radius: 16px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  margin-top: 8px;
+  animation: rrFadeIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.round-result-card.rr-gold {
+  background: linear-gradient(135deg, rgba(66, 32, 6, 0.92) 0%, rgba(15, 23, 42, 0.95) 100%);
+  border: 2px solid #facc15;
+  box-shadow: 0 0 28px rgba(250, 204, 21, 0.35);
+}
+
+.round-result-card.rr-miss {
+  border-color: rgba(244, 63, 94, 0.45);
+}
+
+@keyframes rrFadeIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.rr-left {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rr-tier-pill {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 0.74rem;
+  font-weight: 900;
+  letter-spacing: 1px;
+  border: 1px solid;
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+
+.rr-answer-text {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.rr-right {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.rr-points-val {
+  font-size: 2.3rem;
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.rr-points-label {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.cockpit-next-btn {
+  width: 100%;
+  margin-top: 16px;
+  padding: 14px 20px;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(90deg, #06b6d4 0%, #3b82f6 100%);
+  color: #fff;
+  font-size: 1.02rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+  box-shadow: 0 6px 20px rgba(6, 182, 212, 0.35);
+}
+
+.cockpit-next-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px rgba(6, 182, 212, 0.5);
+}
+
+/* END-OF-RUN FULL 7-GEAR RECAP */
+.drive-recap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.recap-hero {
+  background: linear-gradient(145deg, rgba(22, 33, 54, 0.94) 0%, rgba(11, 17, 32, 0.96) 100%);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  border-radius: 20px;
+  padding: 20px 22px;
+  text-align: center;
+}
+
+.recap-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.recap-pill {
+  font-size: 0.78rem;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
+.recap-record-pill {
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
+.recap-gold-pill {
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: #fde047;
+  background: rgba(250, 204, 21, 0.16);
+  border: 1px solid rgba(250, 204, 21, 0.55);
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
+.recap-stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.recap-stat {
+  background: rgba(9, 14, 28, 0.75);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.recap-stat-val {
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: #f8fafc;
+}
+
+.recap-stat-lbl {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+  color: var(--text-muted);
+}
+
+.recap-section-title {
+  margin: 18px 0 10px;
+  font-size: 1.05rem;
+  color: var(--text-secondary);
+}
+
+.recap-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.recap-gear-card {
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px 18px;
+}
+
+.recap-gear-card.recap-gear-gold {
+  border-color: rgba(250, 204, 21, 0.65);
+  box-shadow: 0 0 18px rgba(250, 204, 21, 0.15);
+}
+
+.recap-gear-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.recap-gear-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.recap-gear-num {
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.8px;
+  color: #fbbf24;
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+.recap-gear-type {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.recap-gear-pts {
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+.recap-gear-pts.miss {
+  color: #fb7185;
+}
+
+.recap-gear-prompt {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #f8fafc;
+  margin-bottom: 10px;
+}
+
+.recap-tiers {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.recap-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.recap-actions button {
+  flex: 1;
+}
+
+@media (max-width: 600px) {
+  .cockpit-input-shell {
+    flex-direction: column;
+  }
+  .cockpit-launch-btn {
+    padding: 12px;
+  }
+  .recap-stats-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gauge-rpm.rpm-stage-track .gauge-svg,
+  .gauge-rpm.rpm-stage-redline .gauge-svg,
+  .cockpit-timer-pill.danger {
+    animation: none;
+  }
+}
+
+
+/* Light typo auto-correction confirm highlight */
+.cockpit-input-shell.corrected {
+  border-color: #fbbf24;
+  box-shadow: 0 0 26px rgba(251, 191, 36, 0.35);
+}
+
+.cockpit-error-toast.correction {
+  color: #fde047;
+  animation: rrFadeIn 0.25s ease;
+}
+
+
+/* Small "Did you mean this?" completion/correction note above the input */
+.cockpit-suggest-note {
+  min-height: 18px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #fde047;
+  letter-spacing: 0.2px;
+  padding: 0 6px 6px;
+  opacity: 0;
+  transform: translateY(3px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.cockpit-suggest-note.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+
+/* ============================================================
+   DAILY DRIVE - RECAP ACCORDION (1 OPEN AT A TIME) & SEARCH BAR
+   ============================================================ */
+.recap-gear-card {
+  padding: 0;
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.recap-gear-card.open {
+  border-color: rgba(56, 189, 248, 0.55);
+  box-shadow: 0 8px 24px rgba(2, 6, 23, 0.45);
+}
+
+.recap-gear-toggle {
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: inherit;
+  text-align: left;
+  padding: 15px 18px;
+  cursor: pointer;
+  display: block;
+  transition: background 0.15s ease;
+}
+
+.recap-gear-toggle:hover {
+  background: rgba(30, 41, 59, 0.55);
+}
+
+.recap-gear-toggle .recap-gear-prompt {
+  margin-bottom: 0;
+}
+
+.recap-gear-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.recap-chevron {
+  display: inline-block;
+  font-size: 1.05rem;
+  color: var(--text-muted);
+  transition: transform 0.22s ease, color 0.2s ease;
+}
+
+.recap-gear-card.open .recap-chevron {
+  transform: rotate(180deg);
+  color: #38bdf8;
+}
+
+.recap-gear-body {
+  display: none;
+  padding: 0 18px 16px;
+  border-top: 1px solid rgba(51, 65, 85, 0.65);
+  animation: rrFadeIn 0.22s ease;
+}
+
+.recap-gear-card.open .recap-gear-body {
+  display: block;
+}
+
+.recap-search-box {
+  margin: 12px 0;
+}
+
+.recap-search-input {
+  width: 100%;
+  background: rgba(9, 14, 28, 0.9);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 10px;
+  color: #f8fafc;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 10px 14px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.recap-search-input:focus {
+  border-color: #22d3ee;
+  box-shadow: 0 0 14px rgba(34, 211, 238, 0.25);
+}
+
+.recap-search-input::placeholder {
+  color: #64748b;
+}
+
+.recap-search-status {
+  min-height: 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  margin-top: 6px;
+}
+
+.recap-search-status.valid {
+  color: #34d399;
+}
+
+.recap-search-status.partial {
+  color: #38bdf8;
+}
+
+.recap-search-status.invalid {
+  color: #fb7185;
+}
+
+.dive-chip.search-match {
+  color: #fff;
+  border-color: #22d3ee;
+  background: rgba(6, 182, 212, 0.28);
+  box-shadow: 0 0 10px rgba(34, 211, 238, 0.35);
+  font-weight: 800;
+}
+
+.dive-chip.search-dim {
+  opacity: 0.28;
+}
+
+
+/* ============================================================
+   HIDDEN GOD MODE (TURBO TURBINE EASTER EGG + HUD + MARKERS)
+   ============================================================ */
+.turbo-god-hitbox {
+  position: fixed;
+  top: 112px;
+  left: 72px;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: default;
+  z-index: 25;
+  outline: none;
+}
+
+.turbo-wheel-blades {
+  transform-origin: 62px 60px;
+}
+
+/* Turbo spool-up burst animation when clicked */
+.bg-turbo-main.turbo-spooling {
+  opacity: 0.62 !important;
+  color: #facc15 !important;
+  transition: opacity 0.25s ease, color 0.25s ease;
+}
+
+.bg-turbo-main.turbo-spooling svg {
+  filter: drop-shadow(0 0 22px rgba(250, 204, 21, 0.9)) drop-shadow(0 0 8px rgba(34, 211, 238, 0.7));
+}
+
+.bg-turbo-main.turbo-spooling .turbo-wheel-blades {
+  animation: turboSpoolBurst 2.4s cubic-bezier(0.15, 0.85, 0.25, 1) forwards;
+}
+
+/* Subtle idle high-RPM spin while God Mode remains active */
+.bg-turbo-main.turbo-god-active:not(.turbo-spooling) {
+  opacity: 0.19 !important;
+  color: #facc15 !important;
+}
+
+.bg-turbo-main.turbo-god-active:not(.turbo-spooling) .turbo-wheel-blades {
+  animation: turboSpinLoop 0.75s linear infinite;
+}
+
+@keyframes turboSpoolBurst {
+  0%   { transform: rotate(0deg); }
+  20%  { transform: rotate(220deg); }
+  65%  { transform: rotate(1980deg); }
+  100% { transform: rotate(3240deg); }
+}
+
+@keyframes turboSpinLoop {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* Cinematic "GOD MODE ACTIVATED" Toast Banner */
+.godmode-banner {
+  position: fixed;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-130%);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 24px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(28, 18, 5, 0.96) 0%, rgba(15, 23, 42, 0.96) 100%);
+  border: 2px solid #facc15;
+  box-shadow: 0 14px 40px rgba(250, 204, 21, 0.35), 0 0 28px rgba(250, 204, 21, 0.22);
+  color: #fef08a;
+  pointer-events: none;
+  opacity: 0;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+}
+
+.godmode-banner.show {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
+
+.godmode-banner.deactivated {
+  border-color: #64748b;
+  box-shadow: 0 12px 30px rgba(2, 6, 23, 0.7);
+  color: #cbd5e1;
+}
+
+.god-banner-turbine {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  color: #facc15;
+  filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.75));
+}
+
+.godmode-banner.deactivated .god-banner-turbine {
+  color: #94a3b8;
+  filter: none;
+}
+
+.god-banner-blades {
+  transform-origin: 50px 50px;
+}
+
+.godmode-banner.show:not(.deactivated) .god-banner-blades {
+  animation: turboSpinLoop 0.35s linear infinite;
+}
+
+.god-banner-title {
+  font-size: 1.05rem;
+  font-weight: 900;
+  letter-spacing: 1.4px;
+}
+
+.god-banner-sub {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #cbd5e1;
+  margin-top: 2px;
+}
+
+/* Persistent Bottom-Right God Mode Telemetry HUD */
+.godmode-hud {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 1600;
+  width: min(320px, calc(100vw - 36px));
+  background: linear-gradient(155deg, rgba(28, 18, 5, 0.94) 0%, rgba(15, 23, 42, 0.95) 100%);
+  border: 1.5px solid rgba(250, 204, 21, 0.65);
+  border-radius: 16px;
+  padding: 12px 14px;
+  box-shadow: 0 12px 32px rgba(2, 6, 23, 0.75), 0 0 20px rgba(250, 204, 21, 0.16);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: none;
+}
+
+.godmode-hud.visible {
+  display: block;
+}
+
+.god-hud-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.god-hud-tag {
+  font-size: 0.7rem;
+  font-weight: 900;
+  letter-spacing: 1.2px;
+  color: #fde047;
+}
+
+.god-hud-off {
+  background: transparent;
+  border: 1px solid rgba(250, 204, 21, 0.35);
+  color: #fde047;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.god-hud-off:hover {
+  background: rgba(250, 204, 21, 0.18);
+}
+
+.god-hud-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #94a3b8;
+  margin-bottom: 4px;
+}
+
+.god-hud-answer {
+  font-size: 1rem;
+  font-weight: 900;
+  color: #fef08a;
+  line-height: 1.3;
+}
+
+.god-hud-detail {
+  font-size: 0.78rem;
+  color: #cbd5e1;
+  margin-top: 4px;
+}
+
+.god-hud-idle {
+  font-size: 0.8rem;
+  color: #cbd5e1;
+}
+
+.god-word-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 4px;
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.god-word-pill {
+  font-size: 0.78rem;
+  color: #fef08a;
+  background: rgba(250, 204, 21, 0.14);
+  border: 1px solid rgba(250, 204, 21, 0.4);
+  border-radius: 6px;
+  padding: 2px 7px;
+}
+
+/* Subtle golden marker on the correct option/button while keeping ALL choices clickable */
+.god-answer-mark {
+  position: relative;
+  border-color: #facc15 !important;
+  box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.6), 0 0 16px rgba(250, 204, 21, 0.25) !important;
+}
+
+.god-answer-mark::after {
+  content: '⚡';
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  font-size: 0.85rem;
+  pointer-events: none;
+}
+
+
+/* Daily Drive once-a-day lock notice + live midnight countdown */
+.recap-lock-notice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-top: 16px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.recap-lock-notice strong {
+  color: #38bdf8;
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.5px;
+}
+
+
+/* ============================================================
+   GLOBAL SOUND MUTE / UNMUTE BUTTON (TOP-RIGHT)
+   ============================================================ */
+.sound-toggle-btn {
+  position: fixed;
+  top: 14px;
+  right: 16px;
+  width: 42px;
+  height: 40px;
+  background: rgba(30, 41, 59, 0.88);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 2002;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: all 0.2s ease;
+}
+
+.sound-toggle-btn:hover {
+  border-color: var(--accent);
+  background: rgba(6, 182, 212, 0.16);
+}
+
+.sound-toggle-btn.muted {
+  opacity: 0.65;
+  border-color: var(--border);
 }

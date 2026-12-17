@@ -9,6 +9,11 @@ document.addEventListener('DOMContentLoaded', () => {
   CommLess.init();
   PartLess.init();
   TextLess.init();
+  LapLess.init();
+  YearLess.init();
+  DailyChallenge.init();
+  if (typeof SoundFX !== 'undefined') SoundFX.init();
+  if (typeof GodMode !== 'undefined') GodMode.init();
   
   // Show home screen
   Router.show('screen-home');
@@ -69,7 +74,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function updateHomeHighScores() {
-  const games = ['badgeless', 'priceless', 'factless', 'infoless', 'commless', 'partless', 'textless'];
+  const games = ['badgeless', 'priceless', 'factless', 'infoless', 'commless', 'partless', 'textless', 'lapless', 'yearless'];
   games.forEach(g => {
     const el = document.getElementById(`hs-${g}`);
     if (el) {

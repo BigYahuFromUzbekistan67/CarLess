@@ -181,6 +181,13 @@ const PartLess = {
       });
       container.appendChild(btn);
     });
+
+    if (typeof GodMode !== 'undefined') {
+      GodMode.setHint('PartLess', {
+        correctText: correct,
+        containerId: 'prt-options'
+      });
+    }
   },
   
   endGame() {

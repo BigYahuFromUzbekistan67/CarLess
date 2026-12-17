@@ -72,6 +72,17 @@ const PriceLess = {
     fb.textContent = '';
     fb.className = 'feedback';
     this.isBusy = false;
+
+    if (typeof GodMode !== 'undefined' && this.leftCar && this.rightCar) {
+      const leftWins = this.leftCar.price >= this.rightCar.price;
+      const winner = leftWins ? this.leftCar : this.rightCar;
+      GodMode.setHint('PriceLess', {
+        label: 'More Expensive',
+        answer: `${winner.make} ${winner.model} ($${winner.price.toLocaleString()})`,
+        detail: `Left: $${this.leftCar.price.toLocaleString()} · Right: $${this.rightCar.price.toLocaleString()}`,
+        highlightSelector: leftWins ? '#pl-pick-left' : '#pl-pick-right'
+      });
+    }
   },
 
   renderCarCardSync(side, car, showPrice, imgEl) {

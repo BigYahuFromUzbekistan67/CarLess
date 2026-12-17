@@ -146,6 +146,14 @@ const FactLess = {
     // Clear feedback
     document.getElementById('fl-feedback').textContent = '';
     document.getElementById('fl-feedback').className = 'feedback';
+
+    if (typeof GodMode !== 'undefined' && this.currentQuestion) {
+      GodMode.setHint('FactLess', {
+        label: this.mode === 'find_truth' ? 'TRUE Fact' : 'FALSE Fact',
+        correctText: this.currentQuestion.correct,
+        containerId: 'fl-options'
+      });
+    }
   },
   
   checkAnswer(selected, btn) {

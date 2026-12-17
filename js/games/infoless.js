@@ -35,6 +35,12 @@ const InfoLess = {
     this.guessCount = 0;
     this.isRevealing = false;
     this.renderGame();
+    if (typeof GodMode !== 'undefined' && this.targetCar) {
+      GodMode.setHint('InfoLess', {
+        label: 'Mystery Car',
+        answer: `${this.targetCar.make} ${this.targetCar.model} (${this.targetCar.year})`
+      });
+    }
   },
   
   renderGame() {
@@ -45,16 +51,24 @@ const InfoLess = {
     document.getElementById('il-hint-display').style.display = 'none';
     document.getElementById('il-answer-reveal').style.display = 'none';
     
-    // Setup autocomplete input
+    // Setup autocomplete input (bind once; dynamically excludes already-guessed cars in the current round)
     const input = document.getElementById('il-car-input');
     input.value = '';
     input.disabled = false;
     document.getElementById('il-submit').disabled = false;
-    
-    createAutocomplete(input, searchCars, (val) => {
-      input.value = val;
-      this.submitGuess();
-    });
+
+    if (!this.autocompleteBound) {
+      this.autocompleteBound = true;
+      createAutocomplete(input, (query) => this.searchAvailableCars(query), (val) => {
+        input.value = val;
+        this.submitGuess();
+      });
+    }
+    const existingDropdown = input.parentElement?.querySelector('.autocomplete-dropdown');
+    if (existingDropdown) {
+      existingDropdown.innerHTML = '';
+      existingDropdown.style.display = 'none';
+    }
     
     document.getElementById('il-submit').onclick = () => this.submitGuess();
     input.onkeydown = (e) => { 
@@ -74,6 +88,18 @@ const InfoLess = {
     document.getElementById('il-guesses-grid').innerHTML = '';
   },
   
+  searchAvailableCars(query) {
+    if (!query || query.length < 2) return [];
+    const q = query.toLowerCase();
+    const guessedIds = new Set(this.guesses.map(g => g.id));
+    return CARS_DB
+      .filter(c => !guessedIds.has(c.id))
+      .map(c => `${c.make} ${c.model}`)
+      .filter(name => name.toLowerCase().includes(q))
+      .sort()
+      .slice(0, 8);
+  },
+
   renderCategoryHeaders() {
     const headerRow = document.getElementById('il-category-headers');
     headerRow.innerHTML = '';

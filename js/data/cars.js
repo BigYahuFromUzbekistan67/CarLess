@@ -1146,6 +1146,247 @@ const CARS_DB = [
     engine: { type: "Inline", cylinders: 4, displacement: 2.0, fuel: "Petrol", aspiration: "Supercharged" },
     price: 70000, wikimediaImage: "Caterham_Seven.jpg",
     topSpeed: 250, horsepower: 310
+  },
+  // === EXPANSION PACK: 30 ICONIC LEGENDS (ALL LOCAL IMAGES) ===
+  {
+    id: 139, make: "Ferrari", model: "Enzo", year: 2002, type: "Hypercar",
+    bodyStyle: "Coupe", doors: 2, origin: "Italy",
+    drivetrain: "RWD", powerSystem: "Combustion",
+    engine: { type: "V", cylinders: 12, displacement: 6.0, fuel: "Petrol", aspiration: "Naturally Aspirated" },
+    price: 4100000, localImage: "images/cars/car_139.jpg",
+    topSpeed: 355, horsepower: 651
+  },
+  {
+    id: 140, make: "Ferrari", model: "F50", year: 1995, type: "Hypercar",
+    bodyStyle: "Targa", doors: 2, origin: "Italy",
+    drivetrain: "RWD", powerSystem: "Combustion",
+    engine: { type: "V", cylinders: 12, displacement: 4.7, fuel: "Petrol", aspiration: "Naturally Aspirated" },
+    price: 4800000, localImage: "images/cars/car_140.jpg",
+    topSpeed: 325, horsepower: 512
+  },
+  {
+    id: 141, make: "Ferrari", model: "812 Superfast", year: 2017, type: "Supercar",
+    bodyStyle: "Coupe", doors: 2, origin: "Italy",
+    drivetrain: "RWD", powerSystem: "Combustion",
+    engine: { type: "V", cylinders: 12, displacement: 6.5, fuel: "Petrol", aspiration: "Naturally Aspirated" },
+    price: 380000, localImage: "images/cars/car_141.jpg",
+    topSpeed: 340, horsepower: 789
+  },
+  {
+    id: 142, make: "Ferrari", model: "250 GTO", year: 1962, type: "Classic",
+    bodyStyle: "Coupe", doors: 2, origin: "Italy",
+    drivetrain: "RWD", powerSystem: "Combustion",
+    engine: { type: "V", cylinders: 12, displacement: 3.0, fuel: "Petrol", aspiration: "Naturally Aspirated" },
+    price: 51700000, localImage: "images/cars/car_142.jpg",
+    topSpeed: 280, horsepower: 300
+  },
+  {
+    id: 143, make: "Lamborghini", model: "Miura", year: 1966, type: "Supercar",
+    bodyStyle: "Coupe", doors: 2, origin: "Italy",
+    drivetrain: "RWD", powerSystem: "Combustion",
+    engine: { type: "V", cylinders: 12, displacement: 3.9, fuel: "Petrol", aspiration: "Naturally Aspirated" },
+    price: 2500000, localImage: "images/cars/car_143.jpg",
+    topSpeed: 280, horsepower: 350
+  },
+  {
+    id: 144, make: "Lamborghini", model: "Murciélago", year: 2001, type: "Supercar",
+    bodyStyle: "Coupe", doors: 2, origin: "Italy",
+    drivetrain: "AWD", powerSystem: "Combustion",
+    engine: { type: "V", cylinders: 12, displacement: 6.2, fuel: "Petrol", aspiration: "Naturally Aspirated" },
+    price: 360000, localImage: "images/cars/car_144.jpg",
+    topSpeed: 332, horsepower: 572
+  },
+  {
+    id: 145, make: "Lamborghini", model: "Revuelto", year: 2023, type: "Hypercar",
+    bodyStyle: "Coupe", doors: 2, origin: "Italy",
+    drivetrain: "AWD", powerSystem: "Hybrid",
+    engine: { type: "V", cylinders: 12, displacement: 6.5, fuel: "Petrol", aspiration: "Naturally Aspirated" },
+    price: 610000, localImage: "images/cars/car_145.jpg",
+    topSpeed: 350, horsepower: 1001
+  },
+  {
+    id: 146, make: "Porsche", model: "959", year: 1986, type: "Supercar",
+    bodyStyle: "Coupe", doors: 2, origin: "Germany",
+    drivetrain: "AWD", powerSystem: "Combustion",
+    engine: { type: "Flat", cylinders: 6, displacement: 2.8, fuel: "Petrol", aspiration: "Twin-Turbo" },
+    price: 1850000, localImage: "images/cars/car_146.jpg",
+    topSpeed: 317, horsepower: 444
+  },
+  {
+    id: 147, make: "Porsche", model: "944 Turbo", year: 1985, type: "Sports Car",
+    bodyStyle: "Coupe", doors: 2, origin: "Germany",
+    drivetrain: "RWD", powerSystem: "Combustion",
+    engine: { type: "Inline", cylinders: 4, displacement: 2.5, fuel: "Petrol", aspiration: "Turbo" },
+    price: 45000, localImage: "images/cars/car_147.jpg",
+    topSpeed: 245, horsepower: 217
+  },
+  {
+    id: 148, make: "Porsche", model: "356", year: 1955, type: "Classic",
+    bodyStyle: "Coupe", doors: 2, origin: "Germany",
+    drivetrain: "RWD", powerSystem: "Combustion",
+    engine: { type: "Flat", cylinders: 4, displacement: 1.6, fuel: "Petrol", aspiration: "Naturally Aspirated" },
+    price: 165000, localImage: "images/cars/car_148.jpg",
+    topSpeed: 175, horsepower: 75
+  },
+  {
+    id: 149, make: "McLaren", model: "F1", year: 1992, type: "Hypercar",
+    bodyStyle: "Coupe", doors: 2, origin: "UK",
+    drivetrain: "RWD", powerSystem: "Combustion",
+    engine: { type: "V", cylinders: 12, displacement: 6.1, fuel: "Petrol", aspiration: "Naturally Aspirated" },
+    price: 20500000, localImage: "images/cars/car_149.jpg",
+    topSpeed: 386, horsepower: 618
+  },
+  {
+    id: 150, make: "Bugatti", model: "EB110", year: 1991, type: "Supercar",
+    bodyStyle: "Coupe", doors: 2, origin: "France",
+    drivetrain: "AWD", powerSystem: "Combustion",
+    engine: { type: "V", cylinders: 12, displacement: 3.5, fuel: "Petrol", aspiration: "Quad-Turbo" },
+    price: 2200000, localImage: "images/cars/car_150.jpg",
+    topSpeed: 342, horsepower: 553
+  },
+  {
+    id: 151, make: "Mercedes-Benz", model: "300 SL Gullwing", year: 1954, type: "Classic",
+    bodyStyle: "Coupe", doors: 2, origin: "Germany",
+    drivetrain: "RWD", powerSystem: "Combustion",
+    engine: { type: "Inline", cylinders: 6, displacement: 3.0, fuel: "Petrol", aspiration: "Naturally Aspirated" },
+    price: 1600000, localImage: "images/cars/car_151.jpg",
+    topSpeed: 263, horsepower: 215
+  },
+  {
+    id: 152, make: "Mercedes-Benz", model: "190E 2.5-16 Evo II", year: 1990, type: "Sports Sedan",
+    bodyStyle: "Sedan", doors: 4, origin: "Germany",
+    drivetrain: "RWD", powerSystem: "Combustion",
+    engine: { type: "Inline", cylinders: 4, displacement: 2.5, fuel: "Petrol", aspiration: "Naturally Aspirated" },
+    price: 290000, localImage: "images/cars/car_152.jpg",
+    topSpeed: 250, horsepower: 232
+  },
+  {
+    id: 153, make: "BMW", model: "M1", year: 1978, type: "Supercar",
+    bodyStyle: "Coupe", doors: 2, origin: "Germany",
+    drivetrain: "RWD", powerSystem: "Combustion",
+    engine: { type: "Inline", cylinders: 6, displacement: 3.5, fuel: "Petrol", aspiration: "Naturally Aspirated" },
+    price: 620000, localImage: "images/cars/car_153.jpg",
+    topSpeed: 265, horsepower: 273
+  },
+  {
+    id: 154, make: "BMW", model: "M3 E30", year: 1986, type: "Sports Car",
+    bodyStyle: "Coupe", doors: 2, origin: "Germany",
+    drivetrain: "RWD", powerSystem: "Combustion",
+    engine: { type: "Inline", cylinders: 4, displacement: 2.3, fuel: "Petrol", aspiration: "Naturally Aspirated" },
+    price: 95000, localImage: "images/cars/car_154.jpg",
+    topSpeed: 235, horsepower: 192
+  },
+  {
+    id: 155, make: "BMW", model: "Z8", year: 2000, type: "Sports Car",
+    bodyStyle: "Roadster", doors: 2, origin: "Germany",
+    drivetrain: "RWD", powerSystem: "Combustion",
+    engine: { type: "V", cylinders: 8, displacement: 4.9, fuel: "Petrol", aspiration: "Naturally Aspirated" },
+    price: 220000, localImage: "images/cars/car_155.jpg",
+    topSpeed: 250, horsepower: 394
+  },
+  {
+    id: 156, make: "Audi", model: "Sport Quattro", year: 1984, type: "Rally",
+    bodyStyle: "Coupe", doors: 2, origin: "Germany",
+    drivetrain: "AWD", powerSystem: "Combustion",
+    engine: { type: "Inline", cylinders: 5, displacement: 2.1, fuel: "Petrol", aspiration: "Turbo" },
+    price: 580000, localImage: "images/cars/car_156.jpg",
+    topSpeed: 250, horsepower: 302
+  },
+  {
+    id: 157, make: "Aston Martin", model: "DB5", year: 1963, type: "Classic",
+    bodyStyle: "Coupe", doors: 2, origin: "UK",
+    drivetrain: "RWD", powerSystem: "Combustion",
+    engine: { type: "Inline", cylinders: 6, displacement: 4.0, fuel: "Petrol", aspiration: "Naturally Aspirated" },
+    price: 920000, localImage: "images/cars/car_157.jpg",
+    topSpeed: 233, horsepower: 282
+  },
+  {
+    id: 158, make: "Jaguar", model: "E-Type", year: 1961, type: "Classic",
+    bodyStyle: "Coupe", doors: 2, origin: "UK",
+    drivetrain: "RWD", powerSystem: "Combustion",
+    engine: { type: "Inline", cylinders: 6, displacement: 3.8, fuel: "Petrol", aspiration: "Naturally Aspirated" },
+    price: 185000, localImage: "images/cars/car_158.jpg",
+    topSpeed: 241, horsepower: 265
+  },
+  {
+    id: 159, make: "Lotus", model: "Esprit V8", year: 1996, type: "Supercar",
+    bodyStyle: "Coupe", doors: 2, origin: "UK",
+    drivetrain: "RWD", powerSystem: "Combustion",
+    engine: { type: "V", cylinders: 8, displacement: 3.5, fuel: "Petrol", aspiration: "Twin-Turbo" },
+    price: 82000, localImage: "images/cars/car_159.jpg",
+    topSpeed: 282, horsepower: 350
+  },
+  {
+    id: 160, make: "DeLorean", model: "DMC-12", year: 1981, type: "Classic",
+    bodyStyle: "Coupe", doors: 2, origin: "USA",
+    drivetrain: "RWD", powerSystem: "Combustion",
+    engine: { type: "V", cylinders: 6, displacement: 2.8, fuel: "Petrol", aspiration: "Naturally Aspirated" },
+    price: 68000, localImage: "images/cars/car_160.jpg",
+    topSpeed: 177, horsepower: 130
+  },
+  {
+    id: 161, make: "Toyota", model: "AE86 Sprinter Trueno", year: 1983, type: "Sports Car",
+    bodyStyle: "Coupe", doors: 2, origin: "Japan",
+    drivetrain: "RWD", powerSystem: "Combustion",
+    engine: { type: "Inline", cylinders: 4, displacement: 1.6, fuel: "Petrol", aspiration: "Naturally Aspirated" },
+    price: 38000, localImage: "images/cars/car_161.jpg",
+    topSpeed: 195, horsepower: 128
+  },
+  {
+    id: 162, make: "Toyota", model: "2000GT", year: 1967, type: "Classic",
+    bodyStyle: "Coupe", doors: 2, origin: "Japan",
+    drivetrain: "RWD", powerSystem: "Combustion",
+    engine: { type: "Inline", cylinders: 6, displacement: 2.0, fuel: "Petrol", aspiration: "Naturally Aspirated" },
+    price: 1150000, localImage: "images/cars/car_162.jpg",
+    topSpeed: 217, horsepower: 150
+  },
+  {
+    id: 163, make: "Honda", model: "NSX NA1", year: 1990, type: "Supercar",
+    bodyStyle: "Coupe", doors: 2, origin: "Japan",
+    drivetrain: "RWD", powerSystem: "Combustion",
+    engine: { type: "V", cylinders: 6, displacement: 3.0, fuel: "Petrol", aspiration: "Naturally Aspirated" },
+    price: 105000, localImage: "images/cars/car_163.jpg",
+    topSpeed: 270, horsepower: 270
+  },
+  {
+    id: 164, make: "Nissan", model: "240Z", year: 1969, type: "Classic",
+    bodyStyle: "Coupe", doors: 2, origin: "Japan",
+    drivetrain: "RWD", powerSystem: "Combustion",
+    engine: { type: "Inline", cylinders: 6, displacement: 2.4, fuel: "Petrol", aspiration: "Naturally Aspirated" },
+    price: 48000, localImage: "images/cars/car_164.jpg",
+    topSpeed: 201, horsepower: 151
+  },
+  {
+    id: 165, make: "Lancia", model: "Stratos", year: 1973, type: "Rally",
+    bodyStyle: "Coupe", doors: 2, origin: "Italy",
+    drivetrain: "RWD", powerSystem: "Combustion",
+    engine: { type: "V", cylinders: 6, displacement: 2.4, fuel: "Petrol", aspiration: "Naturally Aspirated" },
+    price: 620000, localImage: "images/cars/car_165.jpg",
+    topSpeed: 232, horsepower: 190
+  },
+  {
+    id: 166, make: "Ford", model: "RS200", year: 1984, type: "Rally",
+    bodyStyle: "Coupe", doors: 2, origin: "UK",
+    drivetrain: "AWD", powerSystem: "Combustion",
+    engine: { type: "Inline", cylinders: 4, displacement: 1.8, fuel: "Petrol", aspiration: "Turbo" },
+    price: 390000, localImage: "images/cars/car_166.jpg",
+    topSpeed: 240, horsepower: 250
+  },
+  {
+    id: 167, make: "Ford", model: "Mustang GTD", year: 2024, type: "Supercar",
+    bodyStyle: "Coupe", doors: 2, origin: "USA",
+    drivetrain: "RWD", powerSystem: "Combustion",
+    engine: { type: "V", cylinders: 8, displacement: 5.2, fuel: "Petrol", aspiration: "Supercharged" },
+    price: 325000, localImage: "images/cars/car_167.jpg",
+    topSpeed: 325, horsepower: 815
+  },
+  {
+    id: 168, make: "Saab", model: "900 Turbo", year: 1979, type: "Classic",
+    bodyStyle: "Hatchback", doors: 3, origin: "Sweden",
+    drivetrain: "FWD", powerSystem: "Combustion",
+    engine: { type: "Inline", cylinders: 4, displacement: 2.0, fuel: "Petrol", aspiration: "Turbo" },
+    price: 26000, localImage: "images/cars/car_168.jpg",
+    topSpeed: 195, horsepower: 145
   }
 ];
 

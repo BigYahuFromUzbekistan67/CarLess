@@ -72,6 +72,12 @@ const TextLess = {
     document.getElementById('tl-skip').style.display = 'block';
     const nextBtn = document.getElementById('tl-next');
     if (nextBtn) nextBtn.style.display = 'none';
+
+    if (typeof GodMode !== 'undefined' && this.currentText) {
+      GodMode.setHint('TextLess', {
+        wordList: this.currentText.words || []
+      });
+    }
     
     this.renderText();
     

@@ -22,6 +22,7 @@
     <div class="rollin-logo" data-nav="home">CarLess</div>
     <div class="rollin-divider"></div>
     <ul class="rollin-links">
+      <li><button class="rollin-item rollin-daily" data-nav="daily">🏎️ Daily Drive</button></li>
       <li><button class="rollin-item" data-nav="badgeless-setup">🏅 BadgeLess</button></li>
       <li><button class="rollin-item" data-nav="priceless">💰 PriceLess</button></li>
       <li><button class="rollin-item" data-nav="factless-setup">📋 FactLess</button></li>
@@ -29,6 +30,8 @@
       <li><button class="rollin-item" data-nav="commless">🎙️ CommLess</button></li>
       <li><button class="rollin-item" data-nav="partless">⚙️ PartLess</button></li>
       <li><button class="rollin-item" data-nav="textless">📝 TextLess</button></li>
+      <li><button class="rollin-item" data-nav="lapless-setup">🏁 LapLess</button></li>
+      <li><button class="rollin-item" data-nav="yearless">📅 YearLess</button></li>
     </ul>
   </nav>
 </div>
@@ -37,9 +40,26 @@
      HOME SCREEN
      ============================================================ -->
 <div id="screen-home" class="screen">
+  <!-- Hidden Easter Egg hitbox aligned over the top-left background turbocharger turbine -->
+  <button id="turbo-god-hitbox" class="turbo-god-hitbox" type="button" aria-label="" tabindex="-1"></button>
   <div class="home-hero">
     <div class="home-logo">CarLess</div>
     <p class="home-tagline">How much do you really know about cars?</p>
+  </div>
+
+  <!-- Daily Drive Banner -->
+  <div class="daily-banner-wrap">
+    <div class="daily-banner" data-game="daily">
+      <div class="daily-banner-left">
+        <span class="daily-pill">🏎️ DAILY DRIVE • <span id="daily-date-label"></span></span>
+        <h3>7 Gears. 7 Styles. The Rarer the Answer, the Faster You Go.</h3>
+        <p>Type any valid answer — obvious answers cruise at 10 pts, a rare redline pick hits 100 pts.</p>
+      </div>
+      <div class="daily-banner-right">
+        <span id="daily-status-badge" class="daily-status-badge">7 Gears • Drive Today</span>
+        <span class="daily-play-arrow">Drive →</span>
+      </div>
+    </div>
   </div>
   
   <div class="games-grid">
@@ -98,6 +118,22 @@
       <div class="game-card-title">TextLess</div>
       <div class="game-card-desc">Complete automotive texts by filling in the missing words. History, tech, motorsport and more.</div>
     </div>
+
+    <!-- LapLess -->
+    <div class="game-card" data-game="lapless-setup" style="--card-color: #ef4444;">
+      <span class="game-card-badge">Lap Times</span>
+      <div class="game-card-icon">🏁</div>
+      <div class="game-card-title">LapLess</div>
+      <div class="game-card-desc">Which car set a faster lap on iconic circuits? Pick Hypercars, Street Legal, or Track monsters.</div>
+    </div>
+
+    <!-- YearLess -->
+    <div class="game-card" data-game="yearless" style="--card-color: #14b8a6;">
+      <span class="game-card-badge">Timeline</span>
+      <div class="game-card-icon">📅</div>
+      <div class="game-card-title">YearLess</div>
+      <div class="game-card-desc">Pin the exact model year on the timeline. The closer your guess, the higher your score.</div>
+    </div>
   </div>
   
   <div class="high-scores-section">
@@ -110,6 +146,8 @@
       <div class="score-chip">CommLess: <strong id="hs-commless">—</strong></div>
       <div class="score-chip">PartLess: <strong id="hs-partless">—</strong></div>
       <div class="score-chip">TextLess: <strong id="hs-textless">—</strong></div>
+      <div class="score-chip">LapLess: <strong id="hs-lapless">—</strong></div>
+      <div class="score-chip">YearLess: <strong id="hs-yearless">—</strong></div>
     </div>
   </div>
 </div>
@@ -450,6 +488,402 @@
 </div>
 
 <!-- ============================================================
+     DAILY DRIVE SCREEN
+     ============================================================ -->
+<div id="screen-daily" class="screen">
+  <div class="game-header">
+    <div class="header-left-spacer"></div>
+    <h2>🏎️ DAILY DRIVE</h2>
+    <div class="header-stats">
+      <span id="dc-progress">Gear 1/7</span>
+      <span id="dc-score">Score: 0 / 700</span>
+      <span id="dc-date"></span>
+    </div>
+  </div>
+
+  <div class="game-content daily-drive-content">
+    <!-- Interactive Supercar Dashboard -->
+    <div id="drive-dashboard" class="drive-dashboard" style="--road-dur: 0s;">
+      <!-- LEFT DIAL: TACHOMETER (RPM = points on current answer, evolves progressively & turns permanent GOLD on 100 pts!) -->
+      <div class="gauge-unit gauge-rpm rpm-stage-idle" id="gauge-rpm-unit">
+        <span id="dd-gold-badge" class="gold-crown-badge" style="display:none;">👑 GOLD EDITION</span>
+        <svg class="gauge-svg" viewBox="0 0 220 220" aria-label="Tachometer RPM">
+          <defs>
+            <radialGradient id="rpmBgGrad" cx="50%" cy="45%" r="55%">
+              <stop offset="0%" stop-color="#1e293b"/>
+              <stop offset="100%" stop-color="#090f1d"/>
+            </radialGradient>
+            <radialGradient id="rpmGoldBgGrad" cx="50%" cy="38%" r="60%">
+              <stop offset="0%" stop-color="#422006"/>
+              <stop offset="55%" stop-color="#1c1205"/>
+              <stop offset="100%" stop-color="#0b0803"/>
+            </radialGradient>
+            <linearGradient id="goldBezelGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="35%" stop-color="#f59e0b"/>
+              <stop offset="70%" stop-color="#fde047"/>
+              <stop offset="100%" stop-color="#b45309"/>
+            </linearGradient>
+            <linearGradient id="goldArcGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#ca8a04"/>
+              <stop offset="50%" stop-color="#facc15"/>
+              <stop offset="100%" stop-color="#fef08a"/>
+            </linearGradient>
+            <linearGradient id="rpmArcGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#38bdf8"/>
+              <stop offset="55%" stop-color="#f59e0b"/>
+              <stop offset="100%" stop-color="#f43f5e"/>
+            </linearGradient>
+          </defs>
+          <circle id="dd-rpm-bg" cx="110" cy="110" r="102" fill="url(#rpmBgGrad)" stroke="#334155" stroke-width="3.5"/>
+          <circle id="dd-rpm-inner-ring" cx="110" cy="110" r="95" fill="none" stroke="rgba(148,163,184,0.14)" stroke-width="1.2"/>
+          <!-- Base track arc (240 deg) -->
+          <circle cx="110" cy="110" r="86" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="9"
+                  stroke-dasharray="360.24 540.35" stroke-linecap="round" transform="rotate(150 110 110)"/>
+          <!-- Redline zone (7-9k RPM) -->
+          <circle id="dd-rpm-redzone" cx="110" cy="110" r="86" fill="none" stroke="rgba(244,63,94,0.42)" stroke-width="9"
+                  stroke-dasharray="80.05 540.35" stroke-linecap="round" transform="rotate(336.67 110 110)"/>
+          <!-- Active RPM arc -->
+          <circle id="dd-rpm-arc" class="gauge-arc-live" cx="110" cy="110" r="86" fill="none" stroke="url(#rpmArcGrad)" stroke-width="9"
+                  stroke-dasharray="360.24 540.35" stroke-dashoffset="320.21" stroke-linecap="round" transform="rotate(150 110 110)"/>
+          <!-- Dynamic ticks -->
+          <g id="dd-rpm-ticks"></g>
+          <!-- Needle -->
+          <g id="dd-rpm-needle" class="gauge-needle-live" style="transform: rotate(-93.3deg);">
+            <polygon id="dd-rpm-needle-poly" points="107,114 113,114 111.2,34 108.8,34" fill="#f43f5e"/>
+            <circle id="dd-rpm-hub" cx="110" cy="110" r="11" fill="#0f172a" stroke="#f43f5e" stroke-width="3"/>
+            <circle cx="110" cy="110" r="4" fill="#f8fafc"/>
+          </g>
+          <text x="110" y="152" text-anchor="middle" class="gauge-label-sub">RPM ×1000</text>
+          <text id="dd-rpm-val" x="110" y="173" text-anchor="middle" class="gauge-label-val">1 000</text>
+          <text id="dd-rpm-pts" x="110" y="191" text-anchor="middle" class="gauge-label-chip">IDLE</text>
+        </svg>
+        <div class="gauge-caption" id="dd-rpm-caption">Answer Power</div>
+      </div>
+
+      <!-- CENTER UNIT: GEAR INDICATOR (kvalt = current question number 1..7) -->
+      <div class="gear-console">
+        <div class="shift-lights" id="dd-shift-lights">
+          <span class="shift-led"></span>
+          <span class="shift-led"></span>
+          <span class="shift-led"></span>
+          <span class="shift-led"></span>
+          <span class="shift-led"></span>
+          <span class="shift-led"></span>
+          <span class="shift-led"></span>
+        </div>
+        <div class="gear-box" id="dd-gear-box">
+          <span class="gear-title">GEAR</span>
+          <span class="gear-number" id="dd-gear-num">1</span>
+          <span class="gear-sub" id="dd-gear-sub">OF 7</span>
+        </div>
+        <div class="drive-odo">
+          <span class="odo-label">TOTAL</span>
+          <span class="odo-value" id="dd-odo-score">0 / 700</span>
+        </div>
+      </div>
+
+      <!-- RIGHT DIAL: SPEEDOMETER (total score as km/h, WITH ROAD BACKGROUND) -->
+      <div class="gauge-unit gauge-speed" id="gauge-speed-unit">
+        <svg class="gauge-svg" viewBox="0 0 220 220" aria-label="Speedometer km/h">
+          <defs>
+            <clipPath id="speedRoadClip">
+              <circle cx="110" cy="110" r="98"/>
+            </clipPath>
+            <linearGradient id="roadSkyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#071226"/>
+              <stop offset="65%" stop-color="#0f2942"/>
+              <stop offset="100%" stop-color="#1e3a5f"/>
+            </linearGradient>
+            <linearGradient id="roadAsphaltGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#1e293b"/>
+              <stop offset="100%" stop-color="#090d16"/>
+            </linearGradient>
+            <linearGradient id="speedArcGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#06b6d4"/>
+              <stop offset="60%" stop-color="#22c55e"/>
+              <stop offset="100%" stop-color="#f59e0b"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Road scene clipped inside speedometer dial -->
+          <g clip-path="url(#speedRoadClip)">
+            <rect x="0" y="0" width="220" height="114" fill="url(#roadSkyGrad)"/>
+            <ellipse cx="110" cy="112" rx="85" ry="18" fill="rgba(34,211,238,0.22)"/>
+            <polygon points="0,112 36,92 68,105 110,88 150,104 186,90 220,112" fill="#0b182e" opacity="0.9"/>
+            <rect x="0" y="112" width="220" height="108" fill="#0b1322"/>
+            <polygon points="97,112 123,112 198,220 22,220" fill="url(#roadAsphaltGrad)"/>
+            <line x1="97" y1="112" x2="26" y2="220" stroke="#38bdf8" stroke-width="2" opacity="0.7"/>
+            <line x1="123" y1="112" x2="194" y2="220" stroke="#38bdf8" stroke-width="2" opacity="0.7"/>
+            <line x1="95" y1="112" x2="18" y2="220" stroke="#f43f5e" stroke-width="1.5" stroke-dasharray="7 7" opacity="0.5"/>
+            <line x1="125" y1="112" x2="202" y2="220" stroke="#f43f5e" stroke-width="1.5" stroke-dasharray="7 7" opacity="0.5"/>
+            <line id="dd-road-dashes" class="road-center-dashes" x1="110" y1="113" x2="110" y2="224"
+                  stroke="#fbbf24" stroke-width="3.2" stroke-dasharray="10 12" stroke-linecap="round"/>
+            <circle cx="110" cy="110" r="99" fill="rgba(6, 11, 23, 0.34)"/>
+          </g>
+
+          <circle cx="110" cy="110" r="102" fill="none" stroke="#334155" stroke-width="3"/>
+          <circle cx="110" cy="110" r="86" fill="none" stroke="rgba(148,163,184,0.2)" stroke-width="9"
+                  stroke-dasharray="360.24 540.35" stroke-linecap="round" transform="rotate(150 110 110)"/>
+          <circle id="dd-speed-arc" class="gauge-arc-live" cx="110" cy="110" r="86" fill="none" stroke="url(#speedArcGrad)" stroke-width="9"
+                  stroke-dasharray="360.24 540.35" stroke-dashoffset="360.24" stroke-linecap="round" transform="rotate(150 110 110)"/>
+          <g id="dd-speed-ticks"></g>
+          <g id="dd-speed-needle" class="gauge-needle-live" style="transform: rotate(-120deg);">
+            <polygon points="107,114 113,114 111.2,34 108.8,34" fill="#22d3ee"/>
+            <circle cx="110" cy="110" r="11" fill="#0f172a" stroke="#22d3ee" stroke-width="3"/>
+            <circle cx="110" cy="110" r="4" fill="#f8fafc"/>
+          </g>
+          <text id="dd-speed-val" x="110" y="164" text-anchor="middle" class="gauge-label-val speed-val">0</text>
+          <text x="110" y="182" text-anchor="middle" class="gauge-label-sub">km/h</text>
+        </svg>
+        <div class="gauge-caption">Total Speed</div>
+      </div>
+    </div>
+
+    <!-- GRAND INTERACTIVE ANSWER COCKPIT -->
+    <div id="dc-cockpit" class="drive-cockpit">
+      <div class="cockpit-top-bar">
+        <span id="dc-badge" class="daily-q-badge">🇮🇹 Italian Brands</span>
+        <div class="cockpit-timer-pill" id="dc-timer-pill">
+          <span class="timer-dot"></span>
+          <span id="dc-timer-text">25.0s</span>
+        </div>
+      </div>
+
+      <div class="cockpit-timer-track">
+        <div id="dc-timer-fill" class="cockpit-timer-fill" style="width:100%;"></div>
+      </div>
+
+      <h3 id="dc-prompt" class="cockpit-prompt"></h3>
+
+      <div class="cockpit-rarity-legend">
+        <span class="legend-chip" style="--lc:#94a3b8">Cruise 10</span>
+        <span class="legend-chip" style="--lc:#38bdf8">Street 30</span>
+        <span class="legend-chip" style="--lc:#a78bfa">Sport 60</span>
+        <span class="legend-chip" style="--lc:#f97316">Track 85</span>
+        <span class="legend-chip legend-gold" style="--lc:#f43f5e">👑 Redline 100</span>
+      </div>
+
+      <div id="dc-suggest-note" class="cockpit-suggest-note" aria-live="polite"></div>
+
+      <div class="cockpit-input-shell" id="dc-input-row">
+        <input type="text" id="dc-input" class="cockpit-input" placeholder="Think fast &amp; type your answer..." autocomplete="off" spellcheck="false">
+        <button id="dc-submit" class="cockpit-launch-btn">LAUNCH ↵</button>
+      </div>
+
+      <div id="dc-error-toast" class="cockpit-error-toast"></div>
+
+      <!-- Current Round Points Reveal (NO answer list yet!) -->
+      <div id="dc-round-result" class="round-result-card" style="display:none;">
+        <div class="rr-left">
+          <span id="rr-tier-pill" class="rr-tier-pill">REDLINE</span>
+          <div id="rr-answer-text" class="rr-answer-text">Cizeta</div>
+        </div>
+        <div class="rr-right">
+          <div id="rr-points-val" class="rr-points-val">+100</div>
+          <div class="rr-points-label">POINTS</div>
+        </div>
+      </div>
+
+      <button id="dc-next" class="cockpit-next-btn" style="display:none;">Shift to Gear 2 → (Enter)</button>
+    </div>
+
+    <!-- END-OF-RUN FULL TELEMETRY & ALL 7 GEARS ANSWER RECAP -->
+    <div id="dc-recap" class="drive-recap" style="display:none;">
+      <div class="recap-hero">
+        <div class="recap-badge-row">
+          <span class="recap-pill">🏁 DAILY DRIVE COMPLETE</span>
+          <span id="recap-record-pill" class="recap-record-pill" style="display:none;">🎉 NEW HIGH SCORE!</span>
+          <span id="recap-gold-pill" class="recap-gold-pill" style="display:none;">👑 GOLD TACHOMETER UNLOCKED</span>
+        </div>
+        <div class="recap-stats-row">
+          <div class="recap-stat">
+            <span class="recap-stat-val" id="recap-score">0 / 700</span>
+            <span class="recap-stat-lbl">TOTAL SCORE</span>
+          </div>
+          <div class="recap-stat">
+            <span class="recap-stat-val" id="recap-speed">0 km/h</span>
+            <span class="recap-stat-lbl">TOP SPEED</span>
+          </div>
+          <div class="recap-stat">
+            <span class="recap-stat-val" id="recap-rank">Sunday Driver</span>
+            <span class="recap-stat-lbl">DRIVER RANK</span>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="recap-section-title">📋 All 7 Gears — Complete Answer Breakdown</h3>
+      <div id="dc-recap-list" class="recap-list"></div>
+
+      <div id="dc-lock-notice" class="recap-lock-notice" style="display:none;">
+        <span>🔒 You've already completed today's Daily Drive.</span>
+        <strong id="dc-next-countdown">Next Daily Drive in --:--:--</strong>
+      </div>
+
+      <div class="recap-actions">
+        <button id="dc-play-again" class="btn-primary">⚡ Drive New Day (God Mode)</button>
+        <button id="dc-home" class="btn-secondary">🏠 Home</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     LAPLESS SETUP SCREEN
+     ============================================================ -->
+<div id="screen-lapless-setup" class="screen">
+  <div class="game-header">
+    <div class="header-left-spacer"></div>
+    <h2>🏁 LAPLESS</h2>
+    <div class="header-stats"></div>
+  </div>
+  <div class="setup-content setup-wide">
+    <h2>Choose Category</h2>
+    <p class="subtitle">Select which class of cars you want to compare on iconic race tracks</p>
+
+    <div class="difficulty-selector">
+      <button class="difficulty-btn" data-category="hypercar" style="--mode-color: #ef4444;">
+        <div class="mode-icon-badge">🚀</div>
+        <h3>Hypercars</h3>
+        <p>Ultimate road-going hypercars like AMG One, 918 Spyder, P1, Valkyrie, and Rimac Nevera.</p>
+      </button>
+      <button class="difficulty-btn" data-category="street" style="--mode-color: #22c55e;">
+        <div class="mode-icon-badge">🛣️</div>
+        <h3>Street Legal</h3>
+        <p>Production sports &amp; supercars like 911 GT3 RS, Aventador SVJ, Viper ACR, and Civic Type R.</p>
+      </button>
+      <button class="difficulty-btn" data-category="track" style="--mode-color: #f59e0b;">
+        <div class="mode-icon-badge">🏎️</div>
+        <h3>Track &amp; Race</h3>
+        <p>Track-only monsters, GT3s, prototypes, and F1 cars tearing up Nürburgring and Spa.</p>
+      </button>
+      <button class="difficulty-btn" data-category="all" style="--mode-color: #06b6d4;">
+        <div class="mode-icon-badge">🌍</div>
+        <h3>All Categories</h3>
+        <p>Mix of every class — always compared head-to-head on the exact same circuit.</p>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     LAPLESS GAME SCREEN
+     ============================================================ -->
+<div id="screen-lapless" class="screen">
+  <div class="game-header">
+    <div class="header-left-spacer"></div>
+    <h2>🏁 LAPLESS</h2>
+    <div class="header-stats">
+      <span id="ll-score">Score: 0</span>
+      <span id="ll-streak">Streak: 0</span>
+      <span id="ll-highscore">Best: 0</span>
+    </div>
+  </div>
+
+  <div class="game-content priceless-content">
+    <div class="lap-track-card">
+      <img id="ll-track-img" class="lap-track-img" src="" alt="Circuit map" style="display:none;">
+      <div class="lap-track-details">
+        <span id="ll-track-badge" class="lap-track-badge">🏁 Nürburgring Nordschleife</span>
+        <span id="ll-track-meta" class="lap-track-meta">20.832 km • 73 turns • Germany</span>
+        <p style="color:var(--text-muted);margin-top:4px;font-size:0.9rem;">
+          Which car set a <strong style="color:var(--text-primary)">faster</strong> lap time on this track?
+        </p>
+      </div>
+    </div>
+
+    <div class="price-arena">
+      <div class="price-card" id="ll-card-left">
+        <div class="car-img-container"></div>
+        <div class="price-card-header">
+          <div class="car-name"></div>
+          <div class="car-year"></div>
+          <div class="car-price" style="display:none"></div>
+        </div>
+        <button class="price-pick-btn" id="ll-pick-left">← This car is faster</button>
+      </div>
+
+      <div class="vs-badge">VS</div>
+
+      <div class="price-card" id="ll-card-right">
+        <div class="car-img-container"></div>
+        <div class="price-card-header">
+          <div class="car-name"></div>
+          <div class="car-year"></div>
+          <div class="car-price" style="display:none"></div>
+        </div>
+        <button class="price-pick-btn" id="ll-pick-right">This car is faster →</button>
+      </div>
+    </div>
+
+    <div id="ll-feedback" class="feedback"></div>
+  </div>
+</div>
+
+<!-- ============================================================
+     YEARLESS GAME SCREEN
+     ============================================================ -->
+<div id="screen-yearless" class="screen">
+  <div class="game-header">
+    <div class="header-left-spacer"></div>
+    <h2>📅 YEARLESS</h2>
+    <div class="header-stats">
+      <span id="yl-round">Round 1/5</span>
+      <span id="yl-score">Score: 0</span>
+    </div>
+  </div>
+
+  <div class="game-content">
+    <div id="yl-car-image" style="margin-bottom:14px;text-align:center;">
+      <div class="loading-spinner"><div class="spinner"></div></div>
+    </div>
+
+    <h3 id="yl-car-name" style="text-align:center;margin-bottom:4px;font-size:1.4rem;"></h3>
+    <p id="yl-car-meta" style="text-align:center;color:var(--accent);font-size:0.86rem;font-weight:700;margin-bottom:14px;"></p>
+
+    <div class="timeline-card">
+      <div class="timeline-controls-row">
+        <button type="button" class="yl-step-btn" data-step="-5">−5</button>
+        <button type="button" class="yl-step-btn" data-step="-1">−1</button>
+        <input type="number" id="yl-year-input" class="timeline-year-input" min="1950" max="2026" value="2000" aria-label="Year">
+        <button type="button" class="yl-step-btn" data-step="1">+1</button>
+        <button type="button" class="yl-step-btn" data-step="5">+5</button>
+      </div>
+
+      <div class="timeline-decades">
+        <button type="button" class="yl-decade-btn" data-decade="1950" data-year="1955">50s</button>
+        <button type="button" class="yl-decade-btn" data-decade="1960" data-year="1965">60s</button>
+        <button type="button" class="yl-decade-btn" data-decade="1970" data-year="1975">70s</button>
+        <button type="button" class="yl-decade-btn" data-decade="1980" data-year="1985">80s</button>
+        <button type="button" class="yl-decade-btn" data-decade="1990" data-year="1995">90s</button>
+        <button type="button" class="yl-decade-btn" data-decade="2000" data-year="2005">00s</button>
+        <button type="button" class="yl-decade-btn" data-decade="2010" data-year="2015">10s</button>
+        <button type="button" class="yl-decade-btn" data-decade="2020" data-year="2023">20s</button>
+      </div>
+
+      <div class="timeline-track-wrap">
+        <div id="yl-pins" class="timeline-pins"></div>
+        <input type="range" id="yl-slider" class="timeline-slider" min="1950" max="2026" value="2000" step="1">
+      </div>
+      <div class="timeline-ticks">
+        <span>1950</span>
+        <span>1965</span>
+        <span>1980</span>
+        <span>1995</span>
+        <span>2010</span>
+        <span>2026</span>
+      </div>
+      <p class="timeline-kbd-hint">Tip: Use ← / → arrows (±1 yr), Shift + arrows (±5 yrs), or type a year and press Enter</p>
+    </div>
+
+    <div id="yl-feedback" class="feedback" style="margin-top:14px;"></div>
+
+    <button id="yl-submit" class="btn-primary" style="width:100%;margin-top:16px;">Lock In Year ✓ (Enter)</button>
+    <button id="yl-next" class="btn-primary" style="width:100%;display:none;margin-top:12px;">Next Car → (Enter)</button>
+  </div>
+</div>
+
+<!-- ============================================================
      RESULT SCREEN
      ============================================================ -->
 <div id="screen-result" class="screen">
@@ -480,6 +914,8 @@
 <script src="js/data/radio.js"></script>
 <script src="js/data/parts.js"></script>
 <script src="js/data/texts.js"></script>
+<script src="js/data/rare.js"></script>
+<script src="js/data/laps.js"></script>
 <!-- Utilities -->
 <script src="js/utils.js"></script>
 <!-- Game modules -->
@@ -490,6 +926,15 @@
 <script src="js/games/commless.js"></script>
 <script src="js/games/partless.js"></script>
 <script src="js/games/textless.js"></script>
+<script src="js/games/lapless.js"></script>
+<script src="js/games/yearless.js"></script>
+<script src="js/games/daily.js"></script>
+<!-- Background automotive parts -->
+<script src="js/bg-parts.js"></script>
+<!-- Synthesized Sound Engine -->
+<script src="js/sound.js"></script>
+<!-- Hidden God Mode -->
+<script src="js/godmode.js"></script>
 <!-- Main app -->
 <script src="js/main.js"></script>
 </body>
