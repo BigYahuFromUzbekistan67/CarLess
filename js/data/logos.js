@@ -79,6 +79,7 @@ function getLogosByTier(tier) {
 
 function searchMakes(query) {
   if (!query || query.length < 1) return [];
-  const q = query.toLowerCase();
-  return ALL_MAKES_LOGOS.filter(m => m.toLowerCase().includes(q)).slice(0, 8);
+  const norm = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const q = norm(query);
+  return ALL_MAKES_LOGOS.filter(m => norm(m).includes(q)).slice(0, 8);
 }
