@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="cs">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -44,100 +44,100 @@
   <button id="turbo-god-hitbox" class="turbo-god-hitbox" type="button" aria-label="" tabindex="-1"></button>
   <div class="home-hero">
     <div class="home-logo">CarLess</div>
-    <p class="home-tagline">How much do you really know about cars?</p>
+    <p class="home-tagline" data-i18n="tagline">How much do you really know about cars?</p>
   </div>
 
   <!-- Daily Drive Banner -->
   <div class="daily-banner-wrap">
-    <div class="daily-banner" data-game="daily">
+    <div class="daily-banner" data-game="daily" role="button" tabindex="0">
       <div class="daily-banner-left">
         <span class="daily-pill">🏎️ DAILY DRIVE • <span id="daily-date-label"></span></span>
-        <h3>7 Gears. 7 Styles. The Rarer the Answer, the Faster You Go.</h3>
-        <p>Type any valid answer — obvious answers cruise at 10 pts, a rare redline pick hits 100 pts.</p>
+        <h3 data-i18n="daily_banner_title">7 Gears. 7 Styles. The Rarer the Answer, the Faster You Go.</h3>
+        <p data-i18n="daily_banner_desc">Type any valid answer — obvious answers cruise at 10 pts, a rare redline pick hits 100 pts.</p>
       </div>
       <div class="daily-banner-right">
         <span id="daily-status-badge" class="daily-status-badge">7 Gears • Drive Today</span>
-        <span class="daily-play-arrow">Drive →</span>
+        <span class="daily-play-arrow" data-i18n="daily_play_arrow">Drive →</span>
       </div>
     </div>
   </div>
   
   <div class="games-grid">
     <!-- BadgeLess -->
-    <div class="game-card" data-game="badgeless-setup" style="--card-color: #06b6d4;">
-      <span class="game-card-badge">Logo Quiz</span>
+    <div class="game-card" data-game="badgeless-setup" role="button" tabindex="0" style="--card-color: #06b6d4;">
+      <span class="game-card-badge" data-i18n="card_badgeless_badge">Logo Quiz</span>
       <div class="game-card-icon">🏅</div>
       <div class="game-card-title">BadgeLess</div>
-      <div class="game-card-desc">Can you recognise car brands from their logo? Three modes: Standard, Pixelated, and Zoomed.</div>
+      <div class="game-card-desc" data-i18n="card_badgeless_desc">Can you recognise car brands from their logo? Three modes: Standard, Pixelated, and Zoomed.</div>
     </div>
     
     <!-- PriceLess -->
-    <div class="game-card" data-game="priceless" style="--card-color: #22c55e;">
-      <span class="game-card-badge">Price Quiz</span>
+    <div class="game-card" data-game="priceless" role="button" tabindex="0" style="--card-color: #22c55e;">
+      <span class="game-card-badge" data-i18n="card_priceless_badge">Price Quiz</span>
       <div class="game-card-icon">💰</div>
       <div class="game-card-title">PriceLess</div>
-      <div class="game-card-desc">Which car costs more today? Build your streak — one wrong answer and it's over.</div>
+      <div class="game-card-desc" data-i18n="card_priceless_desc">Which car costs more today? Build your streak — one wrong answer and it's over.</div>
     </div>
     
     <!-- FactLess -->
-    <div class="game-card" data-game="factless-setup" style="--card-color: #f59e0b;">
-      <span class="game-card-badge">Facts Quiz</span>
+    <div class="game-card" data-game="factless-setup" role="button" tabindex="0" style="--card-color: #f59e0b;">
+      <span class="game-card-badge" data-i18n="card_factless_badge">Facts Quiz</span>
       <div class="game-card-icon">📋</div>
       <div class="game-card-title">FactLess</div>
-      <div class="game-card-desc">Find the true or false car fact from four convincing options. How well do you know your specs?</div>
+      <div class="game-card-desc" data-i18n="card_factless_desc">Find the true or false car fact from four convincing options. How well do you know your specs?</div>
     </div>
     
     <!-- InfoLess -->
-    <div class="game-card" data-game="infoless" style="--card-color: #8b5cf6;">
-      <span class="game-card-badge">Wordle-style</span>
+    <div class="game-card" data-game="infoless" role="button" tabindex="0" style="--card-color: #8b5cf6;">
+      <span class="game-card-badge" data-i18n="card_infoless_badge">Wordle-style</span>
       <div class="game-card-icon">🔍</div>
       <div class="game-card-title">InfoLess</div>
-      <div class="game-card-desc">Guess the mystery car by its specs. Each guess reveals which categories match — like Wordle for cars.</div>
+      <div class="game-card-desc" data-i18n="card_infoless_desc">Guess the mystery car by its specs. Each guess reveals which categories match — like Wordle for cars.</div>
     </div>
     
     <!-- CommLess -->
-    <div class="game-card" data-game="commless" style="--card-color: #06b6d4;">
-      <span class="game-card-badge">F1 Radio</span>
+    <div class="game-card" data-game="commless" role="button" tabindex="0" style="--card-color: #06b6d4;">
+      <span class="game-card-badge" data-i18n="card_commless_badge">F1 Radio</span>
       <div class="game-card-icon">🎙️</div>
       <div class="game-card-title">CommLess</div>
-      <div class="game-card-desc">Legendary F1 team radio messages. Who said it? What was the missing word? Test your F1 knowledge.</div>
+      <div class="game-card-desc" data-i18n="card_commless_desc">Legendary F1 team radio messages. Who said it? What was the missing word? Test your F1 knowledge.</div>
     </div>
     
     <!-- PartLess -->
-    <div class="game-card" data-game="partless" style="--card-color: #f97316;">
-      <span class="game-card-badge">Parts Quiz</span>
+    <div class="game-card" data-game="partless" role="button" tabindex="0" style="--card-color: #f97316;">
+      <span class="game-card-badge" data-i18n="card_partless_badge">Parts Quiz</span>
       <div class="game-card-icon">⚙️</div>
       <div class="game-card-title">PartLess</div>
-      <div class="game-card-desc">Name the car part, then explain what it does. Interior, exterior and engine components.</div>
+      <div class="game-card-desc" data-i18n="card_partless_desc">Name the car part, then explain what it does. Interior, exterior and engine components.</div>
     </div>
     
     <!-- TextLess -->
-    <div class="game-card" data-game="textless" style="--card-color: #ec4899;">
-      <span class="game-card-badge">Fill Blanks</span>
+    <div class="game-card" data-game="textless" role="button" tabindex="0" style="--card-color: #ec4899;">
+      <span class="game-card-badge" data-i18n="card_textless_badge">Fill Blanks</span>
       <div class="game-card-icon">📝</div>
       <div class="game-card-title">TextLess</div>
-      <div class="game-card-desc">Complete automotive texts by filling in the missing words. History, tech, motorsport and more.</div>
+      <div class="game-card-desc" data-i18n="card_textless_desc">Complete automotive texts by filling in the missing words. History, tech, motorsport and more.</div>
     </div>
 
     <!-- LapLess -->
-    <div class="game-card" data-game="lapless-setup" style="--card-color: #ef4444;">
-      <span class="game-card-badge">Lap Times</span>
+    <div class="game-card" data-game="lapless-setup" role="button" tabindex="0" style="--card-color: #ef4444;">
+      <span class="game-card-badge" data-i18n="card_lapless_badge">Lap Times</span>
       <div class="game-card-icon">🏁</div>
       <div class="game-card-title">LapLess</div>
-      <div class="game-card-desc">Which car set a faster lap on iconic circuits? Pick Hypercars, Street Legal, or Track monsters.</div>
+      <div class="game-card-desc" data-i18n="card_lapless_desc">Which car set a faster lap on iconic circuits? Pick Hypercars, Street Legal, or Track monsters.</div>
     </div>
 
     <!-- YearLess -->
-    <div class="game-card" data-game="yearless" style="--card-color: #14b8a6;">
-      <span class="game-card-badge">Timeline</span>
+    <div class="game-card" data-game="yearless" role="button" tabindex="0" style="--card-color: #14b8a6;">
+      <span class="game-card-badge" data-i18n="card_yearless_badge">Timeline</span>
       <div class="game-card-icon">📅</div>
       <div class="game-card-title">YearLess</div>
-      <div class="game-card-desc">Pin the exact model year on the timeline. The closer your guess, the higher your score.</div>
+      <div class="game-card-desc" data-i18n="card_yearless_desc">Pin the exact model year on the timeline. The closer your guess, the higher your score.</div>
     </div>
   </div>
   
   <div class="high-scores-section">
-    <h3>🏆 Your High Scores</h3>
+    <h3 data-i18n="high_scores_title">🏆 Your High Scores</h3>
     <div class="scores-grid" id="home-highscores">
       <div class="score-chip">BadgeLess: <strong id="hs-badgeless">—</strong></div>
       <div class="score-chip">PriceLess: <strong id="hs-priceless">—</strong></div>
@@ -162,24 +162,24 @@
     <div class="header-stats"></div>
   </div>
   <div class="setup-content setup-wide">
-    <h2>Choose Mode</h2>
-    <p class="subtitle">Pick how you want to test your car badge knowledge</p>
+    <h2 data-i18n="bl_choose_mode">Choose Mode</h2>
+    <p class="subtitle" data-i18n="bl_choose_subtitle">Pick how you want to test your car badge knowledge</p>
     
     <div class="difficulty-selector">
       <button class="difficulty-btn" data-mode="standard" style="--mode-color: #06b6d4;">
         <div class="mode-icon-badge">👁️</div>
-        <h3>Standard</h3>
-        <p>Full logo shown in crisp resolution. Classic brand recognition challenge.</p>
+        <h3 data-i18n="bl_mode_standard">Standard</h3>
+        <p data-i18n="bl_mode_standard_desc">Full logo shown in crisp resolution. Classic brand recognition challenge.</p>
       </button>
       <button class="difficulty-btn" data-mode="pixelated" style="--mode-color: #8b5cf6;">
         <div class="mode-icon-badge">🔲</div>
-        <h3>Pixelated</h3>
-        <p>Starts heavily pixelated — every wrong guess sharpens the image step by step.</p>
+        <h3 data-i18n="bl_mode_pixelated">Pixelated</h3>
+        <p data-i18n="bl_mode_pixelated_desc">Starts heavily pixelated — every wrong guess sharpens the image step by step.</p>
       </button>
       <button class="difficulty-btn" data-mode="zoomed" style="--mode-color: #f59e0b;">
         <div class="mode-icon-badge">🔎</div>
-        <h3>Zoomed</h3>
-        <p>Starts zoomed closely into a detail — every wrong guess zooms out a little more.</p>
+        <h3 data-i18n="bl_mode_zoomed">Zoomed</h3>
+        <p data-i18n="bl_mode_zoomed_desc">Starts zoomed closely into a detail — every wrong guess zooms out a little more.</p>
       </button>
     </div>
   </div>
@@ -211,6 +211,7 @@
              id="bl-answer-input" 
              class="text-input" 
              placeholder="Type the car brand name..."
+             data-i18n-placeholder="bl_placeholder"
              autocomplete="off"
              spellcheck="false">
     </div>
@@ -218,8 +219,8 @@
     <div id="bl-feedback" class="feedback"></div>
     
     <div style="display:flex;gap:10px;margin-top:12px;">
-      <button id="bl-submit" class="btn-primary" style="flex:1">Submit ✓</button>
-      <button id="bl-skip" class="btn-danger">Give Up</button>
+      <button id="bl-submit" class="btn-primary" style="flex:1" data-i18n="bl_submit">Submit ✓</button>
+      <button id="bl-skip" class="btn-danger" data-i18n="bl_give_up">Give Up</button>
     </div>
   </div>
 </div>
@@ -239,9 +240,18 @@
   </div>
   
   <div class="game-content priceless-content">
-    <p style="text-align:center;color:var(--text-muted);margin-bottom:16px;">
-      Which car costs <strong style="color:var(--text-primary)">more</strong> today?
-    </p>
+    <div class="priceless-topbar">
+      <p style="text-align:center;color:var(--text-muted);margin:0;" data-i18n="pl_prompt" data-i18n-html="true">
+        Which car costs <strong style="color:var(--text-primary)">more</strong> today?
+      </p>
+      <div class="currency-switcher" id="pl-currency-switcher" role="group" aria-label="Currency">
+        <span class="currency-label" data-i18n="pl_currency_label">Currency:</span>
+        <button type="button" class="currency-btn active" data-currency="USD" aria-pressed="true">$ USD</button>
+        <button type="button" class="currency-btn" data-currency="EUR" aria-pressed="false">€ EUR</button>
+        <button type="button" class="currency-btn" data-currency="CZK" aria-pressed="false">Kč CZK</button>
+        <button type="button" class="currency-btn" data-currency="GBP" aria-pressed="false">£ GBP</button>
+      </div>
+    </div>
     
     <div class="price-arena">
       <!-- Left Car -->
@@ -252,7 +262,7 @@
           <div class="car-year"></div>
           <div class="car-price" style="display:none"></div>
         </div>
-        <button class="price-pick-btn" id="pl-pick-left">← This one is more expensive</button>
+        <button class="price-pick-btn" id="pl-pick-left" data-i18n="pl_pick_left">← This one is more expensive</button>
       </div>
       
       <div class="vs-badge">VS</div>
@@ -265,7 +275,7 @@
           <div class="car-year"></div>
           <div class="car-price" style="display:none"></div>
         </div>
-        <button class="price-pick-btn" id="pl-pick-right">This one is more expensive →</button>
+        <button class="price-pick-btn" id="pl-pick-right" data-i18n="pl_pick_right">This one is more expensive →</button>
       </div>
     </div>
     
@@ -889,7 +899,7 @@
 <div id="screen-result" class="screen">
   <div class="game-header">
     <div class="header-left-spacer"></div>
-    <h2>🏆 RESULTS</h2>
+    <h2 data-i18n="result_title">🏆 RESULTS</h2>
     <div class="header-stats"></div>
   </div>
   
@@ -897,45 +907,48 @@
     <div class="result-trophy">🏆</div>
     <div class="result-game-name" id="result-game-name">Game Over</div>
     <div class="result-score-display" id="result-score">0</div>
-    <div class="result-highscore">Best: <strong id="result-highscore">—</strong></div>
-    <div class="result-new-record" id="result-new-record" style="display:none;">🎉 NEW HIGH SCORE!</div>
+    <div class="result-highscore"><span data-i18n="result_best">Best:</span> <strong id="result-highscore">—</strong></div>
+    <div class="result-new-record" id="result-new-record" style="display:none;" data-i18n="result_new_record">🎉 NEW HIGH SCORE!</div>
     <div class="result-message" id="result-message"></div>
     <div class="result-actions">
-      <button id="result-play-again" class="btn-primary">🔄 Play Again</button>
-      <button id="result-home" class="btn-secondary">🏠 Home</button>
+      <button id="result-play-again" class="btn-primary" data-i18n="result_play_again">🔄 Play Again</button>
+      <button id="result-home" class="btn-secondary" data-i18n="result_home">🏠 Home</button>
     </div>
   </div>
 </div>
 
 <!-- Scripts - load data files first -->
-<script src="js/data/cars.js"></script>
-<script src="js/data/logos.js"></script>
-<script src="js/data/facts.js"></script>
-<script src="js/data/radio.js"></script>
-<script src="js/data/parts.js"></script>
-<script src="js/data/texts.js"></script>
-<script src="js/data/rare.js"></script>
-<script src="js/data/laps.js"></script>
-<!-- Utilities -->
-<script src="js/utils.js"></script>
+<script defer src="js/data/cars.js"></script>
+<script defer src="js/data/logos.js"></script>
+<script defer src="js/data/facts.js"></script>
+<script defer src="js/data/radio.js"></script>
+<script defer src="js/data/parts.js"></script>
+<script defer src="js/data/texts.js"></script>
+<script defer src="js/data/rare.js"></script>
+<script defer src="js/data/laps.js"></script>
+<!-- Utilities & i18n -->
+<script defer src="js/i18n.js"></script>
+<script defer src="js/utils.js"></script>
 <!-- Game modules -->
-<script src="js/games/badgeless.js"></script>
-<script src="js/games/priceless.js"></script>
-<script src="js/games/factless.js"></script>
-<script src="js/games/infoless.js"></script>
-<script src="js/games/commless.js"></script>
-<script src="js/games/partless.js"></script>
-<script src="js/games/textless.js"></script>
-<script src="js/games/lapless.js"></script>
-<script src="js/games/yearless.js"></script>
-<script src="js/games/daily.js"></script>
+<script defer src="js/games/badgeless.js"></script>
+<script defer src="js/games/priceless.js"></script>
+<script defer src="js/games/factless.js"></script>
+<script defer src="js/games/infoless.js"></script>
+<script defer src="js/games/commless.js"></script>
+<script defer src="js/games/partless.js"></script>
+<script defer src="js/games/textless.js"></script>
+<script defer src="js/games/lapless.js"></script>
+<script defer src="js/games/yearless.js"></script>
+<script defer src="js/games/daily.js"></script>
 <!-- Background automotive parts -->
-<script src="js/bg-parts.js"></script>
+<script defer src="js/bg-parts.js"></script>
 <!-- Synthesized Sound Engine -->
-<script src="js/sound.js"></script>
+<script defer src="js/sound.js"></script>
+<!-- Synthesized Drum & Bass Background Music -->
+<script defer src="js/music.js"></script>
 <!-- Hidden God Mode -->
-<script src="js/godmode.js"></script>
+<script defer src="js/godmode.js"></script>
 <!-- Main app -->
-<script src="js/main.js"></script>
+<script defer src="js/main.js"></script>
 </body>
 </html>
