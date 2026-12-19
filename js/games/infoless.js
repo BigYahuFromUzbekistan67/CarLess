@@ -6,6 +6,11 @@ const InfoLess = {
   hintsUsed: 0,
   guessCount: 0,
   isRevealing: false,
+  isGameOver: false,
+  revealInterval: null,
+  winTimer: null,
+  giveUpTimer: null,
+  hintTimer: null,
   
   // Compact 9-column category config that fits on screen without horizontal scrolling
   CATEGORIES: [
@@ -24,16 +29,43 @@ const InfoLess = {
     document.addEventListener('screenChange', (e) => {
       if (e.detail.screen === 'screen-infoless') {
         this.startGame();
+      } else {
+        this.clearTimers();
       }
     });
+
+    document.addEventListener('gameEnd', () => {
+      this.clearTimers();
+    });
+  },
+
+  clearTimers() {
+    if (this.revealInterval) {
+      clearInterval(this.revealInterval);
+      this.revealInterval = null;
+    }
+    if (this.winTimer) {
+      clearTimeout(this.winTimer);
+      this.winTimer = null;
+    }
+    if (this.giveUpTimer) {
+      clearTimeout(this.giveUpTimer);
+      this.giveUpTimer = null;
+    }
+    if (this.hintTimer) {
+      clearTimeout(this.hintTimer);
+      this.hintTimer = null;
+    }
   },
   
   startGame() {
+    this.clearTimers();
     this.targetCar = getRandomCar();
     this.guesses = [];
     this.hintsUsed = 0;
     this.guessCount = 0;
     this.isRevealing = false;
+    this.isGameOver = false;
     this.renderGame();
     if (typeof GodMode !== 'undefined' && this.targetCar) {
       GodMode.setHint('InfoLess', {
@@ -56,6 +88,13 @@ const InfoLess = {
     input.value = '';
     input.disabled = false;
     document.getElementById('il-submit').disabled = false;
+    const hintBtn = document.getElementById('il-hint-btn');
+    if (hintBtn) {
+      hintBtn.disabled = false;
+      hintBtn.textContent = '💡 Hint (−15 pts)';
+    }
+    const giveUpBtn = document.getElementById('il-give-up');
+    if (giveUpBtn) giveUpBtn.disabled = false;
 
     if (!this.autocompleteBound) {
       this.autocompleteBound = true;
@@ -112,7 +151,7 @@ const InfoLess = {
   },
   
   submitGuess() {
-    if (this.isRevealing) return;
+    if (this.isRevealing || this.isGameOver) return;
     
     const input = document.getElementById('il-car-input');
     const query = input.value.trim();
@@ -172,16 +211,26 @@ const InfoLess = {
     
     // Sequentially reveal each cell from left to right (130ms per cell)
     let currentIdx = 0;
-    const revealInterval = setInterval(() => {
+    if (this.revealInterval) clearInterval(this.revealInterval);
+    this.revealInterval = setInterval(() => {
       if (currentIdx >= cells.length) {
-        clearInterval(revealInterval);
+        clearInterval(this.revealInterval);
+        this.revealInterval = null;
         this.isRevealing = false;
-        input.disabled = false;
-        document.getElementById('il-submit').disabled = false;
         
         if (isWin) {
-          setTimeout(() => this.winGame(), 600);
-        } else {
+          this.isGameOver = true;
+          const hintBtn = document.getElementById('il-hint-btn');
+          const giveUpBtn = document.getElementById('il-give-up');
+          if (hintBtn) hintBtn.disabled = true;
+          if (giveUpBtn) giveUpBtn.disabled = true;
+          this.winTimer = setTimeout(() => {
+            this.winTimer = null;
+            this.winGame();
+          }, 600);
+        } else if (!this.isGameOver) {
+          input.disabled = false;
+          document.getElementById('il-submit').disabled = false;
           input.focus();
         }
         return;
@@ -302,6 +351,7 @@ const InfoLess = {
   },
   
   useHint() {
+    if (this.isGameOver || !this.targetCar) return;
     const t = this.targetCar;
     const hintsPool = [];
     
@@ -330,28 +380,69 @@ const InfoLess = {
     } else {
       hintsPool.push(`🔋 Powertrain: Powered by an advanced all-electric drive.`);
     }
+
+    if (this.hintsUsed >= hintsPool.length) {
+      const hintBtn = document.getElementById('il-hint-btn');
+      if (hintBtn) {
+        hintBtn.disabled = true;
+        hintBtn.textContent = '💡 All Hints Used';
+      }
+      return;
+    }
     
-    const hintText = hintsPool[(this.hintsUsed) % hintsPool.length];
+    const hintText = hintsPool[this.hintsUsed];
     this.hintsUsed++;
     document.getElementById('il-hints-count').textContent = `Hints used: ${this.hintsUsed}`;
+
+    if (this.hintsUsed >= hintsPool.length) {
+      const hintBtn = document.getElementById('il-hint-btn');
+      if (hintBtn) {
+        hintBtn.disabled = true;
+        hintBtn.textContent = '💡 All Hints Used';
+      }
+    }
     
     const hintEl = document.getElementById('il-hint-display');
-    hintEl.textContent = `💡 Hint: ${hintText}`;
+    hintEl.textContent = `💡 Hint ${this.hintsUsed}/${hintsPool.length}: ${hintText}`;
     hintEl.style.display = 'block';
     hintEl.className = 'hint-item animate-in';
     
-    setTimeout(() => { hintEl.style.display = 'none'; }, 6000);
+    if (this.hintTimer) clearTimeout(this.hintTimer);
+    this.hintTimer = setTimeout(() => {
+      this.hintTimer = null;
+      hintEl.style.display = 'none';
+    }, 6000);
   },
   
   giveUp() {
+    if (this.isGameOver || !this.targetCar) return;
+    this.isGameOver = true;
+    this.isRevealing = true;
+    if (this.revealInterval) {
+      clearInterval(this.revealInterval);
+      this.revealInterval = null;
+    }
+    if (this.winTimer) {
+      clearTimeout(this.winTimer);
+      this.winTimer = null;
+    }
+
+    document.getElementById('il-car-input').disabled = true;
+    document.getElementById('il-submit').disabled = true;
+    const hintBtn = document.getElementById('il-hint-btn');
+    const giveUpBtn = document.getElementById('il-give-up');
+    if (hintBtn) hintBtn.disabled = true;
+    if (giveUpBtn) giveUpBtn.disabled = true;
+
     this.revealAnswer();
     
-    setTimeout(() => {
+    this.giveUpTimer = setTimeout(() => {
+      this.giveUpTimer = null;
       showResultScreen({
         gameId: 'infoless',
         gameName: 'InfoLess',
         score: 0,
-        maxScore: this.guessCount,
+        maxScore: 100,
         isNewRecord: false,
         message: `The mystery car was ${this.targetCar.make} ${this.targetCar.model} (${this.targetCar.year}).`,
         onPlayAgain: () => Router.show('screen-infoless')

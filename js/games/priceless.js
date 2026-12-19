@@ -7,20 +7,63 @@ const PriceLess = {
   score: 0,
   streak: 0,
   isBusy: false,
+  isNewRecord: false,
+  timers: [],
+  priceRaf: null,
+  runId: 0,
 
   init() {
     document.addEventListener('screenChange', (e) => {
       if (e.detail.screen === 'screen-priceless') {
         this.startGame();
+      } else {
+        this.cancelPending();
       }
+    });
+
+    document.addEventListener('gameEnd', () => {
+      this.cancelPending();
     });
   },
 
+  cancelPending() {
+    this.runId++;
+    this.timers.forEach(id => clearTimeout(id));
+    this.timers = [];
+    if (this.priceRaf) {
+      cancelAnimationFrame(this.priceRaf);
+      this.priceRaf = null;
+    }
+    const leftCard = document.getElementById('pl-card-left');
+    const rightCard = document.getElementById('pl-card-right');
+    if (leftCard) {
+      leftCard.style.transition = '';
+      leftCard.style.transform = '';
+      leftCard.style.opacity = '';
+    }
+    if (rightCard) {
+      rightCard.style.transition = '';
+      rightCard.style.transform = '';
+      rightCard.style.opacity = '';
+    }
+  },
+
+  scheduleTimer(fn, ms) {
+    const id = setTimeout(() => {
+      this.timers = this.timers.filter(t => t !== id);
+      fn();
+    }, ms);
+    this.timers.push(id);
+    return id;
+  },
+
   startGame() {
+    this.cancelPending();
     this.usedCarIds = [];
     this.score = 0;
     this.streak = 0;
     this.isBusy = false;
+    this.isNewRecord = false;
     this.setupInitialCars();
   },
 
@@ -40,6 +83,7 @@ const PriceLess = {
   },
 
   async setupInitialCars() {
+    const run = this.runId;
     const [car1, car2] = getRandomCars(2);
     this.leftCar = car1;
     this.rightCar = car2;
@@ -50,6 +94,7 @@ const PriceLess = {
       this.preloadDecodedImage(this.rightCar)
     ]);
 
+    if (run !== this.runId) return;
     this.renderGameSync(leftImg, rightImg);
   },
 
@@ -124,6 +169,7 @@ const PriceLess = {
   async pickCar(side) {
     if (this.isBusy) return;
     this.isBusy = true;
+    const run = this.runId;
 
     const pickedCar = side === 'left' ? this.leftCar : this.rightCar;
     const otherCar = side === 'left' ? this.rightCar : this.leftCar;
@@ -140,6 +186,7 @@ const PriceLess = {
 
     this.revealPrice('left', this.leftCar);
     await this.animatePrice('right', this.rightCar.price, 950);
+    if (run !== this.runId) return;
 
     if (isCorrect) {
       this.score++;
@@ -147,19 +194,21 @@ const PriceLess = {
       feedback.textContent = `✅ Correct! ${pickedCar.make} ${pickedCar.model} ($${pickedCar.price.toLocaleString()}) is more expensive!`;
       feedback.className = 'feedback correct';
 
-      ScoreManager.setHighScore('priceless', this.score);
+      if (ScoreManager.setHighScore('priceless', this.score)) {
+        this.isNewRecord = true;
+      }
       document.getElementById('pl-score').textContent = `Score: ${this.score}`;
       document.getElementById('pl-streak').textContent = `Streak: ${this.streak}`;
       document.getElementById('pl-highscore').textContent = `Best: ${ScoreManager.getHighScore('priceless')}`;
 
       if (!upcomingCar) {
-        setTimeout(() => {
+        this.scheduleTimer(() => {
           showResultScreen({
             gameId: 'priceless',
             gameName: 'PriceLess',
             score: this.score,
             maxScore: 0,
-            isNewRecord: ScoreManager.setHighScore('priceless', this.score),
+            isNewRecord: this.isNewRecord,
             onPlayAgain: () => Router.show('screen-priceless')
           });
         }, 1200);
@@ -168,8 +217,9 @@ const PriceLess = {
 
       // Ensure next image is decoded before starting transition
       const upcomingImg = await upcomingImgPromise;
+      if (run !== this.runId) return;
 
-      setTimeout(() => {
+      this.scheduleTimer(() => {
         const leftCard = document.getElementById('pl-card-left');
         const rightCard = document.getElementById('pl-card-right');
 
@@ -186,7 +236,7 @@ const PriceLess = {
         leftCard.style.transform = 'translate3d(-90px, 0, 0)';
         leftCard.style.opacity = '0';
 
-        setTimeout(() => {
+        this.scheduleTimer(() => {
           this.leftCar = this.rightCar;
           this.rightCar = upcomingCar;
           this.usedCarIds.push(upcomingCar.id);
@@ -212,7 +262,7 @@ const PriceLess = {
           rightCard.style.transform = 'translate3d(0, 0, 0)';
           rightCard.style.opacity = '1';
 
-          setTimeout(() => {
+          this.scheduleTimer(() => {
             leftCard.style.transition = '';
             rightCard.style.transition = '';
           }, 820);
@@ -223,15 +273,17 @@ const PriceLess = {
       feedback.textContent = `❌ Wrong! ${otherCar.make} ${otherCar.model} ($${otherCar.price.toLocaleString()}) was more expensive.`;
       feedback.className = 'feedback wrong';
 
-      const isNewRecord = ScoreManager.setHighScore('priceless', this.score);
+      if (ScoreManager.setHighScore('priceless', this.score)) {
+        this.isNewRecord = true;
+      }
 
-      setTimeout(() => {
+      this.scheduleTimer(() => {
         showResultScreen({
           gameId: 'priceless',
           gameName: 'PriceLess',
           score: this.score,
           maxScore: 0,
-          isNewRecord,
+          isNewRecord: this.isNewRecord,
           message: `You had a streak of ${this.streak}! Keep going!`,
           onPlayAgain: () => Router.show('screen-priceless')
         });
@@ -247,6 +299,7 @@ const PriceLess = {
   },
 
   animatePrice(side, targetPrice, duration = 950) {
+    const run = this.runId;
     return new Promise((resolve) => {
       const card = document.getElementById(`pl-card-${side}`);
       const priceEl = card.querySelector('.car-price');
@@ -254,6 +307,11 @@ const PriceLess = {
 
       const startTime = performance.now();
       const step = (now) => {
+        if (run !== this.runId) {
+          this.priceRaf = null;
+          resolve();
+          return;
+        }
         const elapsed = now - startTime;
         const t = Math.min(1, elapsed / duration);
         const eased = 1 - Math.pow(1 - t, 3);
@@ -261,13 +319,14 @@ const PriceLess = {
         priceEl.textContent = `$${current.toLocaleString()}`;
 
         if (t < 1) {
-          requestAnimationFrame(step);
+          this.priceRaf = requestAnimationFrame(step);
         } else {
+          this.priceRaf = null;
           priceEl.textContent = `$${targetPrice.toLocaleString()}`;
           resolve();
         }
       };
-      requestAnimationFrame(step);
+      this.priceRaf = requestAnimationFrame(step);
     });
   }
 };

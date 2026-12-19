@@ -10,6 +10,10 @@ const LapLess = {
   score: 0,
   streak: 0,
   isBusy: false,
+  isNewRecord: false,
+  timers: [],
+  lapRaf: null,
+  runId: 0,
 
   init() {
     document.querySelectorAll('#screen-lapless-setup .difficulty-btn').forEach(btn => {
@@ -22,8 +26,45 @@ const LapLess = {
     document.addEventListener('screenChange', (e) => {
       if (e.detail.screen === 'screen-lapless') {
         this.startGame();
+      } else {
+        this.cancelPending();
       }
     });
+
+    document.addEventListener('gameEnd', () => {
+      this.cancelPending();
+    });
+  },
+
+  cancelPending() {
+    this.runId++;
+    this.timers.forEach(id => clearTimeout(id));
+    this.timers = [];
+    if (this.lapRaf) {
+      cancelAnimationFrame(this.lapRaf);
+      this.lapRaf = null;
+    }
+    const leftCard = document.getElementById('ll-card-left');
+    const rightCard = document.getElementById('ll-card-right');
+    if (leftCard) {
+      leftCard.style.transition = '';
+      leftCard.style.transform = '';
+      leftCard.style.opacity = '';
+    }
+    if (rightCard) {
+      rightCard.style.transition = '';
+      rightCard.style.transform = '';
+      rightCard.style.opacity = '';
+    }
+  },
+
+  scheduleTimer(fn, ms) {
+    const id = setTimeout(() => {
+      this.timers = this.timers.filter(t => t !== id);
+      fn();
+    }, ms);
+    this.timers.push(id);
+    return id;
   },
 
   getPool() {
@@ -50,10 +91,12 @@ const LapLess = {
   },
 
   startGame() {
+    this.cancelPending();
     this.usedIds = [];
     this.score = 0;
     this.streak = 0;
     this.isBusy = false;
+    this.isNewRecord = false;
     this.setupInitialMatchup();
   },
 
@@ -122,6 +165,7 @@ const LapLess = {
   },
 
   async setupInitialMatchup() {
+    const run = this.runId;
     const pair = this.pickInitialPair();
     if (!pair) return;
 
@@ -135,6 +179,7 @@ const LapLess = {
       this.preloadDecodedImage(this.rightCar)
     ]);
 
+    if (run !== this.runId) return;
     this.renderTrackInfo();
     this.renderGameSync(leftImg, rightImg);
   },
@@ -198,6 +243,7 @@ const LapLess = {
   },
 
   animateLapTime(side, targetSec, finalStr, duration = 900) {
+    const run = this.runId;
     return new Promise((resolve) => {
       const card = document.getElementById(`ll-card-${side}`);
       const timeEl = card.querySelector('.car-price');
@@ -205,6 +251,11 @@ const LapLess = {
 
       const startTime = performance.now();
       const step = (now) => {
+        if (run !== this.runId) {
+          this.lapRaf = null;
+          resolve();
+          return;
+        }
         const elapsed = now - startTime;
         const t = Math.min(1, elapsed / duration);
         const eased = 1 - Math.pow(1 - t, 3);
@@ -212,19 +263,21 @@ const LapLess = {
         timeEl.textContent = `⏱️ ${this.formatSeconds(current)}`;
 
         if (t < 1) {
-          requestAnimationFrame(step);
+          this.lapRaf = requestAnimationFrame(step);
         } else {
+          this.lapRaf = null;
           timeEl.textContent = `⏱️ ${finalStr}`;
           resolve();
         }
       };
-      requestAnimationFrame(step);
+      this.lapRaf = requestAnimationFrame(step);
     });
   },
 
   async pickCar(side) {
     if (this.isBusy) return;
     this.isBusy = true;
+    const run = this.runId;
 
     const picked = side === 'left' ? this.leftCar : this.rightCar;
     const other = side === 'left' ? this.rightCar : this.leftCar;
@@ -239,6 +292,7 @@ const LapLess = {
     const upcomingImgPromise = upcomingCar ? this.preloadDecodedImage(upcomingCar) : Promise.resolve(null);
 
     await this.animateLapTime('right', this.rightCar.timeSec, this.rightCar.timeStr, 900);
+    if (run !== this.runId) return;
 
     if (isCorrect) {
       this.score += 1;
@@ -246,19 +300,21 @@ const LapLess = {
       fb.textContent = `✅ Faster! ${picked.make} ${picked.model} (${picked.timeStr}) beats ${other.make} ${other.model} (${other.timeStr})!`;
       fb.className = 'feedback correct';
 
-      ScoreManager.setHighScore('lapless', this.score);
+      if (ScoreManager.setHighScore('lapless', this.score)) {
+        this.isNewRecord = true;
+      }
       document.getElementById('ll-score').textContent = `Score: ${this.score}`;
       document.getElementById('ll-streak').textContent = `Streak: ${this.streak}`;
       document.getElementById('ll-highscore').textContent = `Best: ${ScoreManager.getHighScore('lapless')}`;
 
       if (!upcomingCar) {
-        setTimeout(() => {
+        this.scheduleTimer(() => {
           showResultScreen({
             gameId: 'lapless',
             gameName: 'LapLess',
             score: this.score,
             maxScore: 0,
-            isNewRecord: ScoreManager.setHighScore('lapless', this.score),
+            isNewRecord: this.isNewRecord,
             message: `Incredible streak of ${this.streak} on ${this.currentTrack}!`,
             onPlayAgain: () => Router.show('screen-lapless-setup')
           });
@@ -267,8 +323,9 @@ const LapLess = {
       }
 
       const upcomingImg = await upcomingImgPromise;
+      if (run !== this.runId) return;
 
-      setTimeout(() => {
+      this.scheduleTimer(() => {
         const leftCard = document.getElementById('ll-card-left');
         const rightCard = document.getElementById('ll-card-right');
         const existingRightImg = rightCard.querySelector('.car-img-container img');
@@ -282,7 +339,7 @@ const LapLess = {
         leftCard.style.transform = 'translate3d(-90px, 0, 0)';
         leftCard.style.opacity = '0';
 
-        setTimeout(() => {
+        this.scheduleTimer(() => {
           this.leftCar = this.rightCar;
           this.rightCar = upcomingCar;
           this.usedIds.push(upcomingCar.id);
@@ -306,7 +363,7 @@ const LapLess = {
           rightCard.style.transform = 'translate3d(0, 0, 0)';
           rightCard.style.opacity = '1';
 
-          setTimeout(() => {
+          this.scheduleTimer(() => {
             leftCard.style.transition = '';
             rightCard.style.transition = '';
           }, 820);
@@ -316,14 +373,16 @@ const LapLess = {
       fb.textContent = `❌ Slower! ${other.make} ${other.model} (${other.timeStr}) was faster than ${picked.make} ${picked.model} (${picked.timeStr}).`;
       fb.className = 'feedback wrong';
 
-      const isNewRecord = ScoreManager.setHighScore('lapless', this.score);
-      setTimeout(() => {
+      if (ScoreManager.setHighScore('lapless', this.score)) {
+        this.isNewRecord = true;
+      }
+      this.scheduleTimer(() => {
         showResultScreen({
           gameId: 'lapless',
           gameName: 'LapLess',
           score: this.score,
           maxScore: 0,
-          isNewRecord,
+          isNewRecord: this.isNewRecord,
           message: `Streak: ${this.streak} on ${this.currentTrack} • Category: ${this.category.toUpperCase()}`,
           onPlayAgain: () => Router.show('screen-lapless-setup')
         });
