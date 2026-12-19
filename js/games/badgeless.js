@@ -13,7 +13,8 @@ const BadgeLess = {
   isTransitioning: false,
   isNewRecord: false,
   autocompleteBound: false,
-  timers: [],
+  timerGroup: createTimerGroup(),
+  runId: 0,
   zoomOrigin: '0% 0%',
 
   // Grid resolution (blocks along longer side) for Pixelated mode:
@@ -39,17 +40,12 @@ const BadgeLess = {
   },
 
   clearTimers() {
-    this.timers.forEach(id => clearTimeout(id));
-    this.timers = [];
+    this.runId++;
+    this.timerGroup.clearAll();
   },
 
   scheduleTimer(fn, ms) {
-    const id = setTimeout(() => {
-      this.timers = this.timers.filter(t => t !== id);
-      fn();
-    }, ms);
-    this.timers.push(id);
-    return id;
+    return this.timerGroup.set(fn, ms);
   },
 
   setupScreen() {
@@ -102,6 +98,7 @@ const BadgeLess = {
   },
 
   async renderRound() {
+    const run = this.runId;
     this.isTransitioning = false;
     if (typeof GodMode !== 'undefined' && this.currentLogo) {
       GodMode.setHint('BadgeLess', { answer: this.currentLogo.make });
@@ -127,6 +124,7 @@ const BadgeLess = {
 
     const useFullEmblem = this.currentMode === 'pixelated' || this.currentMode === 'zoomed';
     const imageUrl = await WikimediaAPI.getLogoUrl(this.currentLogo, useFullEmblem);
+    if (run !== this.runId) return;
     imgContainer.innerHTML = '';
 
     if (imageUrl) {
@@ -137,6 +135,7 @@ const BadgeLess = {
       this.originalImgElement = img;
 
       img.onload = () => {
+        if (run !== this.runId) return;
         this.renderLogoForMode(img);
       };
       // Append initially so onload always fires cleanly

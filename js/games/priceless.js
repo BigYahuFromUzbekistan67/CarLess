@@ -8,9 +8,19 @@ const PriceLess = {
   streak: 0,
   isBusy: false,
   isNewRecord: false,
-  timers: [],
+  timerGroup: createTimerGroup(),
   priceRaf: null,
   runId: 0,
+
+  formatPrice(usd) {
+    if (typeof CurrencyManager !== 'undefined') return CurrencyManager.format(usd);
+    return `$${Number(usd).toLocaleString()}`;
+  },
+
+  t(key, vars, fallback) {
+    if (typeof I18n !== 'undefined') return I18n.t(key, vars);
+    return fallback;
+  },
 
   init() {
     document.addEventListener('screenChange', (e) => {
@@ -24,12 +34,77 @@ const PriceLess = {
     document.addEventListener('gameEnd', () => {
       this.cancelPending();
     });
+
+    document.querySelectorAll('#pl-currency-switcher .currency-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (typeof CurrencyManager !== 'undefined') {
+          CurrencyManager.setCurrency(btn.dataset.currency);
+        }
+      });
+    });
+
+    document.addEventListener('currencyChange', () => {
+      this.syncCurrencyButtons();
+      this.refreshDisplayedPrices();
+    });
+
+    document.addEventListener('languageChange', () => {
+      this.updateHud();
+    });
+
+    this.syncCurrencyButtons();
+  },
+
+  syncCurrencyButtons() {
+    const active = typeof CurrencyManager !== 'undefined' ? CurrencyManager.current : 'USD';
+    document.querySelectorAll('#pl-currency-switcher .currency-btn').forEach(btn => {
+      const isMatch = btn.dataset.currency === active;
+      btn.classList.toggle('active', isMatch);
+      btn.setAttribute('aria-pressed', String(isMatch));
+    });
+  },
+
+  refreshDisplayedPrices() {
+    if (this.leftCar) {
+      const leftPriceEl = document.querySelector('#pl-card-left .car-price');
+      if (leftPriceEl && leftPriceEl.style.display !== 'none') {
+        leftPriceEl.textContent = this.formatPrice(this.leftCar.price);
+      }
+    }
+    if (this.rightCar && !this.priceRaf) {
+      const rightPriceEl = document.querySelector('#pl-card-right .car-price');
+      if (rightPriceEl && rightPriceEl.style.display !== 'none') {
+        rightPriceEl.textContent = this.formatPrice(this.rightCar.price);
+      }
+    }
+    this.updateGodModeHint();
+  },
+
+  updateHud() {
+    const scoreEl = document.getElementById('pl-score');
+    const streakEl = document.getElementById('pl-streak');
+    const bestEl = document.getElementById('pl-highscore');
+    if (scoreEl) scoreEl.textContent = this.t('pl_score', { n: this.score }, `Score: ${this.score}`);
+    if (streakEl) streakEl.textContent = this.t('pl_streak', { n: this.streak }, `Streak: ${this.streak}`);
+    if (bestEl) bestEl.textContent = this.t('pl_best', { n: ScoreManager.getHighScore('priceless') }, `Best: ${ScoreManager.getHighScore('priceless')}`);
+  },
+
+  updateGodModeHint() {
+    if (typeof GodMode !== 'undefined' && this.leftCar && this.rightCar) {
+      const leftWins = this.leftCar.price >= this.rightCar.price;
+      const winner = leftWins ? this.leftCar : this.rightCar;
+      GodMode.setHint('PriceLess', {
+        label: 'More Expensive',
+        answer: `${winner.make} ${winner.model} (${this.formatPrice(winner.price)})`,
+        detail: `Left: ${this.formatPrice(this.leftCar.price)} · Right: ${this.formatPrice(this.rightCar.price)}`,
+        highlightSelector: leftWins ? '#pl-pick-left' : '#pl-pick-right'
+      });
+    }
   },
 
   cancelPending() {
     this.runId++;
-    this.timers.forEach(id => clearTimeout(id));
-    this.timers = [];
+    this.timerGroup.clearAll();
     if (this.priceRaf) {
       cancelAnimationFrame(this.priceRaf);
       this.priceRaf = null;
@@ -49,12 +124,7 @@ const PriceLess = {
   },
 
   scheduleTimer(fn, ms) {
-    const id = setTimeout(() => {
-      this.timers = this.timers.filter(t => t !== id);
-      fn();
-    }, ms);
-    this.timers.push(id);
-    return id;
+    return this.timerGroup.set(fn, ms);
   },
 
   startGame() {
@@ -99,9 +169,8 @@ const PriceLess = {
   },
 
   renderGameSync(leftImgEl, rightImgEl) {
-    document.getElementById('pl-score').textContent = `Score: ${this.score}`;
-    document.getElementById('pl-streak').textContent = `Streak: ${this.streak}`;
-    document.getElementById('pl-highscore').textContent = `Best: ${ScoreManager.getHighScore('priceless')}`;
+    this.syncCurrencyButtons();
+    this.updateHud();
 
     this.renderCarCardSync('left', this.leftCar, true, leftImgEl);
     this.renderCarCardSync('right', this.rightCar, false, rightImgEl);
@@ -118,16 +187,7 @@ const PriceLess = {
     fb.className = 'feedback';
     this.isBusy = false;
 
-    if (typeof GodMode !== 'undefined' && this.leftCar && this.rightCar) {
-      const leftWins = this.leftCar.price >= this.rightCar.price;
-      const winner = leftWins ? this.leftCar : this.rightCar;
-      GodMode.setHint('PriceLess', {
-        label: 'More Expensive',
-        answer: `${winner.make} ${winner.model} ($${winner.price.toLocaleString()})`,
-        detail: `Left: $${this.leftCar.price.toLocaleString()} · Right: $${this.rightCar.price.toLocaleString()}`,
-        highlightSelector: leftWins ? '#pl-pick-left' : '#pl-pick-right'
-      });
-    }
+    this.updateGodModeHint();
   },
 
   renderCarCardSync(side, car, showPrice, imgEl) {
@@ -141,7 +201,7 @@ const PriceLess = {
     yearEl.textContent = `${car.year}`;
 
     if (showPrice && car.price) {
-      priceEl.textContent = `$${car.price.toLocaleString()}`;
+      priceEl.textContent = this.formatPrice(car.price);
       priceEl.style.display = 'block';
     } else {
       priceEl.textContent = '';
@@ -191,15 +251,17 @@ const PriceLess = {
     if (isCorrect) {
       this.score++;
       this.streak++;
-      feedback.textContent = `✅ Correct! ${pickedCar.make} ${pickedCar.model} ($${pickedCar.price.toLocaleString()}) is more expensive!`;
+      feedback.textContent = this.t(
+        'pl_correct',
+        { car: `${pickedCar.make} ${pickedCar.model}`, price: this.formatPrice(pickedCar.price) },
+        `✅ Correct! ${pickedCar.make} ${pickedCar.model} (${this.formatPrice(pickedCar.price)}) is more expensive!`
+      );
       feedback.className = 'feedback correct';
 
       if (ScoreManager.setHighScore('priceless', this.score)) {
         this.isNewRecord = true;
       }
-      document.getElementById('pl-score').textContent = `Score: ${this.score}`;
-      document.getElementById('pl-streak').textContent = `Streak: ${this.streak}`;
-      document.getElementById('pl-highscore').textContent = `Best: ${ScoreManager.getHighScore('priceless')}`;
+      this.updateHud();
 
       if (!upcomingCar) {
         this.scheduleTimer(() => {
@@ -270,7 +332,11 @@ const PriceLess = {
       }, 1100);
 
     } else {
-      feedback.textContent = `❌ Wrong! ${otherCar.make} ${otherCar.model} ($${otherCar.price.toLocaleString()}) was more expensive.`;
+      feedback.textContent = this.t(
+        'pl_wrong',
+        { car: `${otherCar.make} ${otherCar.model}`, price: this.formatPrice(otherCar.price) },
+        `❌ Wrong! ${otherCar.make} ${otherCar.model} (${this.formatPrice(otherCar.price)}) was more expensive.`
+      );
       feedback.className = 'feedback wrong';
 
       if (ScoreManager.setHighScore('priceless', this.score)) {
@@ -284,7 +350,7 @@ const PriceLess = {
           score: this.score,
           maxScore: 0,
           isNewRecord: this.isNewRecord,
-          message: `You had a streak of ${this.streak}! Keep going!`,
+          message: this.t('pl_streak_msg', { n: this.streak }, `You had a streak of ${this.streak}! Keep going!`),
           onPlayAgain: () => Router.show('screen-priceless')
         });
       }, 2200);
@@ -294,7 +360,7 @@ const PriceLess = {
   revealPrice(side, car) {
     const card = document.getElementById(`pl-card-${side}`);
     const priceEl = card.querySelector('.car-price');
-    priceEl.textContent = `$${car.price.toLocaleString()}`;
+    priceEl.textContent = this.formatPrice(car.price);
     priceEl.style.display = 'block';
   },
 
@@ -316,13 +382,13 @@ const PriceLess = {
         const t = Math.min(1, elapsed / duration);
         const eased = 1 - Math.pow(1 - t, 3);
         const current = Math.round(targetPrice * eased);
-        priceEl.textContent = `$${current.toLocaleString()}`;
+        priceEl.textContent = this.formatPrice(current);
 
         if (t < 1) {
           this.priceRaf = requestAnimationFrame(step);
         } else {
           this.priceRaf = null;
-          priceEl.textContent = `$${targetPrice.toLocaleString()}`;
+          priceEl.textContent = this.formatPrice(targetPrice);
           resolve();
         }
       };

@@ -98,6 +98,27 @@ const WikimediaAPI = {
 };
 
 // ============================================================
+// TIMER GROUP UTILITY
+// ============================================================
+function createTimerGroup() {
+  let timers = [];
+  return {
+    set(fn, ms) {
+      const id = setTimeout(() => {
+        timers = timers.filter(t => t !== id);
+        fn();
+      }, ms);
+      timers.push(id);
+      return id;
+    },
+    clearAll() {
+      timers.forEach(id => clearTimeout(id));
+      timers = [];
+    }
+  };
+}
+
+// ============================================================
 // AUTOCOMPLETE COMPONENT
 // ============================================================
 function createAutocomplete(inputEl, suggestions, onSelect) {
@@ -106,58 +127,103 @@ function createAutocomplete(inputEl, suggestions, onSelect) {
   if (!dropdown) {
     dropdown = document.createElement('div');
     dropdown.className = 'autocomplete-dropdown';
+    dropdown.setAttribute('role', 'listbox');
     wrapper.appendChild(dropdown);
   }
-  
+
+  inputEl.setAttribute('aria-autocomplete', 'list');
+  inputEl.setAttribute('aria-expanded', 'false');
+
+  let activeIndex = -1;
+
+  const closeDropdown = () => {
+    dropdown.style.display = 'none';
+    activeIndex = -1;
+    inputEl.setAttribute('aria-expanded', 'false');
+  };
+
+  const updateActiveItem = () => {
+    const items = dropdown.querySelectorAll('.autocomplete-item');
+    items.forEach((item, idx) => {
+      const isActive = idx === activeIndex;
+      item.classList.toggle('active', isActive);
+      item.setAttribute('aria-selected', String(isActive));
+      if (isActive) {
+        item.scrollIntoView({ block: 'nearest' });
+      }
+    });
+  };
+
+  const selectItem = (val) => {
+    inputEl.value = val;
+    closeDropdown();
+    onSelect(val);
+  };
+
   inputEl.addEventListener('input', () => {
     const query = inputEl.value.trim();
+    activeIndex = -1;
     if (query.length < 2) {
       dropdown.innerHTML = '';
-      dropdown.style.display = 'none';
+      closeDropdown();
       return;
     }
-    
+
     const matches = suggestions(query);
     if (matches.length === 0) {
-      dropdown.style.display = 'none';
+      closeDropdown();
       return;
     }
-    
-    dropdown.innerHTML = matches.map(m => 
-      `<div class="autocomplete-item" data-value="${escapeHtml(m)}">${highlightMatch(m, query)}</div>`
+
+    dropdown.innerHTML = matches.map(m =>
+      `<div class="autocomplete-item" role="option" aria-selected="false" data-value="${escapeHtml(m)}">${highlightMatch(m, query)}</div>`
     ).join('');
     dropdown.style.display = 'block';
-    
+    inputEl.setAttribute('aria-expanded', 'true');
+
     dropdown.querySelectorAll('.autocomplete-item').forEach(item => {
       item.addEventListener('click', () => {
-        inputEl.value = item.dataset.value;
-        dropdown.style.display = 'none';
-        onSelect(item.dataset.value);
+        selectItem(item.dataset.value);
       });
     });
   });
-  
+
   // Close on outside click
   document.addEventListener('click', (e) => {
     if (!wrapper.contains(e.target)) {
-      dropdown.style.display = 'none';
+      closeDropdown();
     }
   });
-  
+
   inputEl.addEventListener('keydown', (e) => {
+    const isOpen = dropdown.style.display !== 'none';
+    const items = dropdown.querySelectorAll('.autocomplete-item');
+
     if (e.key === 'Escape') {
-      dropdown.style.display = 'none';
+      closeDropdown();
+      return;
+    }
+
+    if (!isOpen || items.length === 0) return;
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      activeIndex = (activeIndex + 1) % items.length;
+      updateActiveItem();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      activeIndex = activeIndex <= 0 ? items.length - 1 : activeIndex - 1;
+      updateActiveItem();
     } else if (e.key === 'Enter') {
-      const firstItem = dropdown.querySelector('.autocomplete-item');
-      if (dropdown.style.display !== 'none' && firstItem) {
-        const val = firstItem.dataset.value;
-        inputEl.value = val;
-        dropdown.style.display = 'none';
-        onSelect(val);
+      const targetItem = activeIndex >= 0 ? items[activeIndex] : items[0];
+      if (targetItem) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        selectItem(targetItem.dataset.value);
       }
     }
   });
-  
+
   return dropdown;
 }
 
@@ -169,31 +235,55 @@ function highlightMatch(text, query) {
 }
 
 // ============================================================
-// ROUTER / SCREEN MANAGER
+// ROUTER / SCREEN MANAGER (with browser Back button support)
 // ============================================================
 const Router = {
   currentScreen: null,
   screenHistory: [],
-  
-  show(screenId, data = {}) {
+  _initialized: false,
+
+  init() {
+    if (this._initialized) return;
+    this._initialized = true;
+    window.addEventListener('popstate', (e) => {
+      const targetScreen = (e.state && e.state.screen) || 'screen-home';
+      if (targetScreen !== this.currentScreen) {
+        if (targetScreen === 'screen-home') {
+          document.dispatchEvent(new CustomEvent('gameEnd', {}));
+        }
+        this.show(targetScreen, {}, { skipHistory: true });
+      }
+    });
+  },
+
+  show(screenId, data = {}, options = {}) {
     // Hide all screens
     document.querySelectorAll('.screen').forEach(s => {
       s.classList.remove('active');
     });
-    
+
     const screen = document.getElementById(screenId);
     if (screen) {
       screen.classList.add('active');
       this.screenHistory.push(screenId);
       this.currentScreen = screenId;
+
+      if (!options.skipHistory && window.history && window.history.pushState) {
+        const hash = screenId === 'screen-home' ? '#home' : `#${screenId.replace(/^screen-/, '')}`;
+        if (!window.history.state) {
+          window.history.replaceState({ screen: screenId }, '', hash);
+        } else if (window.history.state.screen !== screenId) {
+          window.history.pushState({ screen: screenId }, '', hash);
+        }
+      }
     }
-    
+
     // Trigger screen init event
-    document.dispatchEvent(new CustomEvent('screenChange', { 
-      detail: { screen: screenId, data } 
+    document.dispatchEvent(new CustomEvent('screenChange', {
+      detail: { screen: screenId, data }
     }));
   },
-  
+
   goHome() {
     // Clean up any ongoing games
     document.dispatchEvent(new CustomEvent('gameEnd', {}));
@@ -219,83 +309,19 @@ function showResultScreen(options) {
   document.getElementById('result-new-record').style.display = isNewRecord ? 'block' : 'none';
   
   document.getElementById('result-play-again').onclick = onPlayAgain || (() => Router.goHome());
-  document.getElementById('result-home').onclick = () => Router.goHome();
+  document.getElementById('result-home').onclick = onHome || (() => Router.goHome());
   
   Router.show('screen-result');
 }
 
 function getResultMessage(pct, score) {
-  if (pct === 100) return "Perfect score! You're a true car enthusiast! 🏆";
-  if (pct >= 80) return "Excellent! You really know your cars! 🥇";
-  if (pct >= 60) return "Good job! Room for improvement though. 🥈";
-  if (pct >= 40) return "Not bad, keep practicing! 🥉";
-  if (score === 0) return "Better luck next time! Study up! 📚";
-  return "Keep learning and try again! 🚗";
-}
-
-// ============================================================
-// PIXELATION CANVAS UTILITY
-// ============================================================
-function pixelateImage(img, pixelSize) {
-  const canvas = document.createElement('canvas');
-  const ctx = canvas.getContext('2d');
-  canvas.width = img.naturalWidth || 400;
-  canvas.height = img.naturalHeight || 300;
-  
-  // Draw image at small size then scale up
-  const smallW = Math.max(1, Math.floor(canvas.width / pixelSize));
-  const smallH = Math.max(1, Math.floor(canvas.height / pixelSize));
-  
-  ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(img, 0, 0, smallW, smallH);
-  ctx.drawImage(canvas, 0, 0, smallW, smallH, 0, 0, canvas.width, canvas.height);
-  
-  return canvas.toDataURL();
-}
-
-// ============================================================
-// COLOR BAR UTILITY (for BadgeLess level 3)
-// ============================================================
-function extractColors(img, numColors = 5) {
-  const canvas = document.createElement('canvas');
-  const ctx = canvas.getContext('2d');
-  canvas.width = 100;
-  canvas.height = 100;
-  ctx.drawImage(img, 0, 0, 100, 100);
-  
-  const imageData = ctx.getImageData(0, 0, 100, 100).data;
-  const colorMap = {};
-  
-  for (let i = 0; i < imageData.length; i += 4) {
-    const r = Math.round(imageData[i] / 32) * 32;
-    const g = Math.round(imageData[i+1] / 32) * 32;
-    const b = Math.round(imageData[i+2] / 32) * 32;
-    const a = imageData[i+3];
-    
-    if (a < 50) continue; // skip transparent
-    
-    const key = `${r},${g},${b}`;
-    colorMap[key] = (colorMap[key] || 0) + 1;
-  }
-  
-  // Sort by frequency and return top colors
-  return Object.entries(colorMap)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, numColors)
-    .map(([color, count]) => ({ color: `rgb(${color})`, count }));
-}
-
-function renderColorBar(colors, container) {
-  const total = colors.reduce((s, c) => s + c.count, 0);
-  container.innerHTML = '';
-  container.className = 'color-bar';
-  colors.forEach(c => {
-    const seg = document.createElement('div');
-    seg.className = 'color-segment';
-    seg.style.backgroundColor = c.color;
-    seg.style.width = `${(c.count / total) * 100}%`;
-    container.appendChild(seg);
-  });
+  const t = (key, fallback) => (typeof I18n !== 'undefined' ? I18n.t(key) : fallback);
+  if (pct === 100) return t('msg_perfect', "Perfect score! You're a true car enthusiast! 🏆");
+  if (pct >= 80) return t('msg_excellent', "Excellent! You really know your cars! 🥇");
+  if (pct >= 60) return t('msg_good', "Good job! Room for improvement though. 🥈");
+  if (pct >= 40) return t('msg_not_bad', "Not bad, keep practicing! 🥉");
+  if (score === 0) return t('msg_zero', "Better luck next time! Study up! 📚");
+  return t('msg_default', "Keep learning and try again! 🚗");
 }
 
 // ============================================================
@@ -313,19 +339,6 @@ function shuffle(arr) {
 function pickRandom(arr, n = 1, exclude = []) {
   const pool = arr.filter(x => !exclude.includes(x));
   return shuffle(pool).slice(0, n);
-}
-
-// ============================================================
-// HOME BUTTON
-// ============================================================
-function initHomeButton() {
-  document.querySelectorAll('.home-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      if (confirm('Opravdu chceš opustit hru? Skóre nebude uloženo.')) {
-        Router.goHome();
-      }
-    });
-  });
 }
 
 // ============================================================

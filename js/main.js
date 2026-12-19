@@ -1,6 +1,10 @@
 // CarLess - Main Application Entry Point
 
 document.addEventListener('DOMContentLoaded', () => {
+  if (typeof CurrencyManager !== 'undefined') CurrencyManager.init();
+  if (typeof I18n !== 'undefined') I18n.init();
+  Router.init();
+
   // Initialize all games
   BadgeLess.init();
   PriceLess.init();
@@ -13,17 +17,25 @@ document.addEventListener('DOMContentLoaded', () => {
   YearLess.init();
   DailyChallenge.init();
   if (typeof SoundFX !== 'undefined') SoundFX.init();
+  if (typeof MusicFX !== 'undefined') MusicFX.init();
   if (typeof GodMode !== 'undefined') GodMode.init();
   
   // Show home screen
   Router.show('screen-home');
   updateHomeHighScores();
   
-  // Setup game card click handlers
+  // Setup game card click & keyboard handlers
   document.querySelectorAll('[data-game]').forEach(card => {
-    card.addEventListener('click', () => {
+    const launch = () => {
       const game = card.dataset.game;
       Router.show(`screen-${game}`);
+    };
+    card.addEventListener('click', launch);
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        launch();
+      }
     });
   });
   
