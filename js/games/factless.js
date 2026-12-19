@@ -9,6 +9,7 @@ const FactLess = {
   currentFact: null,
   currentQuestion: null,
   isWaitingForNext: false,
+  setupBound: false,
   
   init() {
     document.addEventListener('screenChange', (e) => {
@@ -27,30 +28,38 @@ const FactLess = {
   },
   
   setupScreen() {
-    // Rounds selector
-    document.querySelectorAll('.rounds-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.rounds-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        this.rounds = btn.dataset.rounds === 'inf' ? Infinity : parseInt(btn.dataset.rounds);
+    if (!this.setupBound) {
+      this.setupBound = true;
+      // Rounds selector
+      document.querySelectorAll('#screen-factless-setup .rounds-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#screen-factless-setup .rounds-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          this.rounds = btn.dataset.rounds === 'inf' ? Infinity : parseInt(btn.dataset.rounds, 10);
+        });
       });
-    });
-    
-    // Mode selector
-    document.querySelectorAll('.mode-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        this.mode = btn.dataset.mode;
+      
+      // Mode selector
+      document.querySelectorAll('#screen-factless-setup .mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#screen-factless-setup .mode-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          this.mode = btn.dataset.mode;
+        });
       });
+      
+      // Start button
+      document.getElementById('factless-start').onclick = () => this.startGame();
+    }
+
+    // Sync active highlights cleanly to current selection
+    const roundsKey = this.rounds === Infinity ? 'inf' : String(this.rounds);
+    document.querySelectorAll('#screen-factless-setup .rounds-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.rounds === roundsKey);
     });
-    
-    // Start button
-    document.getElementById('factless-start').onclick = () => this.startGame();
-    
-    // Set defaults
-    document.querySelector('[data-rounds="5"]').classList.add('active');
-    document.querySelector('[data-mode="find_truth"]').classList.add('active');
+    document.querySelectorAll('#screen-factless-setup .mode-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.mode === this.mode);
+    });
   },
   
   startGame() {
@@ -159,8 +168,8 @@ const FactLess = {
   checkAnswer(selected, btn) {
     if (this.isWaitingForNext) return;
     
-    // Disable all option buttons
-    document.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+    // Disable all option buttons in FactLess
+    document.querySelectorAll('#fl-options .option-btn').forEach(b => b.disabled = true);
     
     const isCorrect = selected === this.currentQuestion.correct;
     const feedback = document.getElementById('fl-feedback');
@@ -177,7 +186,7 @@ const FactLess = {
       feedback.className = 'feedback wrong';
       
       // Highlight correct answer
-      document.querySelectorAll('.option-btn').forEach(b => {
+      document.querySelectorAll('#fl-options .option-btn').forEach(b => {
         if (b.textContent === this.currentQuestion.correct) {
           b.classList.add('correct');
         }

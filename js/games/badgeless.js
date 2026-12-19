@@ -11,6 +11,9 @@ const BadgeLess = {
   usedLogoIds: [],
   triedMakes: [],
   isTransitioning: false,
+  isNewRecord: false,
+  autocompleteBound: false,
+  timers: [],
   zoomOrigin: '0% 0%',
 
   // Grid resolution (blocks along longer side) for Pixelated mode:
@@ -23,9 +26,30 @@ const BadgeLess = {
   init() {
     document.addEventListener('screenChange', (e) => {
       if (e.detail.screen === 'screen-badgeless-setup') {
+        this.clearTimers();
         this.setupScreen();
+      } else if (e.detail.screen !== 'screen-badgeless') {
+        this.clearTimers();
       }
     });
+
+    document.addEventListener('gameEnd', () => {
+      this.clearTimers();
+    });
+  },
+
+  clearTimers() {
+    this.timers.forEach(id => clearTimeout(id));
+    this.timers = [];
+  },
+
+  scheduleTimer(fn, ms) {
+    const id = setTimeout(() => {
+      this.timers = this.timers.filter(t => t !== id);
+      fn();
+    }, ms);
+    this.timers.push(id);
+    return id;
   },
 
   setupScreen() {
@@ -38,11 +62,13 @@ const BadgeLess = {
   },
 
   startGame(mode) {
+    this.clearTimers();
     this.currentMode = mode;
     this.score = 0;
     this.totalRounds = 0;
     this.usedLogoIds = [];
     this.isTransitioning = false;
+    this.isNewRecord = false;
     this.nextRound();
   },
 
@@ -122,15 +148,21 @@ const BadgeLess = {
       return;
     }
 
-    // Filter out already-guessed wrong brands for the rest of this round
-    const norm = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-    const filteredSearchMakes = (query) => {
-      return searchMakes(query).filter(m => !this.triedMakes.includes(norm(m)));
-    };
-
-    createAutocomplete(input, filteredSearchMakes, (val) => {
-      input.value = val;
-    });
+    // Filter out already-guessed wrong brands for the rest of this round (bind autocomplete once)
+    if (!this.autocompleteBound) {
+      this.autocompleteBound = true;
+      const norm = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      createAutocomplete(input, (query) => {
+        return searchMakes(query).filter(m => !this.triedMakes.includes(norm(m)));
+      }, (val) => {
+        input.value = val;
+      });
+    }
+    const existingDd = input.parentElement?.querySelector('.autocomplete-dropdown');
+    if (existingDd) {
+      existingDd.innerHTML = '';
+      existingDd.style.display = 'none';
+    }
 
     document.getElementById('bl-submit').onclick = () => this.checkAnswer();
     input.onkeydown = (e) => {
@@ -225,12 +257,17 @@ const BadgeLess = {
 
     if (!answer) return;
 
-    // Normalize accents (e.g. Skoda == Škoda, Citroen == Citroën)
+    // Normalize accents (e.g. Skoda == Škoda, Citroen == Citroën) and compare full brand name
+    // (allowing punctuation/space differences like "Mercedes Benz" / "Mercedes" for "Mercedes-Benz")
     const norm = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const compact = (s) => norm(s).replace(/[^a-z0-9]/g, '');
     const nAns = norm(answer);
     const nCor = norm(correct);
+    const cAns = compact(answer);
+    const cCor = compact(correct);
+    const isMercedesAlias = cCor === 'mercedesbenz' && cAns === 'mercedes';
 
-    if (nAns === nCor || (nCor.includes(nAns) && nAns.length >= 4)) {
+    if (nAns === nCor || cAns === cCor || isMercedesAlias) {
       this.isTransitioning = true;
       input.disabled = true;
       document.getElementById('bl-submit').disabled = true;
@@ -244,9 +281,11 @@ const BadgeLess = {
         this.revealLogo();
       }
 
-      ScoreManager.setHighScore('badgeless', this.score);
+      if (ScoreManager.setHighScore('badgeless', this.score)) {
+        this.isNewRecord = true;
+      }
 
-      setTimeout(() => {
+      this.scheduleTimer(() => {
         this.nextRound();
       }, 1400);
     } else {
@@ -318,13 +357,16 @@ const BadgeLess = {
     feedback.className = 'feedback info';
     this.revealLogo();
 
-    setTimeout(() => {
+    this.scheduleTimer(() => {
+      if (ScoreManager.setHighScore('badgeless', this.score)) {
+        this.isNewRecord = true;
+      }
       showResultScreen({
         gameId: 'badgeless',
         gameName: 'BadgeLess',
         score: this.score,
         maxScore: this.totalRounds,
-        isNewRecord: ScoreManager.setHighScore('badgeless', this.score),
+        isNewRecord: this.isNewRecord,
         onPlayAgain: () => Router.show('screen-badgeless-setup')
       });
     }, 2000);
