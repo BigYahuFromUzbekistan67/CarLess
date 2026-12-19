@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="CarLess - The ultimate car knowledge quiz game">
   <title>CarLess 🏎️</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1120'/%3E%3Cpath d='M10 48 C15 46 19 41 26 40 L42 39 C48 39 51 32 55 32 C60 32 61 40 57 46 C54 50 48 51 41 51 L14 51 Z' fill='%23f59e0b' stroke='%23fef3c7' stroke-width='2.2'/%3E%3Cellipse cx='54' cy='45' rx='3.2' ry='1.9' fill='%23fb7185' opacity='0.85'/%3E%3Cline x1='50' y1='33' x2='53' y2='22' stroke='%23f59e0b' stroke-width='2.8' stroke-linecap='round'/%3E%3Ccircle cx='53' cy='19' r='5.5' fill='%23ffffff' stroke='%2378350f' stroke-width='1.8'/%3E%3Ccircle cx='54' cy='19' r='3.2' fill='%230f172a'/%3E%3Ccircle cx='55' cy='17.6' r='1.3' fill='%23ffffff'/%3E%3Crect x='7' y='24' width='11' height='9' rx='2.5' fill='%23ef4444' stroke='%23fee2e2' stroke-width='1.6'/%3E%3Ccircle cx='28' cy='29' r='15' fill='%23cbd5e1' stroke='%23475569' stroke-width='2.5'/%3E%3Ccircle cx='28' cy='29' r='9.5' fill='%230f172a' stroke='%23ef4444' stroke-width='2'/%3E%3Cpath d='M28 21 L28 37 M20 29 L36 29' stroke='%2322d3ee' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M22 23 L34 35 M34 23 L22 35' stroke='%23e2e8f0' stroke-width='1.8' stroke-linecap='round'/%3E%3Ccircle cx='28' cy='29' r='3.2' fill='%23ef4444'/%3E%3C/svg%3E">
+  <script>
+    try { if (localStorage.getItem('carless_theme') === 'light') document.documentElement.setAttribute('data-theme', 'light'); } catch (_) {}
+  </script>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -41,7 +45,7 @@
      ============================================================ -->
 <div id="screen-home" class="screen">
   <!-- Hidden Easter Egg hitbox aligned over the top-left background turbocharger turbine -->
-  <button id="turbo-god-hitbox" class="turbo-god-hitbox" type="button" aria-label="" tabindex="-1"></button>
+  <button id="turbo-god-hitbox" class="turbo-god-hitbox" type="button" aria-hidden="true" tabindex="-1"></button>
   <div class="home-hero">
     <div class="home-logo">CarLess</div>
     <p class="home-tagline" data-i18n="tagline">How much do you really know about cars?</p>
@@ -65,80 +69,153 @@
   <div class="games-grid">
     <!-- BadgeLess -->
     <div class="game-card" data-game="badgeless-setup" role="button" tabindex="0" style="--card-color: #06b6d4;">
-      <span class="game-card-badge" data-i18n="card_badgeless_badge">Logo Quiz</span>
-      <div class="game-card-icon">🏅</div>
-      <div class="game-card-title">BadgeLess</div>
-      <div class="game-card-desc" data-i18n="card_badgeless_desc">Can you recognise car brands from their logo? Three modes: Standard, Pixelated, and Zoomed.</div>
+      <div class="game-card-top">
+        <div class="game-card-icon">🏅</div>
+        <span class="game-card-badge" data-i18n="card_badgeless_badge">Logo Quiz</span>
+      </div>
+      <div class="game-card-body">
+        <div class="game-card-title">BadgeLess</div>
+        <div class="game-card-desc" data-i18n="card_badgeless_desc">Can you recognise car brands from their logo? Three modes: Standard, Pixelated, and Zoomed.</div>
+      </div>
+      <div class="game-card-footer">
+        <span class="game-card-best">Best <strong data-card-hs="badgeless">—</strong></span>
+        <span class="game-card-cta">Play <span class="cta-arrow">→</span></span>
+      </div>
     </div>
     
     <!-- PriceLess -->
     <div class="game-card" data-game="priceless" role="button" tabindex="0" style="--card-color: #22c55e;">
-      <span class="game-card-badge" data-i18n="card_priceless_badge">Price Quiz</span>
-      <div class="game-card-icon">💰</div>
-      <div class="game-card-title">PriceLess</div>
-      <div class="game-card-desc" data-i18n="card_priceless_desc">Which car costs more today? Build your streak — one wrong answer and it's over.</div>
+      <div class="game-card-top">
+        <div class="game-card-icon">💰</div>
+        <span class="game-card-badge" data-i18n="card_priceless_badge">Price Quiz</span>
+      </div>
+      <div class="game-card-body">
+        <div class="game-card-title">PriceLess</div>
+        <div class="game-card-desc" data-i18n="card_priceless_desc">Which car costs more today? Build your streak — one wrong answer and it's over.</div>
+      </div>
+      <div class="game-card-footer">
+        <span class="game-card-best">Best <strong data-card-hs="priceless">—</strong></span>
+        <span class="game-card-cta">Play <span class="cta-arrow">→</span></span>
+      </div>
     </div>
     
     <!-- FactLess -->
     <div class="game-card" data-game="factless-setup" role="button" tabindex="0" style="--card-color: #f59e0b;">
-      <span class="game-card-badge" data-i18n="card_factless_badge">Facts Quiz</span>
-      <div class="game-card-icon">📋</div>
-      <div class="game-card-title">FactLess</div>
-      <div class="game-card-desc" data-i18n="card_factless_desc">Find the true or false car fact from four convincing options. How well do you know your specs?</div>
+      <div class="game-card-top">
+        <div class="game-card-icon">📋</div>
+        <span class="game-card-badge" data-i18n="card_factless_badge">Facts Quiz</span>
+      </div>
+      <div class="game-card-body">
+        <div class="game-card-title">FactLess</div>
+        <div class="game-card-desc" data-i18n="card_factless_desc">Find the true or false car fact from four convincing options. How well do you know your specs?</div>
+      </div>
+      <div class="game-card-footer">
+        <span class="game-card-best">Best <strong data-card-hs="factless">—</strong></span>
+        <span class="game-card-cta">Play <span class="cta-arrow">→</span></span>
+      </div>
     </div>
     
     <!-- InfoLess -->
     <div class="game-card" data-game="infoless" role="button" tabindex="0" style="--card-color: #8b5cf6;">
-      <span class="game-card-badge" data-i18n="card_infoless_badge">Wordle-style</span>
-      <div class="game-card-icon">🔍</div>
-      <div class="game-card-title">InfoLess</div>
-      <div class="game-card-desc" data-i18n="card_infoless_desc">Guess the mystery car by its specs. Each guess reveals which categories match — like Wordle for cars.</div>
+      <div class="game-card-top">
+        <div class="game-card-icon">🔍</div>
+        <span class="game-card-badge" data-i18n="card_infoless_badge">Wordle-style</span>
+      </div>
+      <div class="game-card-body">
+        <div class="game-card-title">InfoLess</div>
+        <div class="game-card-desc" data-i18n="card_infoless_desc">Guess the mystery car by its specs. Each guess reveals which categories match — like Wordle for cars.</div>
+      </div>
+      <div class="game-card-footer">
+        <span class="game-card-best">Best <strong data-card-hs="infoless">—</strong></span>
+        <span class="game-card-cta">Play <span class="cta-arrow">→</span></span>
+      </div>
     </div>
     
     <!-- CommLess -->
-    <div class="game-card" data-game="commless" role="button" tabindex="0" style="--card-color: #06b6d4;">
-      <span class="game-card-badge" data-i18n="card_commless_badge">F1 Radio</span>
-      <div class="game-card-icon">🎙️</div>
-      <div class="game-card-title">CommLess</div>
-      <div class="game-card-desc" data-i18n="card_commless_desc">Legendary F1 team radio messages. Who said it? What was the missing word? Test your F1 knowledge.</div>
+    <div class="game-card" data-game="commless" role="button" tabindex="0" style="--card-color: #38bdf8;">
+      <div class="game-card-top">
+        <div class="game-card-icon">🎙️</div>
+        <span class="game-card-badge" data-i18n="card_commless_badge">F1 Radio</span>
+      </div>
+      <div class="game-card-body">
+        <div class="game-card-title">CommLess</div>
+        <div class="game-card-desc" data-i18n="card_commless_desc">Legendary F1 team radio messages. Who said it? What was the missing word? Test your F1 knowledge.</div>
+      </div>
+      <div class="game-card-footer">
+        <span class="game-card-best">Best <strong data-card-hs="commless">—</strong></span>
+        <span class="game-card-cta">Play <span class="cta-arrow">→</span></span>
+      </div>
     </div>
     
     <!-- PartLess -->
     <div class="game-card" data-game="partless" role="button" tabindex="0" style="--card-color: #f97316;">
-      <span class="game-card-badge" data-i18n="card_partless_badge">Parts Quiz</span>
-      <div class="game-card-icon">⚙️</div>
-      <div class="game-card-title">PartLess</div>
-      <div class="game-card-desc" data-i18n="card_partless_desc">Name the car part, then explain what it does. Interior, exterior and engine components.</div>
+      <div class="game-card-top">
+        <div class="game-card-icon">⚙️</div>
+        <span class="game-card-badge" data-i18n="card_partless_badge">Parts Quiz</span>
+      </div>
+      <div class="game-card-body">
+        <div class="game-card-title">PartLess</div>
+        <div class="game-card-desc" data-i18n="card_partless_desc">Name the car part, then explain what it does. Interior, exterior and engine components.</div>
+      </div>
+      <div class="game-card-footer">
+        <span class="game-card-best">Best <strong data-card-hs="partless">—</strong></span>
+        <span class="game-card-cta">Play <span class="cta-arrow">→</span></span>
+      </div>
     </div>
     
     <!-- TextLess -->
     <div class="game-card" data-game="textless" role="button" tabindex="0" style="--card-color: #ec4899;">
-      <span class="game-card-badge" data-i18n="card_textless_badge">Fill Blanks</span>
-      <div class="game-card-icon">📝</div>
-      <div class="game-card-title">TextLess</div>
-      <div class="game-card-desc" data-i18n="card_textless_desc">Complete automotive texts by filling in the missing words. History, tech, motorsport and more.</div>
+      <div class="game-card-top">
+        <div class="game-card-icon">📝</div>
+        <span class="game-card-badge" data-i18n="card_textless_badge">Fill Blanks</span>
+      </div>
+      <div class="game-card-body">
+        <div class="game-card-title">TextLess</div>
+        <div class="game-card-desc" data-i18n="card_textless_desc">Complete automotive texts by filling in the missing words. History, tech, motorsport and more.</div>
+      </div>
+      <div class="game-card-footer">
+        <span class="game-card-best">Best <strong data-card-hs="textless">—</strong></span>
+        <span class="game-card-cta">Play <span class="cta-arrow">→</span></span>
+      </div>
     </div>
 
     <!-- LapLess -->
     <div class="game-card" data-game="lapless-setup" role="button" tabindex="0" style="--card-color: #ef4444;">
-      <span class="game-card-badge" data-i18n="card_lapless_badge">Lap Times</span>
-      <div class="game-card-icon">🏁</div>
-      <div class="game-card-title">LapLess</div>
-      <div class="game-card-desc" data-i18n="card_lapless_desc">Which car set a faster lap on iconic circuits? Pick Hypercars, Street Legal, or Track monsters.</div>
+      <div class="game-card-top">
+        <div class="game-card-icon">🏁</div>
+        <span class="game-card-badge" data-i18n="card_lapless_badge">Lap Times</span>
+      </div>
+      <div class="game-card-body">
+        <div class="game-card-title">LapLess</div>
+        <div class="game-card-desc" data-i18n="card_lapless_desc">Which car set a faster lap on iconic circuits? Pick Hypercars, Street Legal, or Track monsters.</div>
+      </div>
+      <div class="game-card-footer">
+        <span class="game-card-best">Best <strong data-card-hs="lapless">—</strong></span>
+        <span class="game-card-cta">Play <span class="cta-arrow">→</span></span>
+      </div>
     </div>
 
     <!-- YearLess -->
     <div class="game-card" data-game="yearless" role="button" tabindex="0" style="--card-color: #14b8a6;">
-      <span class="game-card-badge" data-i18n="card_yearless_badge">Timeline</span>
-      <div class="game-card-icon">📅</div>
-      <div class="game-card-title">YearLess</div>
-      <div class="game-card-desc" data-i18n="card_yearless_desc">Pin the exact model year on the timeline. The closer your guess, the higher your score.</div>
+      <div class="game-card-top">
+        <div class="game-card-icon">📅</div>
+        <span class="game-card-badge" data-i18n="card_yearless_badge">Timeline</span>
+      </div>
+      <div class="game-card-body">
+        <div class="game-card-title">YearLess</div>
+        <div class="game-card-desc" data-i18n="card_yearless_desc">Pin the exact model year on the timeline. The closer your guess, the higher your score.</div>
+      </div>
+      <div class="game-card-footer">
+        <span class="game-card-best">Best <strong data-card-hs="yearless">—</strong></span>
+        <span class="game-card-cta">Play <span class="cta-arrow">→</span></span>
+      </div>
     </div>
   </div>
   
   <div class="high-scores-section">
     <h3 data-i18n="high_scores_title">🏆 Your High Scores</h3>
     <div class="scores-grid" id="home-highscores">
+      <div class="score-chip">Daily Drive: <strong id="hs-daily">—</strong></div>
       <div class="score-chip">BadgeLess: <strong id="hs-badgeless">—</strong></div>
       <div class="score-chip">PriceLess: <strong id="hs-priceless">—</strong></div>
       <div class="score-chip">FactLess: <strong id="hs-factless">—</strong></div>
@@ -158,7 +235,7 @@
 <div id="screen-badgeless-setup" class="screen">
   <div class="game-header">
     <div class="header-left-spacer"></div>
-    <h2>🏅 BADGELESS</h2>
+    <h2><span class="header-emoji">🏅</span> BADGELESS</h2>
     <div class="header-stats"></div>
   </div>
   <div class="setup-content setup-wide">
@@ -191,7 +268,7 @@
 <div id="screen-badgeless" class="screen">
   <div class="game-header">
     <div class="header-left-spacer"></div>
-    <h2>🏅 BADGELESS</h2>
+    <h2><span class="header-emoji">🏅</span> BADGELESS</h2>
     <div class="header-stats">
       <span id="bl-round">Round 1</span>
       <span id="bl-score">Score: 0</span>
@@ -218,8 +295,9 @@
     
     <div id="bl-feedback" class="feedback"></div>
     
-    <div style="display:flex;gap:10px;margin-top:12px;">
+    <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;">
       <button id="bl-submit" class="btn-primary" style="flex:1" data-i18n="bl_submit">Submit ✓</button>
+      <button id="bl-finish" class="btn-secondary" style="display:none;" data-i18n="common_finish">Finish 🏁</button>
       <button id="bl-skip" class="btn-danger" data-i18n="bl_give_up">Give Up</button>
     </div>
   </div>
@@ -231,7 +309,7 @@
 <div id="screen-priceless" class="screen">
   <div class="game-header">
     <div class="header-left-spacer"></div>
-    <h2>💰 PRICELESS</h2>
+    <h2><span class="header-emoji">💰</span> PRICELESS</h2>
     <div class="header-stats">
       <span id="pl-score">Score: 0</span>
       <span id="pl-streak">Streak: 0</span>
@@ -262,7 +340,7 @@
           <div class="car-year"></div>
           <div class="car-price" style="display:none"></div>
         </div>
-        <button class="price-pick-btn" id="pl-pick-left" data-i18n="pl_pick_left">← This one is more expensive</button>
+        <button class="price-pick-btn" id="pl-pick-left"><span class="arrow-h">←</span><span class="arrow-v">↑</span> <span data-i18n="pl_pick_label">This one is more expensive</span></button>
       </div>
       
       <div class="vs-badge">VS</div>
@@ -275,7 +353,7 @@
           <div class="car-year"></div>
           <div class="car-price" style="display:none"></div>
         </div>
-        <button class="price-pick-btn" id="pl-pick-right" data-i18n="pl_pick_right">This one is more expensive →</button>
+        <button class="price-pick-btn" id="pl-pick-right"><span data-i18n="pl_pick_label">This one is more expensive</span> <span class="arrow-h">→</span><span class="arrow-v">↓</span></button>
       </div>
     </div>
     
@@ -289,38 +367,38 @@
 <div id="screen-factless-setup" class="screen">
   <div class="game-header">
     <div class="header-left-spacer"></div>
-    <h2>📋 FACTLESS</h2>
+    <h2><span class="header-emoji">📋</span> FACTLESS</h2>
     <div class="header-stats"></div>
   </div>
   <div class="setup-content setup-medium">
-    <h2>Fact Check Setup</h2>
-    <p class="subtitle">Configure your quiz session before you start</p>
+    <h2 data-i18n="fl_setup_title">Fact Check Setup</h2>
+    <p class="subtitle" data-i18n="fl_setup_subtitle">Configure your quiz session before you start</p>
     
     <div class="setup-card-block">
-      <h4>Number of Rounds</h4>
+      <h4 data-i18n="fl_rounds_heading">Number of Rounds</h4>
       <div class="setup-options setup-options-4">
-        <button class="rounds-btn" data-rounds="3">3 Rounds</button>
-        <button class="rounds-btn" data-rounds="5">5 Rounds</button>
-        <button class="rounds-btn" data-rounds="10">10 Rounds</button>
-        <button class="rounds-btn" data-rounds="inf">♾️ Endless</button>
+        <button class="rounds-btn" data-rounds="3" data-i18n="fl_rounds_3">3 Rounds</button>
+        <button class="rounds-btn" data-rounds="5" data-i18n="fl_rounds_5">5 Rounds</button>
+        <button class="rounds-btn" data-rounds="10" data-i18n="fl_rounds_10">10 Rounds</button>
+        <button class="rounds-btn" data-rounds="inf" data-i18n="fl_rounds_inf">♾️ Endless</button>
       </div>
     </div>
     
     <div class="setup-card-block">
-      <h4>Game Mode</h4>
+      <h4 data-i18n="fl_mode_heading">Game Mode</h4>
       <div class="setup-options setup-options-2">
         <button class="mode-btn" data-mode="find_truth">
           <span class="setup-btn-icon">🔍</span>
-          <span><strong>Find the TRUE fact</strong><small>1 truth hidden among 3 convincing lies</small></span>
+          <span><strong data-i18n="fl_mode_truth">Find the TRUE fact</strong><small data-i18n="fl_mode_truth_desc">1 truth hidden among 3 convincing lies</small></span>
         </button>
         <button class="mode-btn" data-mode="find_lie">
           <span class="setup-btn-icon">🕵️</span>
-          <span><strong>Find the FALSE fact</strong><small>Spot the single lie among 3 real facts</small></span>
+          <span><strong data-i18n="fl_mode_lie">Find the FALSE fact</strong><small data-i18n="fl_mode_lie_desc">Spot the single lie among 3 real facts</small></span>
         </button>
       </div>
     </div>
     
-    <button id="factless-start" class="btn-primary setup-start-btn">Start Game →</button>
+    <button id="factless-start" class="btn-primary setup-start-btn" data-i18n="fl_start">Start Game →</button>
   </div>
 </div>
 
@@ -330,7 +408,7 @@
 <div id="screen-factless" class="screen">
   <div class="game-header">
     <div class="header-left-spacer"></div>
-    <h2>📋 FACTLESS</h2>
+    <h2><span class="header-emoji">📋</span> FACTLESS</h2>
     <div class="header-stats">
       <span id="fl-round">Round 1/5</span>
       <span id="fl-score">Score: 0</span>
@@ -350,7 +428,8 @@
     
     <div id="fl-feedback" class="feedback"></div>
     
-    <button id="fl-next" class="btn-primary" style="width:100%;display:none;margin-top:12px;">Next Question →</button>
+    <button id="fl-next" class="btn-primary" style="width:100%;display:none;margin-top:12px;" data-i18n="fl_next">Next Question →</button>
+    <button id="fl-end-session" class="btn-secondary end-session-btn" style="display:none;margin-top:10px;width:100%;justify-content:center;" data-i18n="common_end_session">End Session &amp; See Results 🏁</button>
   </div>
 </div>
 
@@ -360,7 +439,7 @@
 <div id="screen-infoless" class="screen">
   <div class="game-header">
     <div class="header-left-spacer"></div>
-    <h2>🔍 INFOLESS</h2>
+    <h2><span class="header-emoji">🔍</span> INFOLESS</h2>
     <div class="header-stats">
       <span id="il-guess-count">Guesses: 0</span>
       <span id="il-hints-count">Hints: 0</span>
@@ -368,7 +447,7 @@
   </div>
   
   <div class="game-content infoless-content">
-    <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:14px;">
+    <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:14px;" data-i18n="il_instructions" data-i18n-html="true">
       Type a car name and each guess shows which categories match. 
       <strong style="color:var(--correct)">Green</strong> = exact match, 
       <strong style="color:var(--partial)">Amber</strong> = partial match (e.g. same brand or cylinders), 
@@ -381,15 +460,16 @@
                id="il-car-input" 
                class="text-input"
                placeholder="Type make and model (e.g. Ferrari F40)..."
+               data-i18n-placeholder="il_placeholder"
                autocomplete="off"
                spellcheck="false">
       </div>
-      <button id="il-submit" class="btn-primary">Guess</button>
+      <button id="il-submit" class="btn-primary" data-i18n="il_guess">Guess</button>
     </div>
     
     <div class="info-controls">
-      <button id="il-hint-btn" class="btn-secondary">💡 Hint (−15 pts)</button>
-      <button id="il-give-up" class="btn-danger">🏳️ Give Up</button>
+      <button id="il-hint-btn" class="btn-secondary" data-i18n="il_hint">💡 Hint (−15 pts)</button>
+      <button id="il-give-up" class="btn-danger" data-i18n="il_give_up">🏳️ Give Up</button>
     </div>
     
     <div id="il-hint-display" class="hint-item" style="display:none;margin-bottom:12px;"></div>
@@ -411,7 +491,7 @@
 <div id="screen-commless" class="screen">
   <div class="game-header">
     <div class="header-left-spacer"></div>
-    <h2>🎙️ COMMLESS</h2>
+    <h2><span class="header-emoji">🎙️</span> COMMLESS</h2>
     <div class="header-stats">
       <span id="cl-round">Round 1</span>
       <span id="cl-score">Score: 0</span>
@@ -429,7 +509,8 @@
     
     <div id="cl-feedback" class="feedback"></div>
     
-    <button id="cl-next" class="btn-primary" style="width:100%;display:none;margin-top:12px;">Next →</button>
+    <button id="cl-next" class="btn-primary" style="width:100%;display:none;margin-top:12px;" data-i18n="common_next">Next →</button>
+    <button id="cl-finish" class="btn-secondary end-session-btn" style="display:none;margin-top:10px;width:100%;justify-content:center;" data-i18n="common_end_session">End Session &amp; See Results 🏁</button>
   </div>
 </div>
 
@@ -439,7 +520,7 @@
 <div id="screen-partless" class="screen">
   <div class="game-header">
     <div class="header-left-spacer"></div>
-    <h2>⚙️ PARTLESS</h2>
+    <h2><span class="header-emoji">⚙️</span> PARTLESS</h2>
     <div class="header-stats">
       <span id="prt-round">Round 1</span>
       <span id="prt-score">Score: 0/0</span>
@@ -458,7 +539,8 @@
     
     <div id="prt-feedback" class="feedback"></div>
     
-    <button id="prt-next" class="btn-primary" style="width:100%;display:none;margin-top:12px;">Next Part →</button>
+    <button id="prt-next" class="btn-primary" style="width:100%;display:none;margin-top:12px;" data-i18n="prt_next">Next Part →</button>
+    <button id="prt-finish" class="btn-secondary end-session-btn" style="display:none;margin-top:10px;width:100%;justify-content:center;" data-i18n="common_end_session">End Session &amp; See Results 🏁</button>
   </div>
 </div>
 
@@ -468,7 +550,7 @@
 <div id="screen-textless" class="screen">
   <div class="game-header">
     <div class="header-left-spacer"></div>
-    <h2>📝 TEXTLESS</h2>
+    <h2><span class="header-emoji">📝</span> TEXTLESS</h2>
     <div class="header-stats">
       <span id="tl-round">Round 1</span>
       <span id="tl-score">Score: 0</span>
@@ -489,11 +571,12 @@
     <div id="tl-summary-area"></div>
     
     <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;">
-      <button id="tl-submit" class="btn-primary" style="flex:1">Check Answers ✓</button>
-      <button id="tl-skip" class="btn-secondary">Reveal Answers</button>
+      <button id="tl-submit" class="btn-primary" style="flex:1" data-i18n="tl_check">Check Answers ✓</button>
+      <button id="tl-skip" class="btn-secondary" data-i18n="tl_reveal">Reveal Answers</button>
     </div>
     
-    <button id="tl-next" class="btn-primary" style="width:100%;display:none;margin-top:12px;">Next Text →</button>
+    <button id="tl-next" class="btn-primary" style="width:100%;display:none;margin-top:12px;" data-i18n="tl_next">Next Text →</button>
+    <button id="tl-finish" class="btn-secondary end-session-btn" style="display:none;margin-top:10px;width:100%;justify-content:center;" data-i18n="common_end_session">End Session &amp; See Results 🏁</button>
   </div>
 </div>
 
@@ -503,7 +586,7 @@
 <div id="screen-daily" class="screen">
   <div class="game-header">
     <div class="header-left-spacer"></div>
-    <h2>🏎️ DAILY DRIVE</h2>
+    <h2><span class="header-emoji">🏎️</span> DAILY DRIVE</h2>
     <div class="header-stats">
       <span id="dc-progress">Gear 1/7</span>
       <span id="dc-score">Score: 0 / 700</span>
@@ -519,9 +602,16 @@
         <span id="dd-gold-badge" class="gold-crown-badge" style="display:none;">👑 GOLD EDITION</span>
         <svg class="gauge-svg" viewBox="0 0 220 220" aria-label="Tachometer RPM">
           <defs>
-            <radialGradient id="rpmBgGrad" cx="50%" cy="45%" r="55%">
-              <stop offset="0%" stop-color="#1e293b"/>
-              <stop offset="100%" stop-color="#090f1d"/>
+            <linearGradient id="bezelMetalGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#64748b"/>
+              <stop offset="30%" stop-color="#1e293b"/>
+              <stop offset="70%" stop-color="#475569"/>
+              <stop offset="100%" stop-color="#0f172a"/>
+            </linearGradient>
+            <radialGradient id="rpmBgGrad" cx="50%" cy="42%" r="58%">
+              <stop offset="0%" stop-color="#172033"/>
+              <stop offset="68%" stop-color="#0b1120"/>
+              <stop offset="100%" stop-color="#050811"/>
             </radialGradient>
             <radialGradient id="rpmGoldBgGrad" cx="50%" cy="38%" r="60%">
               <stop offset="0%" stop-color="#422006"/>
@@ -540,35 +630,55 @@
               <stop offset="100%" stop-color="#fef08a"/>
             </linearGradient>
             <linearGradient id="rpmArcGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#38bdf8"/>
-              <stop offset="55%" stop-color="#f59e0b"/>
+              <stop offset="0%" stop-color="#06b6d4"/>
+              <stop offset="45%" stop-color="#8b5cf6"/>
+              <stop offset="75%" stop-color="#f97316"/>
               <stop offset="100%" stop-color="#f43f5e"/>
             </linearGradient>
+            <linearGradient id="glassGlareGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="rgba(255,255,255,0.14)"/>
+              <stop offset="55%" stop-color="rgba(255,255,255,0.02)"/>
+              <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+            </linearGradient>
+            <radialGradient id="hubCapGrad" cx="35%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#475569"/>
+              <stop offset="100%" stop-color="#090f1d"/>
+            </radialGradient>
           </defs>
-          <circle id="dd-rpm-bg" cx="110" cy="110" r="102" fill="url(#rpmBgGrad)" stroke="#334155" stroke-width="3.5"/>
-          <circle id="dd-rpm-inner-ring" cx="110" cy="110" r="95" fill="none" stroke="rgba(148,163,184,0.14)" stroke-width="1.2"/>
+          <!-- Outer machined bezel -->
+          <circle cx="110" cy="110" r="106" fill="none" stroke="url(#bezelMetalGrad)" stroke-width="5"/>
+          <circle id="dd-rpm-bg" cx="110" cy="110" r="102" fill="url(#rpmBgGrad)" stroke="#334155" stroke-width="2.5"/>
+          <!-- Subtle concentric dial rings -->
+          <circle id="dd-rpm-inner-ring" cx="110" cy="110" r="95" fill="none" stroke="rgba(148,163,184,0.14)" stroke-width="1"/>
+          <circle cx="110" cy="110" r="54" fill="none" stroke="rgba(148,163,184,0.08)" stroke-width="1" stroke-dasharray="3 4"/>
           <!-- Base track arc (240 deg) -->
-          <circle cx="110" cy="110" r="86" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="9"
+          <circle cx="110" cy="110" r="86" fill="none" stroke="rgba(148,163,184,0.14)" stroke-width="8"
                   stroke-dasharray="360.24 540.35" stroke-linecap="round" transform="rotate(150 110 110)"/>
           <!-- Redline zone (7-9k RPM) -->
-          <circle id="dd-rpm-redzone" cx="110" cy="110" r="86" fill="none" stroke="rgba(244,63,94,0.42)" stroke-width="9"
+          <circle id="dd-rpm-redzone" cx="110" cy="110" r="86" fill="none" stroke="rgba(244,63,94,0.48)" stroke-width="8"
                   stroke-dasharray="80.05 540.35" stroke-linecap="round" transform="rotate(336.67 110 110)"/>
           <!-- Active RPM arc -->
-          <circle id="dd-rpm-arc" class="gauge-arc-live" cx="110" cy="110" r="86" fill="none" stroke="url(#rpmArcGrad)" stroke-width="9"
+          <circle id="dd-rpm-arc" class="gauge-arc-live" cx="110" cy="110" r="86" fill="none" stroke="url(#rpmArcGrad)" stroke-width="8"
                   stroke-dasharray="360.24 540.35" stroke-dashoffset="320.21" stroke-linecap="round" transform="rotate(150 110 110)"/>
           <!-- Dynamic ticks -->
           <g id="dd-rpm-ticks"></g>
-          <!-- Needle -->
+          <!-- Recessed digital LCD readout window -->
+          <rect x="68" y="141" width="84" height="56" rx="10" fill="rgba(2,6,23,0.72)" stroke="rgba(148,163,184,0.18)" stroke-width="1"/>
+          <text x="110" y="153" text-anchor="middle" class="gauge-label-sub">RPM ×1000</text>
+          <text id="dd-rpm-val" x="110" y="174" text-anchor="middle" class="gauge-label-val">1 000</text>
+          <text id="dd-rpm-pts" x="110" y="190" text-anchor="middle" class="gauge-label-chip">IDLE</text>
+          <!-- Needle with counterweight tail -->
           <g id="dd-rpm-needle" class="gauge-needle-live" style="transform: rotate(-93.3deg);">
-            <polygon id="dd-rpm-needle-poly" points="107,114 113,114 111.2,34 108.8,34" fill="#f43f5e"/>
-            <circle id="dd-rpm-hub" cx="110" cy="110" r="11" fill="#0f172a" stroke="#f43f5e" stroke-width="3"/>
-            <circle cx="110" cy="110" r="4" fill="#f8fafc"/>
+            <polygon points="107.6,126 112.4,126 111.5,110 108.5,110" fill="#1e293b"/>
+            <polygon id="dd-rpm-needle-poly" points="107.2,114 112.8,114 111.1,30 108.9,30" fill="#f43f5e"/>
+            <circle id="dd-rpm-hub" cx="110" cy="110" r="11.5" fill="url(#hubCapGrad)" stroke="#f43f5e" stroke-width="2.6"/>
+            <circle cx="110" cy="110" r="4.2" fill="#e2e8f0"/>
+            <circle cx="110" cy="110" r="1.8" fill="#0f172a"/>
           </g>
-          <text x="110" y="152" text-anchor="middle" class="gauge-label-sub">RPM ×1000</text>
-          <text id="dd-rpm-val" x="110" y="173" text-anchor="middle" class="gauge-label-val">1 000</text>
-          <text id="dd-rpm-pts" x="110" y="191" text-anchor="middle" class="gauge-label-chip">IDLE</text>
+          <!-- Subtle glass crystal glare -->
+          <path d="M 32,76 A 94,94 0 0,1 188,76 A 120,60 0 0,0 32,76 Z" fill="url(#glassGlareGrad)" pointer-events="none"/>
         </svg>
-        <div class="gauge-caption" id="dd-rpm-caption">Answer Power</div>
+        <div class="gauge-caption" id="dd-rpm-caption" data-i18n="daily_answer_power">Answer Power</div>
       </div>
 
       <!-- CENTER UNIT: GEAR INDICATOR (kvalt = current question number 1..7) -->
@@ -598,55 +708,66 @@
         <svg class="gauge-svg" viewBox="0 0 220 220" aria-label="Speedometer km/h">
           <defs>
             <clipPath id="speedRoadClip">
-              <circle cx="110" cy="110" r="98"/>
+              <circle cx="110" cy="110" r="99"/>
             </clipPath>
             <linearGradient id="roadSkyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#071226"/>
-              <stop offset="65%" stop-color="#0f2942"/>
-              <stop offset="100%" stop-color="#1e3a5f"/>
+              <stop offset="0%" stop-color="#050c1a"/>
+              <stop offset="60%" stop-color="#0c2138"/>
+              <stop offset="100%" stop-color="#163b5c"/>
             </linearGradient>
             <linearGradient id="roadAsphaltGrad" x1="0%" y1="0%" x2="0%" y2="100%">
               <stop offset="0%" stop-color="#1e293b"/>
-              <stop offset="100%" stop-color="#090d16"/>
+              <stop offset="100%" stop-color="#070b14"/>
             </linearGradient>
             <linearGradient id="speedArcGrad" x1="0%" y1="100%" x2="100%" y2="0%">
               <stop offset="0%" stop-color="#06b6d4"/>
-              <stop offset="60%" stop-color="#22c55e"/>
+              <stop offset="55%" stop-color="#10b981"/>
               <stop offset="100%" stop-color="#f59e0b"/>
             </linearGradient>
           </defs>
 
+          <!-- Outer machined bezel -->
+          <circle cx="110" cy="110" r="106" fill="none" stroke="url(#bezelMetalGrad)" stroke-width="5"/>
+
           <!-- Road scene clipped inside speedometer dial -->
           <g clip-path="url(#speedRoadClip)">
             <rect x="0" y="0" width="220" height="114" fill="url(#roadSkyGrad)"/>
-            <ellipse cx="110" cy="112" rx="85" ry="18" fill="rgba(34,211,238,0.22)"/>
-            <polygon points="0,112 36,92 68,105 110,88 150,104 186,90 220,112" fill="#0b182e" opacity="0.9"/>
-            <rect x="0" y="112" width="220" height="108" fill="#0b1322"/>
+            <ellipse cx="110" cy="112" rx="90" ry="20" fill="rgba(34,211,238,0.24)"/>
+            <polygon points="0,112 36,92 68,105 110,88 150,104 186,90 220,112" fill="#081426" opacity="0.92"/>
+            <rect x="0" y="112" width="220" height="108" fill="#09101e"/>
             <polygon points="97,112 123,112 198,220 22,220" fill="url(#roadAsphaltGrad)"/>
-            <line x1="97" y1="112" x2="26" y2="220" stroke="#38bdf8" stroke-width="2" opacity="0.7"/>
-            <line x1="123" y1="112" x2="194" y2="220" stroke="#38bdf8" stroke-width="2" opacity="0.7"/>
+            <line x1="97" y1="112" x2="26" y2="220" stroke="#38bdf8" stroke-width="2" opacity="0.75"/>
+            <line x1="123" y1="112" x2="194" y2="220" stroke="#38bdf8" stroke-width="2" opacity="0.75"/>
             <line x1="95" y1="112" x2="18" y2="220" stroke="#f43f5e" stroke-width="1.5" stroke-dasharray="7 7" opacity="0.5"/>
             <line x1="125" y1="112" x2="202" y2="220" stroke="#f43f5e" stroke-width="1.5" stroke-dasharray="7 7" opacity="0.5"/>
             <line id="dd-road-dashes" class="road-center-dashes" x1="110" y1="113" x2="110" y2="224"
                   stroke="#fbbf24" stroke-width="3.2" stroke-dasharray="10 12" stroke-linecap="round"/>
-            <circle cx="110" cy="110" r="99" fill="rgba(6, 11, 23, 0.34)"/>
+            <circle cx="110" cy="110" r="99" fill="rgba(5, 10, 22, 0.38)"/>
           </g>
 
-          <circle cx="110" cy="110" r="102" fill="none" stroke="#334155" stroke-width="3"/>
-          <circle cx="110" cy="110" r="86" fill="none" stroke="rgba(148,163,184,0.2)" stroke-width="9"
+          <circle cx="110" cy="110" r="102" fill="none" stroke="#334155" stroke-width="2.5"/>
+          <circle cx="110" cy="110" r="95" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="1"/>
+          <circle cx="110" cy="110" r="86" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="8"
                   stroke-dasharray="360.24 540.35" stroke-linecap="round" transform="rotate(150 110 110)"/>
-          <circle id="dd-speed-arc" class="gauge-arc-live" cx="110" cy="110" r="86" fill="none" stroke="url(#speedArcGrad)" stroke-width="9"
+          <circle id="dd-speed-arc" class="gauge-arc-live" cx="110" cy="110" r="86" fill="none" stroke="url(#speedArcGrad)" stroke-width="8"
                   stroke-dasharray="360.24 540.35" stroke-dashoffset="360.24" stroke-linecap="round" transform="rotate(150 110 110)"/>
           <g id="dd-speed-ticks"></g>
+          <!-- Recessed digital km/h LCD readout -->
+          <rect x="70" y="142" width="80" height="48" rx="10" fill="rgba(2,6,23,0.78)" stroke="rgba(56,189,248,0.28)" stroke-width="1"/>
+          <text id="dd-speed-val" x="110" y="168" text-anchor="middle" class="gauge-label-val speed-val">0</text>
+          <text x="110" y="183" text-anchor="middle" class="gauge-label-sub">km/h</text>
+          <!-- Needle with counterweight tail -->
           <g id="dd-speed-needle" class="gauge-needle-live" style="transform: rotate(-120deg);">
-            <polygon points="107,114 113,114 111.2,34 108.8,34" fill="#22d3ee"/>
-            <circle cx="110" cy="110" r="11" fill="#0f172a" stroke="#22d3ee" stroke-width="3"/>
-            <circle cx="110" cy="110" r="4" fill="#f8fafc"/>
+            <polygon points="107.6,126 112.4,126 111.5,110 108.5,110" fill="#1e293b"/>
+            <polygon points="107.2,114 112.8,114 111.1,30 108.9,30" fill="#22d3ee"/>
+            <circle cx="110" cy="110" r="11.5" fill="url(#hubCapGrad)" stroke="#22d3ee" stroke-width="2.6"/>
+            <circle cx="110" cy="110" r="4.2" fill="#e2e8f0"/>
+            <circle cx="110" cy="110" r="1.8" fill="#0f172a"/>
           </g>
-          <text id="dd-speed-val" x="110" y="164" text-anchor="middle" class="gauge-label-val speed-val">0</text>
-          <text x="110" y="182" text-anchor="middle" class="gauge-label-sub">km/h</text>
+          <!-- Subtle glass crystal glare -->
+          <path d="M 32,76 A 94,94 0 0,1 188,76 A 120,60 0 0,0 32,76 Z" fill="url(#glassGlareGrad)" pointer-events="none"/>
         </svg>
-        <div class="gauge-caption">Total Speed</div>
+        <div class="gauge-caption" data-i18n="daily_total_speed">Total Speed</div>
       </div>
     </div>
 
@@ -677,8 +798,8 @@
       <div id="dc-suggest-note" class="cockpit-suggest-note" aria-live="polite"></div>
 
       <div class="cockpit-input-shell" id="dc-input-row">
-        <input type="text" id="dc-input" class="cockpit-input" placeholder="Think fast &amp; type your answer..." autocomplete="off" spellcheck="false">
-        <button id="dc-submit" class="cockpit-launch-btn">LAUNCH ↵</button>
+        <input type="text" id="dc-input" class="cockpit-input" placeholder="Think fast &amp; type your answer..." data-i18n-placeholder="daily_placeholder" autocomplete="off" spellcheck="false">
+        <button id="dc-submit" class="cockpit-launch-btn" data-i18n="daily_launch">LAUNCH ↵</button>
       </div>
 
       <div id="dc-error-toast" class="cockpit-error-toast"></div>
@@ -709,30 +830,30 @@
         <div class="recap-stats-row">
           <div class="recap-stat">
             <span class="recap-stat-val" id="recap-score">0 / 700</span>
-            <span class="recap-stat-lbl">TOTAL SCORE</span>
+            <span class="recap-stat-lbl" data-i18n="daily_total_score">TOTAL SCORE</span>
           </div>
           <div class="recap-stat">
             <span class="recap-stat-val" id="recap-speed">0 km/h</span>
-            <span class="recap-stat-lbl">TOP SPEED</span>
+            <span class="recap-stat-lbl" data-i18n="daily_top_speed">TOP SPEED</span>
           </div>
           <div class="recap-stat">
             <span class="recap-stat-val" id="recap-rank">Sunday Driver</span>
-            <span class="recap-stat-lbl">DRIVER RANK</span>
+            <span class="recap-stat-lbl" data-i18n="daily_driver_rank">DRIVER RANK</span>
           </div>
         </div>
       </div>
 
-      <h3 class="recap-section-title">📋 All 7 Gears — Complete Answer Breakdown</h3>
+      <h3 class="recap-section-title" data-i18n="daily_recap_title">📋 All 7 Gears — Complete Answer Breakdown</h3>
       <div id="dc-recap-list" class="recap-list"></div>
 
       <div id="dc-lock-notice" class="recap-lock-notice" style="display:none;">
-        <span>🔒 You've already completed today's Daily Drive.</span>
+        <span data-i18n="daily_already_done">🔒 You've already completed today's Daily Drive.</span>
         <strong id="dc-next-countdown">Next Daily Drive in --:--:--</strong>
       </div>
 
       <div class="recap-actions">
         <button id="dc-play-again" class="btn-primary">⚡ Drive New Day (God Mode)</button>
-        <button id="dc-home" class="btn-secondary">🏠 Home</button>
+        <button id="dc-home" class="btn-secondary" data-i18n="result_home">🏠 Home</button>
       </div>
     </div>
   </div>
@@ -744,33 +865,33 @@
 <div id="screen-lapless-setup" class="screen">
   <div class="game-header">
     <div class="header-left-spacer"></div>
-    <h2>🏁 LAPLESS</h2>
+    <h2><span class="header-emoji">🏁</span> LAPLESS</h2>
     <div class="header-stats"></div>
   </div>
   <div class="setup-content setup-wide">
-    <h2>Choose Category</h2>
-    <p class="subtitle">Select which class of cars you want to compare on iconic race tracks</p>
+    <h2 data-i18n="ll_choose_cat">Choose Category</h2>
+    <p class="subtitle" data-i18n="ll_choose_subtitle">Select which class of cars you want to compare on iconic race tracks</p>
 
-    <div class="difficulty-selector">
+    <div class="difficulty-selector difficulty-selector-4">
       <button class="difficulty-btn" data-category="hypercar" style="--mode-color: #ef4444;">
         <div class="mode-icon-badge">🚀</div>
-        <h3>Hypercars</h3>
-        <p>Ultimate road-going hypercars like AMG One, 918 Spyder, P1, Valkyrie, and Rimac Nevera.</p>
+        <h3 data-i18n="ll_cat_hypercar">Hypercars</h3>
+        <p data-i18n="ll_cat_hypercar_desc">Ultimate road-going hypercars like AMG One, 918 Spyder, P1, Valkyrie, and Rimac Nevera.</p>
       </button>
       <button class="difficulty-btn" data-category="street" style="--mode-color: #22c55e;">
         <div class="mode-icon-badge">🛣️</div>
-        <h3>Street Legal</h3>
-        <p>Production sports &amp; supercars like 911 GT3 RS, Aventador SVJ, Viper ACR, and Civic Type R.</p>
+        <h3 data-i18n="ll_cat_street">Street Legal</h3>
+        <p data-i18n="ll_cat_street_desc">Production sports &amp; supercars like 911 GT3 RS, Aventador SVJ, Viper ACR, and Civic Type R.</p>
       </button>
       <button class="difficulty-btn" data-category="track" style="--mode-color: #f59e0b;">
         <div class="mode-icon-badge">🏎️</div>
-        <h3>Track &amp; Race</h3>
-        <p>Track-only monsters, GT3s, prototypes, and F1 cars tearing up Nürburgring and Spa.</p>
+        <h3 data-i18n="ll_cat_track">Track &amp; Race</h3>
+        <p data-i18n="ll_cat_track_desc">Track-only monsters, GT3s, prototypes, and F1 cars tearing up Nürburgring and Spa.</p>
       </button>
       <button class="difficulty-btn" data-category="all" style="--mode-color: #06b6d4;">
         <div class="mode-icon-badge">🌍</div>
-        <h3>All Categories</h3>
-        <p>Mix of every class — always compared head-to-head on the exact same circuit.</p>
+        <h3 data-i18n="ll_cat_all">All Categories</h3>
+        <p data-i18n="ll_cat_all_desc">Mix of every class — always compared head-to-head on the exact same circuit.</p>
       </button>
     </div>
   </div>
@@ -782,7 +903,7 @@
 <div id="screen-lapless" class="screen">
   <div class="game-header">
     <div class="header-left-spacer"></div>
-    <h2>🏁 LAPLESS</h2>
+    <h2><span class="header-emoji">🏁</span> LAPLESS</h2>
     <div class="header-stats">
       <span id="ll-score">Score: 0</span>
       <span id="ll-streak">Streak: 0</span>
@@ -796,7 +917,7 @@
       <div class="lap-track-details">
         <span id="ll-track-badge" class="lap-track-badge">🏁 Nürburgring Nordschleife</span>
         <span id="ll-track-meta" class="lap-track-meta">20.832 km • 73 turns • Germany</span>
-        <p style="color:var(--text-muted);margin-top:4px;font-size:0.9rem;">
+        <p style="color:var(--text-muted);margin-top:4px;font-size:0.9rem;" data-i18n="ll_prompt" data-i18n-html="true">
           Which car set a <strong style="color:var(--text-primary)">faster</strong> lap time on this track?
         </p>
       </div>
@@ -810,7 +931,7 @@
           <div class="car-year"></div>
           <div class="car-price" style="display:none"></div>
         </div>
-        <button class="price-pick-btn" id="ll-pick-left">← This car is faster</button>
+        <button class="price-pick-btn" id="ll-pick-left"><span class="arrow-h">←</span><span class="arrow-v">↑</span> <span data-i18n="ll_pick_label">This car is faster</span></button>
       </div>
 
       <div class="vs-badge">VS</div>
@@ -822,7 +943,7 @@
           <div class="car-year"></div>
           <div class="car-price" style="display:none"></div>
         </div>
-        <button class="price-pick-btn" id="ll-pick-right">This car is faster →</button>
+        <button class="price-pick-btn" id="ll-pick-right"><span data-i18n="ll_pick_label">This car is faster</span> <span class="arrow-h">→</span><span class="arrow-v">↓</span></button>
       </div>
     </div>
 
@@ -836,7 +957,7 @@
 <div id="screen-yearless" class="screen">
   <div class="game-header">
     <div class="header-left-spacer"></div>
-    <h2>📅 YEARLESS</h2>
+    <h2><span class="header-emoji">📅</span> YEARLESS</h2>
     <div class="header-stats">
       <span id="yl-round">Round 1/5</span>
       <span id="yl-score">Score: 0</span>
@@ -873,7 +994,7 @@
 
       <div class="timeline-track-wrap">
         <div id="yl-pins" class="timeline-pins"></div>
-        <input type="range" id="yl-slider" class="timeline-slider" min="1950" max="2026" value="2000" step="1">
+        <input type="range" id="yl-slider" class="timeline-slider" min="1950" max="2026" value="2000" step="1" aria-label="Select model year">
       </div>
       <div class="timeline-ticks">
         <span>1950</span>
@@ -888,8 +1009,8 @@
 
     <div id="yl-feedback" class="feedback" style="margin-top:14px;"></div>
 
-    <button id="yl-submit" class="btn-primary" style="width:100%;margin-top:16px;">Lock In Year ✓ (Enter)</button>
-    <button id="yl-next" class="btn-primary" style="width:100%;display:none;margin-top:12px;">Next Car → (Enter)</button>
+    <button id="yl-submit" class="btn-primary" style="width:100%;margin-top:16px;" data-i18n="yl_submit">Lock In Year ✓ (Enter)</button>
+    <button id="yl-next" class="btn-primary" style="width:100%;display:none;margin-top:12px;" data-i18n="yl_next">Next Car → (Enter)</button>
   </div>
 </div>
 
@@ -899,7 +1020,7 @@
 <div id="screen-result" class="screen">
   <div class="game-header">
     <div class="header-left-spacer"></div>
-    <h2 data-i18n="result_title">🏆 RESULTS</h2>
+    <h2><span class="header-emoji">🏆</span> <span data-i18n="result_title_text">RESULTS</span></h2>
     <div class="header-stats"></div>
   </div>
   
@@ -942,6 +1063,8 @@
 <script defer src="js/games/daily.js"></script>
 <!-- Background automotive parts -->
 <script defer src="js/bg-parts.js"></script>
+<!-- Turbo the Snail Mascot -->
+<script defer src="js/mascot.js"></script>
 <!-- Synthesized Sound Engine -->
 <script defer src="js/sound.js"></script>
 <!-- Synthesized Drum & Bass Background Music -->

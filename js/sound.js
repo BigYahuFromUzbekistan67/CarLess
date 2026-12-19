@@ -77,8 +77,13 @@ const SoundFX = {
       const target = e.target;
       if (!target || !target.closest) return;
 
-      // Skip mute button and hidden turbo hitbox (turbo has its own dedicated sound!)
-      if (target.closest('#sound-toggle-btn') || target.closest('#turbo-god-hitbox')) return;
+      // Skip mute button, hidden turbo hitbox, and Turbo mascot (each has its own dedicated sound!)
+      if (
+        target.closest('#sound-toggle-btn') ||
+        target.closest('#turbo-god-hitbox') ||
+        target.closest('#turbo-mascot-home') ||
+        target.closest('#turbo-mascot-companion')
+      ) return;
 
       // Back / Home navigation
       if (
@@ -379,6 +384,52 @@ const SoundFX = {
       g.connect(ctx.destination);
       osc.start(t);
       osc.stop(t + 0.4);
+    });
+  },
+
+  // 10. Short playful turbo chirp + mini BOV flutter when clicking Turbo the Snail
+  playTurboPoke() {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    // Quick compressor spool chirp
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(640, now);
+    osc.frequency.exponentialRampToValueAtTime(3400, now + 0.24);
+    osc.frequency.exponentialRampToValueAtTime(1400, now + 0.36);
+
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.095, now + 0.08);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.37);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.38);
+
+    // Snappy "stu-tu-tu" BOV flutter
+    [0.24, 0.32, 0.40].forEach((offset, idx) => {
+      const t = now + offset;
+      const src = ctx.createBufferSource();
+      src.buffer = this.getNoiseBuffer(ctx);
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(2800 - idx * 420, t);
+      bp.Q.value = 3.2;
+
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.linearRampToValueAtTime(0.1 * Math.pow(0.75, idx), t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+
+      src.connect(bp);
+      bp.connect(g);
+      g.connect(ctx.destination);
+      src.start(t);
+      src.stop(t + 0.08);
     });
   }
 };

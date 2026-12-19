@@ -4,11 +4,13 @@
 const RADIO_DB = [
   // === LEWIS HAMILTON ===
   {
-    id: 1, driver: "Lewis Hamilton", team: "Mercedes", year: 2021,
-    fullQuote: "Multi 21, Seb, multi 21.",
+    id: 1, driver: "Lewis Hamilton", team: "Mercedes", year: 2019,
+    fullQuote: "Bono, my tyres are gone.",
     correctDriver: "Lewis Hamilton",
-    wrongDrivers: ["Sebastian Vettel", "Nico Rosberg", "Valtteri Bottas"],
-    note: "Actually, this is Vettel's famous line. Hamilton's below:"
+    wrongDrivers: ["Valtteri Bottas", "Max Verstappen", "Sebastian Vettel"],
+    partialQuote: "Bono, my ___ are gone.",
+    missingPart: "tyres",
+    wrongParts: ["brakes", "gears", "batteries"]
   },
   {
     id: 2, driver: "Lewis Hamilton", team: "Mercedes", year: 2019,
@@ -20,7 +22,7 @@ const RADIO_DB = [
     wrongParts: ["career", "season", "year"]
   },
   {
-    id: 3, driver: "Lewis Hamilton", team: "McLaren", year: 2007,
+    id: 3, driver: "Lewis Hamilton", team: "McLaren", year: 2008,
     fullQuote: "I'm going to be world champion!",
     correctDriver: "Lewis Hamilton",
     wrongDrivers: ["Fernando Alonso", "Jenson Button", "Kimi Räikkönen"],
@@ -30,41 +32,43 @@ const RADIO_DB = [
   },
   {
     id: 4, driver: "Lewis Hamilton", team: "Mercedes", year: 2020,
-    fullQuote: "Bwoah... I don't have any more laps in me, man.",
+    fullQuote: "That's for all the kids out there who dream the impossible.",
     correctDriver: "Lewis Hamilton",
     wrongDrivers: ["Max Verstappen", "Valtteri Bottas", "George Russell"],
-    partialQuote: "Bwoah... I don't have any more ___ in me, man.",
-    missingPart: "laps",
-    wrongParts: ["energy", "pace", "fuel"]
+    partialQuote: "That's for all the kids out there who dream the ___.",
+    missingPart: "impossible",
+    wrongParts: ["unthinkable", "biggest", "fastest"]
   },
 
-  // === SEBASTIAN VETTEL ===
+  // === MARK WEBBER ===
   {
-    id: 5, driver: "Sebastian Vettel", team: "Red Bull", year: 2012,
+    id: 5, driver: "Mark Webber", team: "Red Bull", year: 2013,
     fullQuote: "Multi 21, Seb, multi 21.",
-    correctDriver: "Sebastian Vettel",
-    wrongDrivers: ["Mark Webber", "Christian Horner", "Lewis Hamilton"],
+    correctDriver: "Mark Webber",
+    wrongDrivers: ["Sebastian Vettel", "Christian Horner", "Lewis Hamilton"],
     partialQuote: "___ 21, Seb, multi 21.",
     missingPart: "Multi",
     wrongParts: ["Mode", "Code", "Position"]
   },
+
+  // === SEBASTIAN VETTEL ===
   {
-    id: 6, driver: "Sebastian Vettel", team: "Ferrari", year: 2017,
-    fullQuote: "What Vettel did is disgusting. It's not what I'm about.",
+    id: 6, driver: "Sebastian Vettel", team: "Ferrari", year: 2015,
+    fullQuote: "Grazie ragazzi! Grande lavoro! Forza Ferrari!",
     correctDriver: "Sebastian Vettel",
-    wrongDrivers: ["Lewis Hamilton", "Max Verstappen", "Kimi Räikkönen"],
-    partialQuote: "What Vettel did is disgusting. It's not what I'm ___.",
-    missingPart: "about",
-    wrongParts: ["doing", "like", "known for"]
+    wrongDrivers: ["Charles Leclerc", "Kimi Räikkönen", "Fernando Alonso"],
+    partialQuote: "___ ragazzi! Grande lavoro! Forza Ferrari!",
+    missingPart: "Grazie",
+    wrongParts: ["Bravo", "Ciao", "Bellissimo"]
   },
   {
     id: 7, driver: "Sebastian Vettel", team: "Red Bull", year: 2013,
-    fullQuote: "Veto! Veto! Come on baby, come on baby!",
+    fullQuote: "You have to remember these days. Because there's no guarantee that they will last forever.",
     correctDriver: "Sebastian Vettel",
     wrongDrivers: ["Mark Webber", "Lewis Hamilton", "Fernando Alonso"],
-    partialQuote: "Veto! Veto! Come on ___, come on baby!",
-    missingPart: "baby",
-    wrongParts: ["Seb", "girl", "darling"]
+    partialQuote: "You have to remember these ___. Because there's no guarantee that they will last forever.",
+    missingPart: "days",
+    wrongParts: ["wins", "moments", "races"]
   },
 
   // === MAX VERSTAPPEN ===
@@ -79,12 +83,12 @@ const RADIO_DB = [
   },
   {
     id: 9, driver: "Max Verstappen", team: "Red Bull", year: 2023,
-    fullQuote: "Guys, I need a break. That was intense.",
+    fullQuote: "Simply lovely! What a car, guys!",
     correctDriver: "Max Verstappen",
     wrongDrivers: ["Sergio Perez", "George Russell", "Carlos Sainz"],
-    partialQuote: "Guys, I need a ___. That was intense.",
-    missingPart: "break",
-    wrongParts: ["rest", "moment", "drink"]
+    partialQuote: "Simply ___! What a car, guys!",
+    missingPart: "lovely",
+    wrongParts: ["perfect", "brilliant", "mega"]
   },
   {
     id: 10, driver: "Max Verstappen", team: "Red Bull", year: 2022,
@@ -98,7 +102,7 @@ const RADIO_DB = [
 
   // === KIMI RÄIKKÖNEN ===
   {
-    id: 11, driver: "Kimi Räikkönen", team: "Ferrari", year: 2012,
+    id: 11, driver: "Kimi Räikkönen", team: "Lotus", year: 2012,
     fullQuote: "Leave me alone, I know what I'm doing.",
     correctDriver: "Kimi Räikkönen",
     wrongDrivers: ["Sebastian Vettel", "Felipe Massa", "Romain Grosjean"],
@@ -108,21 +112,21 @@ const RADIO_DB = [
   },
   {
     id: 12, driver: "Kimi Räikkönen", team: "Ferrari", year: 2018,
-    fullQuote: "I had a call of nature. My engineer told me to go to the bathroom in my suit.",
+    fullQuote: "Is the drink on or not? You mean the slow button?",
     correctDriver: "Kimi Räikkönen",
     wrongDrivers: ["Valtteri Bottas", "Sebastian Vettel", "Fernando Alonso"],
-    partialQuote: "I had a call of ___. My engineer told me to go to the bathroom in my suit.",
-    missingPart: "nature",
-    wrongParts: ["duty", "the team", "strategy"]
+    partialQuote: "Is the ___ on or not? You mean the slow button?",
+    missingPart: "drink",
+    wrongParts: ["radio", "tyres", "power"]
   },
   {
-    id: 13, driver: "Kimi Räikkönen", team: "Lotus", year: 2013,
-    fullQuote: "Bwoah, okay.",
+    id: 13, driver: "Kimi Räikkönen", team: "Ferrari", year: 2017,
+    fullQuote: "Gloves and steering wheel! Hey! Tell him to give it to me!",
     correctDriver: "Kimi Räikkönen",
     wrongDrivers: ["Romain Grosjean", "Lewis Hamilton", "Mark Webber"],
-    partialQuote: "___, okay.",
-    missingPart: "Bwoah",
-    wrongParts: ["Yes", "Alright", "Roger"]
+    partialQuote: "Gloves and ___! Hey! Tell him to give it to me!",
+    missingPart: "steering wheel",
+    wrongParts: ["helmet", "visor", "balaclava"]
   },
 
   // === CHARLES LECLERC ===
@@ -136,87 +140,87 @@ const RADIO_DB = [
     wrongParts: ["pit stop", "tyres", "situation"]
   },
   {
-    id: 15, driver: "Charles Leclerc", team: "Ferrari", year: 2021,
-    fullQuote: "I'm giving everything. I have nothing more to give.",
+    id: 15, driver: "Charles Leclerc", team: "Ferrari", year: 2019,
+    fullQuote: "I am stupid. I am stupid. I switch off everything.",
     correctDriver: "Charles Leclerc",
     wrongDrivers: ["Sebastian Vettel", "Lewis Hamilton", "Lando Norris"],
-    partialQuote: "I'm giving everything. I have nothing more to ___.",
-    missingPart: "give",
-    wrongParts: ["offer", "try", "push"]
+    partialQuote: "I am ___. I am stupid. I switch off everything.",
+    missingPart: "stupid",
+    wrongParts: ["sorry", "done", "out"]
   },
 
   // === FERNANDO ALONSO ===
   {
-    id: 16, driver: "Fernando Alonso", team: "McLaren", year: 2007,
-    fullQuote: "We are multi-1 Heikki, we are multi-1.",
+    id: 16, driver: "Fernando Alonso", team: "McLaren", year: 2015,
+    fullQuote: "GP2 engine! GP2! Aargh!",
     correctDriver: "Fernando Alonso",
-    wrongDrivers: ["Lewis Hamilton", "Heikki Kovalainen", "Jenson Button"],
-    partialQuote: "We are ___ Heikki, we are multi-1.",
-    missingPart: "multi-1",
-    wrongParts: ["leading", "first", "winning"]
+    wrongDrivers: ["Lewis Hamilton", "Jenson Button", "Stoffel Vandoorne"],
+    partialQuote: "___ engine! GP2! Aargh!",
+    missingPart: "GP2",
+    wrongParts: ["F3", "Kart", "Tractor"]
   },
   {
-    id: 17, driver: "Fernando Alonso", team: "Alpine", year: 2021,
-    fullQuote: "This is the best car I've driven since... a long time.",
+    id: 17, driver: "Fernando Alonso", team: "McLaren", year: 2017,
+    fullQuote: "No more radio for the rest of the race.",
     correctDriver: "Fernando Alonso",
     wrongDrivers: ["Esteban Ocon", "Carlos Sainz", "Sebastian Vettel"],
-    partialQuote: "This is the best car I've ___ since... a long time.",
-    missingPart: "driven",
-    wrongParts: ["raced", "tested", "felt"]
+    partialQuote: "No more ___ for the rest of the race.",
+    missingPart: "radio",
+    wrongParts: ["pit stops", "updates", "talking"]
   },
   {
-    id: 18, driver: "Fernando Alonso", team: "Renault", year: 2006,
-    fullQuote: "Grazie ragazzi! World champions again!",
+    id: 18, driver: "Fernando Alonso", team: "Ferrari", year: 2012,
+    fullQuote: "All the time you have to leave a space!",
     correctDriver: "Fernando Alonso",
-    wrongDrivers: ["Michael Schumacher", "Rubens Barrichello", "Jenson Button"],
-    partialQuote: "Grazie ragazzi! World ___ again!",
-    missingPart: "champions",
-    wrongParts: ["champions!", "winners", "number one"]
+    wrongDrivers: ["Michael Schumacher", "Felipe Massa", "Jenson Button"],
+    partialQuote: "All the time you have to leave a ___!",
+    missingPart: "space",
+    wrongParts: ["gap", "lane", "margin"]
   },
 
   // === LANDO NORRIS ===
   {
-    id: 19, driver: "Lando Norris", team: "McLaren", year: 2020,
-    fullQuote: "Yeah, I'm fine. I think I just need to go to hospital to check a few things.",
+    id: 19, driver: "Lando Norris", team: "McLaren", year: 2021,
+    fullQuote: "No! Shut up! Leave me alone, I'm trying to concentrate!",
     correctDriver: "Lando Norris",
     wrongDrivers: ["George Russell", "Max Verstappen", "Carlos Sainz"],
-    partialQuote: "Yeah, I'm fine. I think I just need to go to ___ to check a few things.",
-    missingPart: "hospital",
-    wrongParts: ["the garage", "the medical centre", "parc fermé"]
+    partialQuote: "No! Shut up! Leave me alone, I'm trying to ___!",
+    missingPart: "concentrate",
+    wrongParts: ["brake", "overtake", "defend"]
   },
   {
-    id: 20, driver: "Lando Norris", team: "McLaren", year: 2023,
-    fullQuote: "The car is incredible today! Absolutely loving it!",
+    id: 20, driver: "Lando Norris", team: "McLaren", year: 2019,
+    fullQuote: "It's broken! It's bwoken! Anti-stall!",
     correctDriver: "Lando Norris",
     wrongDrivers: ["Oscar Piastri", "Carlos Sainz", "Max Verstappen"],
-    partialQuote: "The car is incredible today! Absolutely ___ it!",
-    missingPart: "loving",
-    wrongParts: ["enjoying", "feeling", "nailing"]
+    partialQuote: "It's broken! It's ___! Anti-stall!",
+    missingPart: "bwoken",
+    wrongParts: ["gone", "stuck", "finished"]
   },
 
   // === GEORGE RUSSELL ===
   {
     id: 21, driver: "George Russell", team: "Mercedes", year: 2022,
-    fullQuote: "We should be fighting for the championship, not... this.",
+    fullQuote: "I'm forecasting rain on my visor — wait, that's sweat.",
     correctDriver: "George Russell",
     wrongDrivers: ["Lewis Hamilton", "Valtteri Bottas", "Max Verstappen"],
-    partialQuote: "We should be fighting for the ___, not... this.",
-    missingPart: "championship",
-    wrongParts: ["podium", "win", "points"]
+    partialQuote: "I'm forecasting rain on my visor — wait, that's ___.",
+    missingPart: "sweat",
+    wrongParts: ["spray", "oil", "mist"]
   },
   {
-    id: 22, driver: "George Russell", team: "Williams", year: 2020,
-    fullQuote: "I'm actually crying. This is insane. Best day of my life.",
+    id: 22, driver: "George Russell", team: "Mercedes", year: 2022,
+    fullQuote: "I'm speechless. On the in-lap all these memories came flooding back.",
     correctDriver: "George Russell",
     wrongDrivers: ["Nicholas Latifi", "Lewis Hamilton", "Valtteri Bottas"],
-    partialQuote: "I'm actually ___. This is insane. Best day of my life.",
-    missingPart: "crying",
-    wrongParts: ["overwhelmed", "shaking", "speechless"]
+    partialQuote: "I'm ___. On the in-lap all these memories came flooding back.",
+    missingPart: "speechless",
+    wrongParts: ["overwhelmed", "shaking", "crying"]
   },
 
   // === MARK WEBBER ===
   {
-    id: 23, driver: "Mark Webber", team: "Red Bull", year: 2012,
+    id: 23, driver: "Mark Webber", team: "Red Bull", year: 2010,
     fullQuote: "Not bad for a number two driver.",
     correctDriver: "Mark Webber",
     wrongDrivers: ["Sebastian Vettel", "Jenson Button", "Felipe Massa"],
@@ -239,39 +243,39 @@ const RADIO_DB = [
   // === JENSON BUTTON ===
   {
     id: 25, driver: "Jenson Button", team: "Brawn GP", year: 2009,
-    fullQuote: "We did it! We are world champions! I can't believe it!",
+    fullQuote: "We are the champions, my friends! We did it!",
     correctDriver: "Jenson Button",
     wrongDrivers: ["Rubens Barrichello", "Lewis Hamilton", "Sebastian Vettel"],
-    partialQuote: "We did it! We are world ___! I can't believe it!",
+    partialQuote: "We are the ___, my friends! We did it!",
     missingPart: "champions",
-    wrongParts: ["winners", "the best", "number one"]
+    wrongParts: ["winners", "greatest", "number one"]
   },
 
   // === MICHAEL SCHUMACHER ===
   {
-    id: 26, driver: "Michael Schumacher", team: "Ferrari", year: 2004,
-    fullQuote: "Every time I get in the car, I feel like I'm the best driver in the world.",
+    id: 26, driver: "Michael Schumacher", team: "Ferrari", year: 2000,
+    fullQuote: "We did it! We did it! Thank you everybody, you are fantastic!",
     correctDriver: "Michael Schumacher",
     wrongDrivers: ["Rubens Barrichello", "Fernando Alonso", "Mika Häkkinen"],
-    partialQuote: "Every time I get in the car, I feel like I'm the ___ in the world.",
-    missingPart: "best driver",
-    wrongParts: ["fastest", "most prepared", "strongest"]
+    partialQuote: "We did it! We did it! Thank you everybody, you are ___!",
+    missingPart: "fantastic",
+    wrongParts: ["incredible", "amazing", "the best"]
   },
 
   // === CARLOS SAINZ ===
   {
     id: 27, driver: "Carlos Sainz", team: "Ferrari", year: 2022,
-    fullQuote: "I just don't know what to say. Today was the day, the day I've been working for all my career.",
+    fullQuote: "Stop inventing! Stop inventing, guys!",
     correctDriver: "Carlos Sainz",
     wrongDrivers: ["Charles Leclerc", "Max Verstappen", "Fernando Alonso"],
-    partialQuote: "I just don't know what to say. Today was the ___, the day I've been working for all my career.",
-    missingPart: "day",
-    wrongParts: ["moment", "race", "win"]
+    partialQuote: "Stop ___! Stop inventing, guys!",
+    missingPart: "inventing",
+    wrongParts: ["guessing", "talking", "panicking"]
   },
 
   // === VALTTERI BOTTAS ===
   {
-    id: 28, driver: "Valtteri Bottas", team: "Mercedes", year: 2020,
+    id: 28, driver: "Valtteri Bottas", team: "Mercedes", year: 2019,
     fullQuote: "To whom it may concern: F*ck you.",
     correctDriver: "Valtteri Bottas",
     wrongDrivers: ["Lewis Hamilton", "Max Verstappen", "Sebastian Vettel"],
@@ -283,12 +287,12 @@ const RADIO_DB = [
   // === PIERRE GASLY ===
   {
     id: 29, driver: "Pierre Gasly", team: "AlphaTauri", year: 2020,
-    fullQuote: "Oh my god! Oh my god! I can't believe it! This is incredible! P1? P1!",
+    fullQuote: "Oh my god! What did we just do?! We won the race!",
     correctDriver: "Pierre Gasly",
     wrongDrivers: ["Daniil Kvyat", "Carlos Sainz", "Kevin Magnussen"],
-    partialQuote: "Oh my god! Oh my god! I can't believe it! This is ___! P1? P1!",
-    missingPart: "incredible",
-    wrongParts: ["amazing", "unbelievable", "insane"]
+    partialQuote: "Oh my god! What did we just ___?! We won the race!",
+    missingPart: "do",
+    wrongParts: ["win", "see", "pull off"]
   },
 
   // === ESTEBAN OCON ===

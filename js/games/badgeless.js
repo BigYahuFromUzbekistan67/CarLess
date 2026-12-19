@@ -24,19 +24,69 @@ const BadgeLess = {
   ZOOM_LEVELS: [2.8, 2.35, 1.95, 1.6, 1.25, 1.0],
   HINTS_AFTER_GUESSES: 3,
 
+  BRAND_ALIASES: {
+    mercedes: 'mercedesbenz',
+    merc: 'mercedesbenz',
+    vw: 'volkswagen',
+    chevy: 'chevrolet',
+    alfa: 'alfaromeo',
+    rolls: 'rollsroyce',
+    aston: 'astonmartin',
+    landrover: 'landrover',
+    lambo: 'lamborghini',
+    beemer: 'bmw',
+    bimmer: 'bmw'
+  },
+
+  t(key, vars, fallback) {
+    if (typeof I18n !== 'undefined') return I18n.t(key, vars);
+    return fallback;
+  },
+
+  compactMake(s) {
+    return normalizeText(s).replace(/[^a-z0-9]/g, '');
+  },
+
+  resolveKnownMake(raw) {
+    const c = this.compactMake(raw);
+    if (!c) return null;
+    const aliased = this.BRAND_ALIASES[c] || c;
+    return LOGOS_DB.find(l => this.compactMake(l.make) === aliased) || null;
+  },
+
   init() {
     document.addEventListener('screenChange', (e) => {
       if (e.detail.screen === 'screen-badgeless-setup') {
         this.clearTimers();
         this.setupScreen();
-      } else if (e.detail.screen !== 'screen-badgeless') {
+      } else if (e.detail.screen === 'screen-badgeless') {
+        // Guard against returning to screen-badgeless via Browser Back after a session ended
+        if (!this.currentLogo || this.isTransitioning) {
+          Router.show('screen-badgeless-setup');
+        }
+      } else {
         this.clearTimers();
       }
     });
 
     document.addEventListener('gameEnd', () => {
       this.clearTimers();
+      this.currentLogo = null;
+      this.isTransitioning = false;
     });
+
+    document.addEventListener('languageChange', () => {
+      this.updateHud();
+    });
+  },
+
+  updateHud() {
+    const roundEl = document.getElementById('bl-round');
+    const scoreEl = document.getElementById('bl-score');
+    const wrongEl = document.getElementById('bl-wrong-count');
+    if (roundEl) roundEl.textContent = this.t('hud_round', { n: this.totalRounds }, `Round ${this.totalRounds}`);
+    if (scoreEl) scoreEl.textContent = this.t('hud_score', { n: this.score }, `Score: ${this.score}`);
+    if (wrongEl) wrongEl.textContent = this.t('bl_wrong', { n: this.wrongGuesses }, `Wrong: ${this.wrongGuesses}`);
   },
 
   clearTimers() {
@@ -115,9 +165,14 @@ const BadgeLess = {
     document.getElementById('bl-submit').disabled = false;
     document.getElementById('bl-skip').disabled = false;
 
-    document.getElementById('bl-wrong-count').textContent = `Wrong: ${this.wrongGuesses}`;
-    document.getElementById('bl-score').textContent = `Score: ${this.score}`;
-    document.getElementById('bl-round').textContent = `Round ${this.totalRounds}`;
+    const finishBtn = document.getElementById('bl-finish');
+    if (finishBtn) {
+      finishBtn.style.display = this.score > 0 ? 'inline-flex' : 'none';
+      finishBtn.disabled = false;
+      finishBtn.onclick = () => this.finishSession();
+    }
+
+    this.updateHud();
 
     const imgContainer = document.getElementById('bl-image-container');
     showLoading(imgContainer, 'Loading logo...');
@@ -125,21 +180,23 @@ const BadgeLess = {
     const useFullEmblem = this.currentMode === 'pixelated' || this.currentMode === 'zoomed';
     const imageUrl = await WikimediaAPI.getLogoUrl(this.currentLogo, useFullEmblem);
     if (run !== this.runId) return;
-    imgContainer.innerHTML = '';
 
     if (imageUrl) {
       const img = document.createElement('img');
-      img.src = imageUrl;
       img.id = 'bl-logo-img';
       img.className = 'logo-image';
+      img.alt = 'Mystery car brand logo';
       this.originalImgElement = img;
 
+      // Bind onload BEFORE src and keep img off-DOM until processed so there is zero unpixelated/unzoomed flash!
       img.onload = () => {
         if (run !== this.runId) return;
         this.renderLogoForMode(img);
       };
-      // Append initially so onload always fires cleanly
-      imgContainer.appendChild(img);
+      img.src = imageUrl;
+      if (img.complete && img.naturalWidth > 0) {
+        this.renderLogoForMode(img);
+      }
     } else {
       // Auto-skip if image fails to load
       this.totalRounds = Math.max(0, this.totalRounds - 1);
@@ -150,9 +207,8 @@ const BadgeLess = {
     // Filter out already-guessed wrong brands for the rest of this round (bind autocomplete once)
     if (!this.autocompleteBound) {
       this.autocompleteBound = true;
-      const norm = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
       createAutocomplete(input, (query) => {
-        return searchMakes(query).filter(m => !this.triedMakes.includes(norm(m)));
+        return searchMakes(query).filter(m => !this.triedMakes.includes(this.compactMake(m)));
       }, (val) => {
         input.value = val;
       });
@@ -165,7 +221,7 @@ const BadgeLess = {
 
     document.getElementById('bl-submit').onclick = () => this.checkAnswer();
     input.onkeydown = (e) => {
-      if (e.key === 'Enter') {
+      if (e.key === 'Enter' && !e.repeat) {
         e.preventDefault();
         this.checkAnswer();
       }
@@ -182,6 +238,8 @@ const BadgeLess = {
       img.style.filter = 'none';
       img.style.transform = 'none';
       img.style.imageRendering = 'auto';
+      container.innerHTML = '';
+      container.appendChild(img);
       return;
     }
 
@@ -233,6 +291,8 @@ const BadgeLess = {
     if (this.currentMode === 'zoomed') {
       const zoomScale = this.ZOOM_LEVELS[Math.min(this.wrongGuesses, this.ZOOM_LEVELS.length - 1)];
       let frame = document.getElementById('bl-zoom-frame');
+      img.style.transformOrigin = this.zoomOrigin;
+      img.style.transform = `scale(${zoomScale})`;
       if (!frame) {
         container.innerHTML = '';
         frame = document.createElement('div');
@@ -241,45 +301,47 @@ const BadgeLess = {
         frame.appendChild(img);
         container.appendChild(frame);
       }
-      img.style.transformOrigin = this.zoomOrigin;
-      img.style.transform = `scale(${zoomScale})`;
     }
   },
 
   checkAnswer() {
-    if (this.isTransitioning) return;
+    if (this.isTransitioning || !this.currentLogo) return;
 
     const input = document.getElementById('bl-answer-input');
-    const answer = input.value.trim().toLowerCase();
-    const correct = this.currentLogo.make.toLowerCase();
+    const rawAnswer = input.value.trim();
     const feedback = document.getElementById('bl-feedback');
 
-    if (!answer) return;
+    if (!rawAnswer) return;
 
-    // Normalize accents (e.g. Skoda == Škoda, Citroen == Citroën) and compare full brand name
-    // (allowing punctuation/space differences like "Mercedes Benz" / "Mercedes" for "Mercedes-Benz")
-    const norm = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    const compact = (s) => norm(s).replace(/[^a-z0-9]/g, '');
-    const nAns = norm(answer);
-    const nCor = norm(correct);
-    const cAns = compact(answer);
-    const cCor = compact(correct);
-    const isMercedesAlias = cCor === 'mercedesbenz' && cAns === 'mercedes';
+    const matchedBrand = this.resolveKnownMake(rawAnswer);
+    const cCor = this.compactMake(this.currentLogo.make);
+    const cAns = matchedBrand ? this.compactMake(matchedBrand.make) : this.compactMake(rawAnswer);
 
-    if (nAns === nCor || cAns === cCor || isMercedesAlias) {
+    // Block unrecognized gibberish so players cannot farm free reveals/hints by submitting "zzz"
+    if (!matchedBrand) {
+      feedback.textContent = this.t('bl_not_found', {}, '⚠️ Brand not recognized! Pick a brand from the autocomplete suggestions.');
+      feedback.className = 'feedback info';
+      return;
+    }
+
+    if (cAns === cCor) {
       this.isTransitioning = true;
       input.disabled = true;
       document.getElementById('bl-submit').disabled = true;
+      document.getElementById('bl-skip').disabled = true;
+      const finishBtn = document.getElementById('bl-finish');
+      if (finishBtn) finishBtn.disabled = true;
 
-      feedback.textContent = `✅ Correct! It's ${this.currentLogo.make}!`;
+      feedback.textContent = this.t('bl_correct', { make: this.currentLogo.make }, `✅ Correct! It's ${this.currentLogo.make}!`);
       feedback.className = 'feedback correct';
       this.score++;
-      document.getElementById('bl-score').textContent = `Score: ${this.score}`;
+      this.updateHud();
 
       if (this.currentMode !== 'standard') {
         this.revealLogo();
       }
 
+      ScoreManager.setHighScore(`badgeless_${this.currentMode}`, this.score);
       if (ScoreManager.setHighScore('badgeless', this.score)) {
         this.isNewRecord = true;
       }
@@ -288,14 +350,19 @@ const BadgeLess = {
         this.nextRound();
       }, 1400);
     } else {
-      // Remember this wrong guess so it won't appear in autocomplete again this round
-      if (!this.triedMakes.includes(nAns)) {
-        this.triedMakes.push(nAns);
+      // Block duplicate wrong guesses so the same brand cannot be re-submitted for free reveals/hints
+      if (this.triedMakes.includes(cAns)) {
+        feedback.textContent = this.t('bl_already_tried', { make: matchedBrand.make }, `ℹ️ You already guessed ${matchedBrand.make}! Try a different brand.`);
+        feedback.className = 'feedback info';
+        input.value = '';
+        return;
       }
+
+      this.triedMakes.push(cAns);
       this.wrongGuesses++;
-      feedback.textContent = `❌ Wrong! Try again...`;
+      feedback.textContent = this.t('bl_wrong_msg', {}, '❌ Wrong! Try again...');
       feedback.className = 'feedback wrong';
-      document.getElementById('bl-wrong-count').textContent = `Wrong: ${this.wrongGuesses}`;
+      this.updateHud();
       input.value = '';
       const dd = document.querySelector('#screen-badgeless .autocomplete-dropdown');
       if (dd) dd.style.display = 'none';
@@ -337,32 +404,54 @@ const BadgeLess = {
       const hintsContainer = document.getElementById('bl-hints');
       const hintEl = document.createElement('div');
       hintEl.className = 'hint-item animate-in';
-      hintEl.innerHTML = `💡 <strong>Hint ${this.maxHintsShown}:</strong> ${hints[hintIndex]}`;
+      hintEl.innerHTML = `💡 <strong>Hint ${this.maxHintsShown}:</strong> ${escapeHtml(hints[hintIndex])}`;
       hintsContainer.appendChild(hintEl);
     }
   },
 
-  skipRound() {
+  finishSession() {
     if (this.isTransitioning) return;
+    this.isTransitioning = true;
+    this.clearTimers();
+    const completedRounds = Math.max(this.score, this.totalRounds - 1);
+    ScoreManager.setHighScore(`badgeless_${this.currentMode}`, this.score);
+    if (ScoreManager.setHighScore('badgeless', this.score)) {
+      this.isNewRecord = true;
+    }
+    showResultScreen({
+      gameId: 'badgeless',
+      gameName: `BadgeLess (${this.currentMode})`,
+      score: this.score,
+      maxScore: completedRounds,
+      isNewRecord: this.isNewRecord,
+      onPlayAgain: () => Router.show('screen-badgeless-setup')
+    });
+  },
+
+  skipRound() {
+    if (this.isTransitioning || !this.currentLogo) return;
     this.isTransitioning = true;
 
     const input = document.getElementById('bl-answer-input');
     input.disabled = true;
     document.getElementById('bl-submit').disabled = true;
     document.getElementById('bl-skip').disabled = true;
+    const finishBtn = document.getElementById('bl-finish');
+    if (finishBtn) finishBtn.disabled = true;
 
     const feedback = document.getElementById('bl-feedback');
-    feedback.textContent = `The answer was: ${this.currentLogo.make}`;
+    feedback.textContent = this.t('bl_answer_was', { make: this.currentLogo.make }, `The answer was: ${this.currentLogo.make}`);
     feedback.className = 'feedback info';
     this.revealLogo();
 
     this.scheduleTimer(() => {
+      ScoreManager.setHighScore(`badgeless_${this.currentMode}`, this.score);
       if (ScoreManager.setHighScore('badgeless', this.score)) {
         this.isNewRecord = true;
       }
       showResultScreen({
         gameId: 'badgeless',
-        gameName: 'BadgeLess',
+        gameName: `BadgeLess (${this.currentMode})`,
         score: this.score,
         maxScore: this.totalRounds,
         isNewRecord: this.isNewRecord,

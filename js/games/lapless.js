@@ -1,5 +1,5 @@
 // LapLess - Lap Time Comparison Game
-// Smooth PriceLess-style card glide & lap-time count-up animations + local car & track photos
+// Smooth PriceLess-style card glide & lap-time count-up animations + circuit rotation
 
 const LapLess = {
   category: 'all',
@@ -7,6 +7,7 @@ const LapLess = {
   rightCar: null,
   currentTrack: '',
   usedIds: [],
+  roundsOnTrack: 0,
   score: 0,
   streak: 0,
   isBusy: false,
@@ -14,6 +15,11 @@ const LapLess = {
   timers: [],
   lapRaf: null,
   runId: 0,
+
+  t(key, vars, fallback) {
+    if (typeof I18n !== 'undefined') return I18n.t(key, vars);
+    return fallback;
+  },
 
   init() {
     document.querySelectorAll('#screen-lapless-setup .difficulty-btn').forEach(btn => {
@@ -34,6 +40,33 @@ const LapLess = {
     document.addEventListener('gameEnd', () => {
       this.cancelPending();
     });
+
+    document.addEventListener('languageChange', () => {
+      if (Router.currentScreen === 'screen-lapless') {
+        this.updateHud();
+      }
+    });
+
+    // Keyboard shortcuts: Left/Up = left car, Right/Down = right car
+    window.addEventListener('keydown', (e) => {
+      if (Router.currentScreen !== 'screen-lapless' || this.isBusy || e.repeat) return;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        this.pickCar('left');
+      } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        this.pickCar('right');
+      }
+    });
+  },
+
+  updateHud() {
+    const scoreEl = document.getElementById('ll-score');
+    const streakEl = document.getElementById('ll-streak');
+    const bestEl = document.getElementById('ll-highscore');
+    if (scoreEl) scoreEl.textContent = this.t('pl_score', { n: this.score }, `Score: ${this.score}`);
+    if (streakEl) streakEl.textContent = this.t('pl_streak', { n: this.streak }, `Streak: ${this.streak}`);
+    if (bestEl) bestEl.textContent = this.t('pl_best', { n: ScoreManager.getHighScore('lapless') }, `Best: ${ScoreManager.getHighScore('lapless')}`);
   },
 
   cancelPending() {
@@ -93,6 +126,7 @@ const LapLess = {
   startGame() {
     this.cancelPending();
     this.usedIds = [];
+    this.roundsOnTrack = 0;
     this.score = 0;
     this.streak = 0;
     this.isBusy = false;
@@ -100,17 +134,19 @@ const LapLess = {
     this.setupInitialMatchup();
   },
 
-  pickInitialPair() {
+  getValidTracks(excludeTrack = null) {
     const pool = this.getPool();
     const byTrack = {};
     pool.forEach(item => {
       if (!byTrack[item.track]) byTrack[item.track] = [];
       byTrack[item.track].push(item);
     });
-    const validTracks = Object.keys(byTrack).filter(t => byTrack[t].length >= 2);
-    if (validTracks.length === 0) return null;
+    const allValid = Object.keys(byTrack).filter(t => byTrack[t].length >= 2);
+    const filtered = excludeTrack ? allValid.filter(t => t !== excludeTrack) : allValid;
+    return { byTrack, tracks: filtered.length > 0 ? filtered : allValid };
+  },
 
-    const track = validTracks[Math.floor(Math.random() * validTracks.length)];
+  pickPairOnTrack(track, byTrack) {
     const list = shuffle(byTrack[track]);
     for (let i = 0; i < list.length; i++) {
       for (let j = i + 1; j < list.length; j++) {
@@ -122,17 +158,34 @@ const LapLess = {
     return { track, left: list[0], right: list[1] };
   },
 
-  // Pick next challenger on the SAME track (so rightCar smoothly slides into left slot like PriceLess!)
-  pickNextOnCurrentTrack() {
-    const pool = this.getPool().filter(c =>
+  pickInitialPair(excludeTrack = null) {
+    const { byTrack, tracks } = this.getValidTracks(excludeTrack);
+    if (tracks.length === 0) return null;
+    const track = tracks[Math.floor(Math.random() * tracks.length)];
+    return this.pickPairOnTrack(track, byTrack);
+  },
+
+  // Pick next challenger on the SAME track, or signal a circuit switch when track pool is exhausted (or after 4 rounds)
+  pickNextChallenger() {
+    const unusedOnTrack = this.getPool().filter(c =>
       c.track === this.currentTrack &&
       !this.usedIds.includes(c.id) &&
       c.timeSec !== this.rightCar.timeSec
     );
-    if (pool.length > 0) {
-      return pool[Math.floor(Math.random() * pool.length)];
+
+    const { tracks: otherTracks } = this.getValidTracks(this.currentTrack);
+    const hasOtherTrack = otherTracks.some(t => t !== this.currentTrack);
+
+    // Rotate circuits smoothly after 4 rounds on one track OR once all cars on current track have been played
+    if (hasOtherTrack && (unusedOnTrack.length === 0 || this.roundsOnTrack >= 4)) {
+      const nextPair = this.pickInitialPair(this.currentTrack);
+      if (nextPair) return { switchTrack: true, pair: nextPair };
     }
-    // Reset used list for current track (keep current rightCar)
+
+    if (unusedOnTrack.length > 0) {
+      return { switchTrack: false, car: unusedOnTrack[Math.floor(Math.random() * unusedOnTrack.length)] };
+    }
+
     const fallback = this.getPool().filter(c =>
       c.track === this.currentTrack &&
       c.id !== this.rightCar.id &&
@@ -140,7 +193,7 @@ const LapLess = {
     );
     if (fallback.length > 0) {
       this.usedIds = [this.rightCar.id];
-      return fallback[Math.floor(Math.random() * fallback.length)];
+      return { switchTrack: false, car: fallback[Math.floor(Math.random() * fallback.length)] };
     }
     return null;
   },
@@ -156,6 +209,7 @@ const LapLess = {
       metaEl.textContent = info ? `${info.length} • ${info.turns} • ${info.country}` : '';
     }
     if (imgEl && info && info.localImage) {
+      imgEl.onerror = () => { imgEl.style.display = 'none'; };
       imgEl.src = info.localImage;
       imgEl.alt = this.currentTrack;
       imgEl.style.display = 'block';
@@ -170,6 +224,7 @@ const LapLess = {
     if (!pair) return;
 
     this.currentTrack = pair.track;
+    this.roundsOnTrack = 1;
     this.leftCar = pair.left;
     this.rightCar = pair.right;
     this.usedIds = [pair.left.id, pair.right.id];
@@ -185,9 +240,7 @@ const LapLess = {
   },
 
   renderGameSync(leftImgEl, rightImgEl) {
-    document.getElementById('ll-score').textContent = `Score: ${this.score}`;
-    document.getElementById('ll-streak').textContent = `Streak: ${this.streak}`;
-    document.getElementById('ll-highscore').textContent = `Best: ${ScoreManager.getHighScore('lapless')}`;
+    this.updateHud();
 
     this.renderCardSync('left', this.leftCar, true, leftImgEl);
     this.renderCardSync('right', this.rightCar, false, rightImgEl);
@@ -287,9 +340,15 @@ const LapLess = {
     document.getElementById('ll-pick-left').disabled = true;
     document.getElementById('ll-pick-right').disabled = true;
 
-    // Preload next car image in parallel with lap-time count-up animation (exact same 60fps technique as PriceLess)
-    const upcomingCar = isCorrect ? this.pickNextOnCurrentTrack() : null;
-    const upcomingImgPromise = upcomingCar ? this.preloadDecodedImage(upcomingCar) : Promise.resolve(null);
+    const nextPlan = isCorrect ? this.pickNextChallenger() : null;
+    const preloadPromise = !nextPlan
+      ? Promise.resolve(null)
+      : nextPlan.switchTrack
+        ? Promise.all([
+            this.preloadDecodedImage(nextPlan.pair.left),
+            this.preloadDecodedImage(nextPlan.pair.right)
+          ])
+        : this.preloadDecodedImage(nextPlan.car);
 
     await this.animateLapTime('right', this.rightCar.timeSec, this.rightCar.timeStr, 900);
     if (run !== this.runId) return;
@@ -297,17 +356,23 @@ const LapLess = {
     if (isCorrect) {
       this.score += 1;
       this.streak += 1;
-      fb.textContent = `✅ Faster! ${picked.make} ${picked.model} (${picked.timeStr}) beats ${other.make} ${other.model} (${other.timeStr})!`;
+      const isTie = picked.timeSec === other.timeSec;
+      fb.textContent = isTie
+        ? `✅ Tie! Both cars lapped ${picked.timeStr}!`
+        : this.t(
+            'll_faster',
+            { winner: `${picked.make} ${picked.model}`, time: picked.timeStr, loser: `${other.make} ${other.model}`, otherTime: other.timeStr },
+            `✅ Faster! ${picked.make} ${picked.model} (${picked.timeStr}) beats ${other.make} ${other.model} (${other.timeStr})!`
+          );
       fb.className = 'feedback correct';
 
+      ScoreManager.setHighScore(`lapless_${this.category}`, this.score);
       if (ScoreManager.setHighScore('lapless', this.score)) {
         this.isNewRecord = true;
       }
-      document.getElementById('ll-score').textContent = `Score: ${this.score}`;
-      document.getElementById('ll-streak').textContent = `Streak: ${this.streak}`;
-      document.getElementById('ll-highscore').textContent = `Best: ${ScoreManager.getHighScore('lapless')}`;
+      this.updateHud();
 
-      if (!upcomingCar) {
+      if (!nextPlan) {
         this.scheduleTimer(() => {
           showResultScreen({
             gameId: 'lapless',
@@ -322,8 +387,51 @@ const LapLess = {
         return;
       }
 
-      const upcomingImg = await upcomingImgPromise;
+      const preloaded = await preloadPromise;
       if (run !== this.runId) return;
+
+      if (nextPlan.switchTrack) {
+        // Smooth fade switch to a new circuit!
+        const [newLeftImg, newRightImg] = preloaded;
+        this.scheduleTimer(() => {
+          const leftCard = document.getElementById('ll-card-left');
+          const rightCard = document.getElementById('ll-card-right');
+          leftCard.style.transition = 'opacity 0.35s ease, transform 0.35s ease';
+          rightCard.style.transition = 'opacity 0.35s ease, transform 0.35s ease';
+          leftCard.style.opacity = '0';
+          rightCard.style.opacity = '0';
+          leftCard.style.transform = 'scale(0.96)';
+          rightCard.style.transform = 'scale(0.96)';
+
+          this.scheduleTimer(() => {
+            this.currentTrack = nextPlan.pair.track;
+            this.roundsOnTrack = 1;
+            this.leftCar = nextPlan.pair.left;
+            this.rightCar = nextPlan.pair.right;
+            this.usedIds = [nextPlan.pair.left.id, nextPlan.pair.right.id];
+
+            this.renderTrackInfo();
+            this.renderGameSync(newLeftImg, newRightImg);
+
+            void leftCard.offsetWidth;
+            leftCard.style.opacity = '1';
+            rightCard.style.opacity = '1';
+            leftCard.style.transform = 'scale(1)';
+            rightCard.style.transform = 'scale(1)';
+
+            this.scheduleTimer(() => {
+              leftCard.style.transition = '';
+              rightCard.style.transition = '';
+              leftCard.style.transform = '';
+              rightCard.style.transform = '';
+            }, 380);
+          }, 360);
+        }, 1000);
+        return;
+      }
+
+      const upcomingCar = nextPlan.car;
+      const upcomingImg = preloaded;
 
       this.scheduleTimer(() => {
         const leftCard = document.getElementById('ll-card-left');
@@ -332,33 +440,33 @@ const LapLess = {
 
         const leftRect = leftCard.getBoundingClientRect();
         const rightRect = rightCard.getBoundingClientRect();
-        const deltaX = Math.round(rightRect.left - leftRect.left);
+        const isVertical = Math.abs(rightRect.left - leftRect.left) < 12 && rightRect.top > leftRect.top;
+        const deltaX = isVertical ? 0 : Math.round(rightRect.left - leftRect.left);
+        const deltaY = isVertical ? Math.round(rightRect.top - leftRect.top) : 0;
 
-        // Phase 1: Slide old left card out to the left
         leftCard.style.transition = 'transform 0.55s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.45s ease';
-        leftCard.style.transform = 'translate3d(-90px, 0, 0)';
+        leftCard.style.transform = isVertical ? 'translate3d(0, -60px, 0)' : 'translate3d(-90px, 0, 0)';
         leftCard.style.opacity = '0';
 
         this.scheduleTimer(() => {
           this.leftCar = this.rightCar;
           this.rightCar = upcomingCar;
           this.usedIds.push(upcomingCar.id);
+          this.roundsOnTrack += 1;
 
-          // Snap both cards before paint
           leftCard.style.transition = 'none';
           rightCard.style.transition = 'none';
-          leftCard.style.transform = `translate3d(${deltaX}px, 0, 0)`;
+          leftCard.style.transform = `translate3d(${deltaX}px, ${deltaY}px, 0)`;
           leftCard.style.opacity = '1';
-          rightCard.style.transform = 'translate3d(120px, 0, 0)';
+          rightCard.style.transform = isVertical ? 'translate3d(0, 80px, 0)' : 'translate3d(120px, 0, 0)';
           rightCard.style.opacity = '0';
 
           this.renderGameSync(existingRightImg, upcomingImg);
 
           void leftCard.offsetWidth;
 
-          // Phase 2: Glide right card into left slot and new challenger in from right
-          leftCard.style.transition = 'transform 0.8s cubic-bezier(0.22, 1, 0.36, 1)';
-          rightCard.style.transition = 'transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease';
+          leftCard.style.transition = 'transform 0.7s cubic-bezier(0.22, 1, 0.36, 1)';
+          rightCard.style.transition = 'transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease';
           leftCard.style.transform = 'translate3d(0, 0, 0)';
           rightCard.style.transform = 'translate3d(0, 0, 0)';
           rightCard.style.opacity = '1';
@@ -366,13 +474,18 @@ const LapLess = {
           this.scheduleTimer(() => {
             leftCard.style.transition = '';
             rightCard.style.transition = '';
-          }, 820);
+          }, 720);
         }, 560);
-      }, 1050);
+      }, 1000);
     } else {
-      fb.textContent = `❌ Slower! ${other.make} ${other.model} (${other.timeStr}) was faster than ${picked.make} ${picked.model} (${picked.timeStr}).`;
+      fb.textContent = this.t(
+        'll_slower',
+        { winner: `${other.make} ${other.model}`, time: other.timeStr, loser: `${picked.make} ${picked.model}`, otherTime: picked.timeStr },
+        `❌ Slower! ${other.make} ${other.model} (${other.timeStr}) was faster than ${picked.make} ${picked.model} (${picked.timeStr}).`
+      );
       fb.className = 'feedback wrong';
 
+      ScoreManager.setHighScore(`lapless_${this.category}`, this.score);
       if (ScoreManager.setHighScore('lapless', this.score)) {
         this.isNewRecord = true;
       }

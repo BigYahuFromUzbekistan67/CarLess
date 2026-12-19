@@ -189,10 +189,10 @@ const GodMode = {
     // TextLess: clean numbered list of all missing words
     if (Array.isArray(p.wordList)) {
       const items = p.wordList
-        .map((w, i) => `<span class="god-word-pill"><strong>${i + 1}.</strong> ${w}</span>`)
+        .map((w, i) => `<span class="god-word-pill"><strong>${i + 1}.</strong> ${escapeHtml(w)}</span>`)
         .join('');
       body.innerHTML = `
-        <div class="god-hud-label">${this.currentGame} — Correct Words</div>
+        <div class="god-hud-label">${escapeHtml(this.currentGame)} — Correct Words</div>
         <div class="god-word-list">${items}</div>
       `;
       return;
@@ -201,9 +201,9 @@ const GodMode = {
     // Head-to-head comparison (PriceLess / LapLess)
     if (p.detail) {
       body.innerHTML = `
-        <div class="god-hud-label">${this.currentGame} — ${p.label || 'Correct Pick'}</div>
-        <div class="god-hud-answer">${p.answer}</div>
-        <div class="god-hud-detail">${p.detail}</div>
+        <div class="god-hud-label">${escapeHtml(this.currentGame)} — ${escapeHtml(p.label || 'Correct Pick')}</div>
+        <div class="god-hud-answer">${escapeHtml(p.answer)}</div>
+        <div class="god-hud-detail">${escapeHtml(p.detail)}</div>
       `;
       return;
     }
@@ -211,8 +211,8 @@ const GodMode = {
     // Standard single answer / rarest Daily Drive answer / multiple-choice text
     const displayAns = p.answer || p.correctText || '—';
     body.innerHTML = `
-      <div class="god-hud-label">${this.currentGame} — ${p.label || 'Correct Answer'}</div>
-      <div class="god-hud-answer">${displayAns}</div>
+      <div class="god-hud-label">${escapeHtml(this.currentGame)} — ${escapeHtml(p.label || 'Correct Answer')}</div>
+      <div class="god-hud-answer">${escapeHtml(displayAns)}</div>
     `;
   }
 };

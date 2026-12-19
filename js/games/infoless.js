@@ -4,27 +4,33 @@ const InfoLess = {
   targetCar: null,
   guesses: [],
   hintsUsed: 0,
+  revealedHints: [],
   guessCount: 0,
   isRevealing: false,
   isGameOver: false,
   revealInterval: null,
   winTimer: null,
   giveUpTimer: null,
-  hintTimer: null,
-  
+  runId: 0,
+
   // Compact 9-column category config that fits on screen without horizontal scrolling
   CATEGORIES: [
-    { key: 'car',          label: 'Car' },
-    { key: 'type',         label: 'Body' },
-    { key: 'origin',       label: 'Origin' },
-    { key: 'year',         label: 'Year' },
-    { key: 'drivetrain',   label: 'Drive' },
-    { key: 'power',        label: 'Power' },
-    { key: 'engine',       label: 'Engine' },
-    { key: 'displacement', label: 'Size' },
-    { key: 'aspiration',   label: 'Induction' }
+    { key: 'car',          i18n: 'il_col_car',       label: 'Car' },
+    { key: 'type',         i18n: 'il_col_body',      label: 'Body' },
+    { key: 'origin',       i18n: 'il_col_origin',    label: 'Origin' },
+    { key: 'year',         i18n: 'il_col_year',      label: 'Year' },
+    { key: 'drivetrain',   i18n: 'il_col_drive',     label: 'Drive' },
+    { key: 'power',        i18n: 'il_col_fuel',      label: 'Fuel' },
+    { key: 'engine',       i18n: 'il_col_engine',    label: 'Engine' },
+    { key: 'displacement', i18n: 'il_col_size',      label: 'Size' },
+    { key: 'aspiration',   i18n: 'il_col_induction', label: 'Induction' }
   ],
-  
+
+  t(key, vars, fallback) {
+    if (typeof I18n !== 'undefined') return I18n.t(key, vars);
+    return fallback;
+  },
+
   init() {
     document.addEventListener('screenChange', (e) => {
       if (e.detail.screen === 'screen-infoless') {
@@ -37,9 +43,17 @@ const InfoLess = {
     document.addEventListener('gameEnd', () => {
       this.clearTimers();
     });
+
+    document.addEventListener('languageChange', () => {
+      if (Router.currentScreen === 'screen-infoless') {
+        this.updateHud();
+        this.renderCategoryHeaders();
+      }
+    });
   },
 
   clearTimers() {
+    this.runId++;
     if (this.revealInterval) {
       clearInterval(this.revealInterval);
       this.revealInterval = null;
@@ -52,17 +66,25 @@ const InfoLess = {
       clearTimeout(this.giveUpTimer);
       this.giveUpTimer = null;
     }
-    if (this.hintTimer) {
-      clearTimeout(this.hintTimer);
-      this.hintTimer = null;
+  },
+
+  updateHud() {
+    const guessesEl = document.getElementById('il-guess-count');
+    const hintsEl = document.getElementById('il-hints-count');
+    if (guessesEl) guessesEl.textContent = this.t('il_guesses_count', { n: this.guessCount }, `Guesses: ${this.guessCount}`);
+    if (hintsEl) hintsEl.textContent = this.t('il_hints_count', { n: this.hintsUsed }, `Hints: ${this.hintsUsed}`);
+    const hintBtn = document.getElementById('il-hint-btn');
+    if (hintBtn && !hintBtn.disabled) {
+      hintBtn.textContent = this.t('il_hint', {}, '💡 Hint (−15 pts)');
     }
   },
-  
+
   startGame() {
     this.clearTimers();
     this.targetCar = getRandomCar();
     this.guesses = [];
     this.hintsUsed = 0;
+    this.revealedHints = [];
     this.guessCount = 0;
     this.isRevealing = false;
     this.isGameOver = false;
@@ -74,16 +96,18 @@ const InfoLess = {
       });
     }
   },
-  
+
   renderGame() {
-    document.getElementById('il-guess-count').textContent = `Guesses: ${this.guessCount}`;
-    document.getElementById('il-hints-count').textContent = `Hints used: ${this.hintsUsed}`;
+    this.updateHud();
     document.getElementById('il-feedback').textContent = '';
     document.getElementById('il-feedback').className = 'feedback';
-    document.getElementById('il-hint-display').style.display = 'none';
+
+    const hintDisplay = document.getElementById('il-hint-display');
+    hintDisplay.innerHTML = '';
+    hintDisplay.style.display = 'none';
+
     document.getElementById('il-answer-reveal').style.display = 'none';
-    
-    // Setup autocomplete input (bind once; dynamically excludes already-guessed cars in the current round)
+
     const input = document.getElementById('il-car-input');
     input.value = '';
     input.disabled = false;
@@ -91,7 +115,7 @@ const InfoLess = {
     const hintBtn = document.getElementById('il-hint-btn');
     if (hintBtn) {
       hintBtn.disabled = false;
-      hintBtn.textContent = '💡 Hint (−15 pts)';
+      hintBtn.textContent = this.t('il_hint', {}, '💡 Hint (−15 pts)');
     }
     const giveUpBtn = document.getElementById('il-give-up');
     if (giveUpBtn) giveUpBtn.disabled = false;
@@ -108,33 +132,30 @@ const InfoLess = {
       existingDropdown.innerHTML = '';
       existingDropdown.style.display = 'none';
     }
-    
+
     document.getElementById('il-submit').onclick = () => this.submitGuess();
-    input.onkeydown = (e) => { 
-      if (e.key === 'Enter') {
+    input.onkeydown = (e) => {
+      if (e.key === 'Enter' && !e.repeat) {
         e.preventDefault();
-        this.submitGuess(); 
-      } 
+        this.submitGuess();
+      }
     };
-    
+
     document.getElementById('il-hint-btn').onclick = () => this.useHint();
     document.getElementById('il-give-up').onclick = () => this.giveUp();
-    
-    // Render category headers
+
     this.renderCategoryHeaders();
-    
-    // Clear guess grid
     document.getElementById('il-guesses-grid').innerHTML = '';
   },
-  
+
   searchAvailableCars(query) {
     if (!query || query.length < 2) return [];
-    const q = query.toLowerCase();
+    const q = normalizeText(query);
     const guessedIds = new Set(this.guesses.map(g => g.id));
     return CARS_DB
       .filter(c => !guessedIds.has(c.id))
       .map(c => `${c.make} ${c.model}`)
-      .filter(name => name.toLowerCase().includes(q))
+      .filter(name => normalizeText(name).includes(q))
       .sort()
       .slice(0, 8);
   },
@@ -145,58 +166,61 @@ const InfoLess = {
     this.CATEGORIES.forEach(cat => {
       const cell = document.createElement('div');
       cell.className = 'grid-header';
-      cell.textContent = cat.label;
+      cell.textContent = this.t(cat.i18n, {}, cat.label);
       headerRow.appendChild(cell);
     });
   },
-  
+
   submitGuess() {
     if (this.isRevealing || this.isGameOver) return;
-    
+
     const input = document.getElementById('il-car-input');
     const query = input.value.trim();
     if (!query) return;
-    
-    // Find matching car
-    const guessedCar = CARS_DB.find(c => 
-      `${c.make} ${c.model}`.toLowerCase() === query.toLowerCase() ||
-      c.model.toLowerCase() === query.toLowerCase()
+
+    const nQuery = normalizeText(query);
+    const guessedCar = CARS_DB.find(c =>
+      normalizeText(`${c.make} ${c.model}`) === nQuery ||
+      normalizeText(c.model) === nQuery
     );
-    
+
     if (!guessedCar) {
-      document.getElementById('il-feedback').textContent = '⚠️ Car not found! Pick from the autocomplete suggestions.';
-      document.getElementById('il-feedback').className = 'feedback wrong';
-      return;
-    }
-    
-    if (this.guesses.find(g => g.id === guessedCar.id)) {
-      document.getElementById('il-feedback').textContent = 'ℹ️ You already guessed this car!';
+      // Use 'info' (not 'wrong') so a typo doesn't stall Turbo Mascot
+      document.getElementById('il-feedback').textContent = this.t('il_not_found', {}, '⚠️ Car not found! Pick from the autocomplete suggestions.');
       document.getElementById('il-feedback').className = 'feedback info';
       return;
     }
-    
+
+    if (this.guesses.find(g => g.id === guessedCar.id)) {
+      document.getElementById('il-feedback').textContent = this.t('il_already_guessed', {}, 'ℹ️ You already guessed this car!');
+      document.getElementById('il-feedback').className = 'feedback info';
+      return;
+    }
+
     document.getElementById('il-feedback').textContent = '';
+    document.getElementById('il-feedback').className = 'feedback';
     this.guessCount++;
     this.guesses.push(guessedCar);
-    document.getElementById('il-guess-count').textContent = `Guesses: ${this.guessCount}`;
-    
+    this.updateHud();
+
     input.value = '';
-    
+    const dd = input.parentElement?.querySelector('.autocomplete-dropdown');
+    if (dd) dd.style.display = 'none';
+
     const isWin = guessedCar.id === this.targetCar.id;
     this.revealGuessRow(guessedCar, isWin);
   },
-  
+
   revealGuessRow(car, isWin) {
     this.isRevealing = true;
     const input = document.getElementById('il-car-input');
     input.disabled = true;
     document.getElementById('il-submit').disabled = true;
-    
+
     const grid = document.getElementById('il-guesses-grid');
     const row = document.createElement('div');
     row.className = 'guess-row';
-    
-    // Create empty cells first
+
     const cells = [];
     this.CATEGORIES.forEach(cat => {
       const cell = document.createElement('div');
@@ -205,25 +229,46 @@ const InfoLess = {
       row.appendChild(cell);
       cells.push({ cell, cat });
     });
-    
-    // Insert new row at the very top of guesses
+
     grid.insertBefore(row, grid.firstChild);
-    
-    // Sequentially reveal each cell from left to right (130ms per cell)
+
     let currentIdx = 0;
+    const revealCell = (idx) => {
+      const { cell, cat } = cells[idx];
+      const result = this.evaluateCategory(cat, car, this.targetCar);
+      cell.classList.add(result.status, 'animate-pop');
+      cell.style.opacity = '1';
+      cell.innerHTML = `<span class="cell-value">${escapeHtml(result.displayValue)}</span>
+        ${result.arrow ? `<span class="cell-arrow">${result.arrow}</span>` : ''}`;
+    };
+
+    this._flushReveal = () => {
+      while (currentIdx < cells.length) {
+        revealCell(currentIdx);
+        currentIdx++;
+      }
+    };
+
     if (this.revealInterval) clearInterval(this.revealInterval);
     this.revealInterval = setInterval(() => {
       if (currentIdx >= cells.length) {
         clearInterval(this.revealInterval);
         this.revealInterval = null;
+        this._flushReveal = null;
         this.isRevealing = false;
-        
+
         if (isWin) {
           this.isGameOver = true;
           const hintBtn = document.getElementById('il-hint-btn');
           const giveUpBtn = document.getElementById('il-give-up');
           if (hintBtn) hintBtn.disabled = true;
           if (giveUpBtn) giveUpBtn.disabled = true;
+
+          // Trigger positive feedback & Turbo Mascot boost
+          const fb = document.getElementById('il-feedback');
+          fb.textContent = `🏁 ${this.targetCar.make} ${this.targetCar.model}!`;
+          fb.className = 'feedback correct';
+
           this.winTimer = setTimeout(() => {
             this.winTimer = null;
             this.winGame();
@@ -235,27 +280,19 @@ const InfoLess = {
         }
         return;
       }
-      
-      const { cell, cat } = cells[currentIdx];
-      const result = this.evaluateCategory(cat, car, this.targetCar);
-      
-      cell.classList.add(result.status);
-      cell.classList.add('animate-pop');
-      cell.style.opacity = '1';
-      cell.innerHTML = `<span class="cell-value">${result.displayValue}</span>
-        ${result.arrow ? `<span class="cell-arrow">${result.arrow}</span>` : ''}`;
-      
+
+      revealCell(currentIdx);
       currentIdx++;
     }, 130);
   },
-  
+
   evaluateCategory(cat, guessedCar, targetCar) {
     const hasTargetEngine = targetCar.engine !== null;
     const hasGuessEngine = guessedCar.engine !== null;
 
     let displayValue = '—', status = 'wrong', arrow = '';
 
-    switch(cat.key) {
+    switch (cat.key) {
       case 'car': {
         displayValue = `${guessedCar.make} ${guessedCar.model}`;
         if (guessedCar.id === targetCar.id) status = 'correct';
@@ -349,13 +386,12 @@ const InfoLess = {
 
     return { displayValue, status, arrow };
   },
-  
+
   useHint() {
     if (this.isGameOver || !this.targetCar) return;
     const t = this.targetCar;
     const hintsPool = [];
-    
-    // Build subtle clues without giving away make/model name
+
     if (t.horsepower) {
       hintsPool.push(`🔥 Power output: It develops approximately ${Math.round(t.horsepower / 20) * 20} horsepower.`);
     }
@@ -364,17 +400,17 @@ const InfoLess = {
     }
     const decade = Math.floor(t.year / 10) * 10;
     hintsPool.push(`📅 Era: This machine was manufactured during the ${decade}s.`);
-    
+
     if (t.price) {
       if (t.price > 1000000) hintsPool.push(`💎 Market value: This is a multi-million-dollar collector piece.`);
       else if (t.price > 250000) hintsPool.push(`💰 Market value: In today's market, it is valued well above $250,000.`);
       else hintsPool.push(`🏷️ Market value: It is priced under $250,000 in today's market.`);
     }
-    
+
     if (t.doors) {
       hintsPool.push(`🚪 Configuration: It features a ${t.doors}-door ${t.bodyStyle} layout.`);
     }
-    
+
     if (t.engine) {
       hintsPool.push(`⚙️ Engine note: Powered by an engine with ${t.engine.cylinders} cylinders and ${t.engine.aspiration.toLowerCase()} induction.`);
     } else {
@@ -385,35 +421,34 @@ const InfoLess = {
       const hintBtn = document.getElementById('il-hint-btn');
       if (hintBtn) {
         hintBtn.disabled = true;
-        hintBtn.textContent = '💡 All Hints Used';
+        hintBtn.textContent = this.t('il_all_hints_used', {}, '💡 All Hints Used');
       }
       return;
     }
-    
+
     const hintText = hintsPool[this.hintsUsed];
     this.hintsUsed++;
-    document.getElementById('il-hints-count').textContent = `Hints used: ${this.hintsUsed}`;
+    this.revealedHints.push(hintText);
+    this.updateHud();
 
     if (this.hintsUsed >= hintsPool.length) {
       const hintBtn = document.getElementById('il-hint-btn');
       if (hintBtn) {
         hintBtn.disabled = true;
-        hintBtn.textContent = '💡 All Hints Used';
+        hintBtn.textContent = this.t('il_all_hints_used', {}, '💡 All Hints Used');
       }
     }
-    
+
+    // Persist ALL unlocked hints so the player can always re-read hints they paid points for!
     const hintEl = document.getElementById('il-hint-display');
-    hintEl.textContent = `💡 Hint ${this.hintsUsed}/${hintsPool.length}: ${hintText}`;
-    hintEl.style.display = 'block';
-    hintEl.className = 'hint-item animate-in';
-    
-    if (this.hintTimer) clearTimeout(this.hintTimer);
-    this.hintTimer = setTimeout(() => {
-      this.hintTimer = null;
-      hintEl.style.display = 'none';
-    }, 6000);
+    hintEl.style.display = 'flex';
+    hintEl.className = 'il-hints-stack';
+    const item = document.createElement('div');
+    item.className = 'hint-item animate-in';
+    item.textContent = `💡 Hint ${this.hintsUsed}/${hintsPool.length}: ${hintText}`;
+    hintEl.appendChild(item);
   },
-  
+
   giveUp() {
     if (this.isGameOver || !this.targetCar) return;
     this.isGameOver = true;
@@ -421,6 +456,10 @@ const InfoLess = {
     if (this.revealInterval) {
       clearInterval(this.revealInterval);
       this.revealInterval = null;
+    }
+    if (typeof this._flushReveal === 'function') {
+      this._flushReveal();
+      this._flushReveal = null;
     }
     if (this.winTimer) {
       clearTimeout(this.winTimer);
@@ -435,7 +474,7 @@ const InfoLess = {
     if (giveUpBtn) giveUpBtn.disabled = true;
 
     this.revealAnswer();
-    
+
     this.giveUpTimer = setTimeout(() => {
       this.giveUpTimer = null;
       showResultScreen({
@@ -449,27 +488,29 @@ const InfoLess = {
       });
     }, 2800);
   },
-  
+
   async revealAnswer() {
+    const run = this.runId;
     const revealEl = document.getElementById('il-answer-reveal');
     revealEl.style.display = 'block';
-    
+
     const car = this.targetCar;
     const imgUrl = await WikimediaAPI.getCarImage(car, 300);
-    
+    if (run !== this.runId) return;
+
     revealEl.innerHTML = `
       <div class="answer-reveal">
         <h3>The mystery car was:</h3>
-        ${imgUrl ? `<img src="${imgUrl}" alt="${car.make} ${car.model}" class="car-thumb" style="max-height:180px;margin:10px auto;">` : ''}
-        <h2>${car.make} ${car.model} (${car.year})</h2>
+        ${imgUrl ? `<img src="${imgUrl}" alt="${escapeHtml(car.make)} ${escapeHtml(car.model)}" class="car-thumb" style="max-height:180px;margin:10px auto;">` : ''}
+        <h2>${escapeHtml(car.make)} ${escapeHtml(car.model)} (${car.year})</h2>
       </div>
     `;
   },
-  
+
   async winGame() {
     const rawScore = Math.max(10, 100 - (this.guessCount - 1) * 10 - this.hintsUsed * 15);
     const isNewRecord = ScoreManager.setHighScore('infoless', rawScore);
-    
+
     showResultScreen({
       gameId: 'infoless',
       gameName: 'InfoLess',

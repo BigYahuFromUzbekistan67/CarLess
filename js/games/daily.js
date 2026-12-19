@@ -33,9 +33,15 @@ const DailyChallenge = {
   ptsRaf: null,
   blipTimeout: null,
   goldTimeout: null,
+  focusTimeout: null,
   countdownInterval: null,
   godRunOffset: 0,
   isGodRun: false,
+
+  t(key, vars, fallback) {
+    if (typeof I18n !== 'undefined') return I18n.t(key, vars);
+    return fallback;
+  },
 
   getTodayKey() {
     const now = new Date();
@@ -121,7 +127,13 @@ const DailyChallenge = {
     if (this.countdownInterval) clearInterval(this.countdownInterval);
     const update = () => {
       const el = document.getElementById('dc-next-countdown');
-      if (el) el.textContent = `Next Daily Drive in ${this.getTimeUntilTomorrowStr()}`;
+      if (!this.hasPlayedToday()) {
+        this.stopMidnightCountdown();
+        this.updateHomeBanner();
+        this.updateRecapReplayControls();
+        return;
+      }
+      if (el) el.textContent = this.t('daily_next_in', { time: this.getTimeUntilTomorrowStr() }, `Next Daily Drive in ${this.getTimeUntilTomorrowStr()}`);
     };
     update();
     this.countdownInterval = setInterval(update, 1000);
@@ -172,18 +184,24 @@ const DailyChallenge = {
     if (!badgeEl) return;
 
     if (this.isGodModeOn()) {
-      badgeEl.textContent = `⚡ God Mode • Unlimited New Days`;
+      badgeEl.textContent = this.t('daily_badge_god', {}, '⚡ God Mode • Unlimited New Days');
       badgeEl.classList.add('completed');
-      if (arrowEl) arrowEl.textContent = 'Drive ∞ →';
+      if (arrowEl) arrowEl.textContent = this.t('daily_arrow_god', {}, 'Drive ∞ →');
     } else if (state.lastDate === today) {
       const topSpeed = Math.round((state.lastScore || 0) / 2);
-      badgeEl.textContent = `✅ Done Today: ${state.lastScore}/${state.lastTotal} pts (${topSpeed} km/h) • 🔥 ${state.streak}d streak`;
+      badgeEl.textContent = this.t(
+        'daily_badge_done',
+        { score: state.lastScore || 0, total: state.lastTotal || this.MAX_SCORE, speed: topSpeed, streak: state.streak || 1 },
+        `✅ Done Today: ${state.lastScore}/${state.lastTotal} pts (${topSpeed} km/h) • 🔥 ${state.streak}d streak`
+      );
       badgeEl.classList.add('completed');
-      if (arrowEl) arrowEl.textContent = 'View Recap →';
+      if (arrowEl) arrowEl.textContent = this.t('daily_arrow_recap', {}, 'View Recap →');
     } else {
-      badgeEl.textContent = state.streak > 0 ? `🔥 ${state.streak}d streak • Drive Today` : '7 Gears • Drive Today';
+      badgeEl.textContent = state.streak > 0
+        ? this.t('daily_badge_streak', { streak: state.streak }, `🔥 ${state.streak}d streak • Drive Today`)
+        : this.t('daily_badge_ready', {}, '7 Gears • Drive Today');
       badgeEl.classList.remove('completed');
-      if (arrowEl) arrowEl.textContent = 'Drive →';
+      if (arrowEl) arrowEl.textContent = this.t('daily_play_arrow', {}, 'Drive →');
     }
   },
 
@@ -221,7 +239,7 @@ const DailyChallenge = {
       });
 
       input.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
+        if (e.key === 'Enter' && !e.repeat) {
           e.preventDefault();
           e.stopPropagation();
           this.submit();
@@ -251,11 +269,17 @@ const DailyChallenge = {
       }
     });
 
-    // Enter advances to the next gear once current gear is resolved
+    document.addEventListener('languageChange', () => {
+      this.updateHomeBanner();
+    });
+
+    // Enter advances to the next gear once current gear is resolved (without double-firing on focused Next button)
     document.addEventListener('keydown', (e) => {
+      if (e.repeat) return;
       const screen = document.getElementById('screen-daily');
       const recapVisible = document.getElementById('dc-recap')?.style.display !== 'none';
       if (e.key === 'Enter' && screen && screen.classList.contains('active') && this.answered && !recapVisible) {
+        if (e.target && e.target.id === 'dc-next') return; // let native button click trigger nextQuestion() once
         e.preventDefault();
         this.nextQuestion();
       }
@@ -268,6 +292,7 @@ const DailyChallenge = {
     if (this.ptsRaf) { cancelAnimationFrame(this.ptsRaf); this.ptsRaf = null; }
     if (this.blipTimeout) { clearTimeout(this.blipTimeout); this.blipTimeout = null; }
     if (this.goldTimeout) { clearTimeout(this.goldTimeout); this.goldTimeout = null; }
+    if (this.focusTimeout) { clearTimeout(this.focusTimeout); this.focusTimeout = null; }
     this.stopMidnightCountdown();
   },
 
@@ -376,17 +401,22 @@ const DailyChallenge = {
         g.appendChild(text);
 
         if (idx < total) {
-          const mFrac = (idx + 0.5) / total;
-          const mDeg = -120 + mFrac * 240;
-          const mRad = ((mDeg - 90) * Math.PI) / 180;
-          const mLine = document.createElementNS(svgNS, 'line');
-          mLine.setAttribute('x1', (110 + Math.cos(mRad) * 80).toFixed(1));
-          mLine.setAttribute('y1', (110 + Math.sin(mRad) * 80).toFixed(1));
-          mLine.setAttribute('x2', (110 + Math.cos(mRad) * 86).toFixed(1));
-          mLine.setAttribute('y2', (110 + Math.sin(mRad) * 86).toFixed(1));
-          mLine.setAttribute('stroke', isRed ? 'rgba(244,63,94,0.65)' : 'rgba(148,163,184,0.45)');
-          mLine.setAttribute('stroke-width', '1.3');
-          g.appendChild(mLine);
+          for (let sub = 1; sub <= 4; sub++) {
+            const mFrac = (idx + sub * 0.2) / total;
+            const mDeg = -120 + mFrac * 240;
+            const mRad = ((mDeg - 90) * Math.PI) / 180;
+            const isHalf = sub === 2 || sub === 3;
+            const innerR = sub === 2 ? 79 : 82;
+            const mLine = document.createElementNS(svgNS, 'line');
+            mLine.setAttribute('x1', (110 + Math.cos(mRad) * innerR).toFixed(1));
+            mLine.setAttribute('y1', (110 + Math.sin(mRad) * innerR).toFixed(1));
+            mLine.setAttribute('x2', (110 + Math.cos(mRad) * 86).toFixed(1));
+            mLine.setAttribute('y2', (110 + Math.sin(mRad) * 86).toFixed(1));
+            mLine.setAttribute('stroke', isRed ? 'rgba(244,63,94,0.68)' : (isHalf ? 'rgba(148,163,184,0.48)' : 'rgba(148,163,184,0.26)'));
+            mLine.setAttribute('stroke-width', sub === 2 ? '1.3' : '0.9');
+            mLine.setAttribute('stroke-linecap', 'round');
+            g.appendChild(mLine);
+          }
         }
       });
     };
@@ -658,14 +688,12 @@ const DailyChallenge = {
     document.getElementById('dc-input-row')?.classList.remove('corrected');
   },
 
-  // Direct exact match to the canonical display name (or simple singular/plural of display) -> submits immediately
+  // Direct exact match to canonical display OR any exact alias (or simple singular/plural) -> submits immediately
   findDirectMatch(rawInput) {
     const n = this.normalize(rawInput);
     if (!n) return null;
     return this.entries.find(en =>
-      en.normDisplay === n ||
-      en.normDisplay === n + 's' ||
-      en.normDisplay + 's' === n
+      en.norm.some(a => a === n || a === n + 's' || a + 's' === n)
     ) || null;
   },
 
@@ -907,7 +935,11 @@ const DailyChallenge = {
     document.getElementById('dc-timer-fill')?.classList.remove('warning', 'danger');
     this.startTimer();
 
-    setTimeout(() => input.focus(), 50);
+    if (this.focusTimeout) clearTimeout(this.focusTimeout);
+    this.focusTimeout = setTimeout(() => {
+      this.focusTimeout = null;
+      if (Router.currentScreen === 'screen-daily' && !this.answered) input.focus();
+    }, 50);
   },
 
   submit() {
@@ -1004,12 +1036,15 @@ const DailyChallenge = {
         justUnlockedGold = true;
       }
 
-      rrTier.textContent = pts === 100 ? '👑 REDLINE — GOLD UNLOCKED!' : tier.name.toUpperCase();
+      rrTier.textContent = pts === 100
+        ? (justUnlockedGold ? '👑 REDLINE — GOLD UNLOCKED!' : '👑 REDLINE — GOLD')
+        : tier.name.toUpperCase();
       rrTier.style.color = pts === 100 ? '#fde047' : tier.color;
       rrTier.style.borderColor = pts === 100 ? '#facc15' : tier.color;
       rrAnswer.textContent = hit.display;
       rrPts.style.color = pts === 100 ? '#fde047' : tier.color;
       rrCard.className = `round-result-card${pts === 100 ? ' rr-gold' : ''}`;
+      if (typeof TurboMascot !== 'undefined') TurboMascot.onCorrect();
     } else {
       rrTier.textContent = timedOut ? '⏱️ TIME EXPIRED' : 'STALLED';
       rrTier.style.color = '#f43f5e';
@@ -1017,6 +1052,7 @@ const DailyChallenge = {
       rrAnswer.textContent = 'No answer submitted in 25 seconds';
       rrPts.style.color = '#f43f5e';
       rrCard.className = 'round-result-card rr-miss';
+      if (typeof TurboMascot !== 'undefined') TurboMascot.onWrong();
     }
 
     // Show ONLY current round points card (full answer list comes after Gear 7!)
@@ -1065,12 +1101,17 @@ const DailyChallenge = {
 
     const nextBtn = document.getElementById('dc-next');
     nextBtn.textContent = this.currentIndex + 1 >= this.questions.length
-      ? '🏁 Cross Finish Line & See All Answers → (Enter)'
-      : `Shift to Gear ${this.currentIndex + 2} → (Enter)`;
+      ? this.t('daily_finish_btn', {}, '🏁 Cross Finish Line & See All Answers →')
+      : this.t('daily_shift_btn', { n: this.currentIndex + 2 }, `Shift to Gear ${this.currentIndex + 2} →`);
     nextBtn.style.display = 'block';
+    requestAnimationFrame(() => nextBtn.focus());
   },
 
   nextQuestion() {
+    if (!this.answered) return;
+    this.answered = false;
+    if (this.goldTimeout) { clearTimeout(this.goldTimeout); this.goldTimeout = null; }
+    if (this.ptsRaf) { cancelAnimationFrame(this.ptsRaf); this.ptsRaf = null; }
     if (typeof SoundFX !== 'undefined') SoundFX.playGearShift();
     this.currentIndex += 1;
     this.renderQuestion();

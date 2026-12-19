@@ -52,6 +52,18 @@ const PriceLess = {
       this.updateHud();
     });
 
+    // Keyboard shortcuts: Left/Up = left card, Right/Down = right card
+    window.addEventListener('keydown', (e) => {
+      if (Router.currentScreen !== 'screen-priceless' || this.isBusy || e.repeat) return;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        this.pickCar('left');
+      } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        this.pickCar('right');
+      }
+    });
+
     this.syncCurrencyButtons();
   },
 
@@ -154,7 +166,11 @@ const PriceLess = {
 
   async setupInitialCars() {
     const run = this.runId;
-    const [car1, car2] = getRandomCars(2);
+    const car1 = getRandomCar();
+    const diffPool = CARS_DB.filter(c => c.id !== car1.id && c.price !== car1.price);
+    const car2 = diffPool.length > 0
+      ? diffPool[Math.floor(Math.random() * diffPool.length)]
+      : getRandomCars(2)[1];
     this.leftCar = car1;
     this.rightCar = car2;
     this.usedCarIds = [car1.id, car2.id];
@@ -217,9 +233,12 @@ const PriceLess = {
   },
 
   pickNextCar() {
-    let available = CARS_DB.filter(c => !this.usedCarIds.includes(c.id));
+    let available = CARS_DB.filter(c => !this.usedCarIds.includes(c.id) && c.price !== this.rightCar.price);
     if (available.length === 0) {
       this.usedCarIds = [this.rightCar.id];
+      available = CARS_DB.filter(c => c.id !== this.rightCar.id && c.price !== this.rightCar.price);
+    }
+    if (available.length === 0) {
       available = CARS_DB.filter(c => c.id !== this.rightCar.id);
     }
     if (available.length === 0) return null;
@@ -251,11 +270,14 @@ const PriceLess = {
     if (isCorrect) {
       this.score++;
       this.streak++;
-      feedback.textContent = this.t(
-        'pl_correct',
-        { car: `${pickedCar.make} ${pickedCar.model}`, price: this.formatPrice(pickedCar.price) },
-        `✅ Correct! ${pickedCar.make} ${pickedCar.model} (${this.formatPrice(pickedCar.price)}) is more expensive!`
-      );
+      const isTie = pickedCar.price === otherCar.price;
+      feedback.textContent = isTie
+        ? this.t('pl_tie', { price: this.formatPrice(pickedCar.price) }, `✅ Tie! Both cars cost ${this.formatPrice(pickedCar.price)}!`)
+        : this.t(
+            'pl_correct',
+            { car: `${pickedCar.make} ${pickedCar.model}`, price: this.formatPrice(pickedCar.price) },
+            `✅ Correct! ${pickedCar.make} ${pickedCar.model} (${this.formatPrice(pickedCar.price)}) is more expensive!`
+          );
       feedback.className = 'feedback correct';
 
       if (ScoreManager.setHighScore('priceless', this.score)) {
@@ -288,14 +310,16 @@ const PriceLess = {
         // Grab existing decoded <img> from right card to move cleanly to left without re-decoding
         const existingRightImg = rightCard.querySelector('.car-img-container img');
 
-        // Measure exact horizontal distance from right card to left card so the slide is 100% physically continuous!
+        // Measure distance from right/bottom card to left/top card (supports both desktop horizontal and mobile vertical stacking!)
         const leftRect = leftCard.getBoundingClientRect();
         const rightRect = rightCard.getBoundingClientRect();
-        const deltaX = Math.round(rightRect.left - leftRect.left);
+        const isVertical = Math.abs(rightRect.left - leftRect.left) < 12 && rightRect.top > leftRect.top;
+        const deltaX = isVertical ? 0 : Math.round(rightRect.left - leftRect.left);
+        const deltaY = isVertical ? Math.round(rightRect.top - leftRect.top) : 0;
 
-        // Phase 1: Smoothly slide old left card out to the left
+        // Phase 1: Smoothly slide old left/top card out
         leftCard.style.transition = 'transform 0.55s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.45s ease';
-        leftCard.style.transform = 'translate3d(-90px, 0, 0)';
+        leftCard.style.transform = isVertical ? 'translate3d(0, -60px, 0)' : 'translate3d(-90px, 0, 0)';
         leftCard.style.opacity = '0';
 
         this.scheduleTimer(() => {
@@ -306,9 +330,9 @@ const PriceLess = {
           // Snap BOTH cards to their exact starting positions BEFORE paint (transition: none -> zero jump/flicker!)
           leftCard.style.transition = 'none';
           rightCard.style.transition = 'none';
-          leftCard.style.transform = `translate3d(${deltaX}px, 0, 0)`;
+          leftCard.style.transform = `translate3d(${deltaX}px, ${deltaY}px, 0)`;
           leftCard.style.opacity = '1';
-          rightCard.style.transform = 'translate3d(120px, 0, 0)';
+          rightCard.style.transform = isVertical ? 'translate3d(0, 80px, 0)' : 'translate3d(120px, 0, 0)';
           rightCard.style.opacity = '0';
 
           // Swap content while cards are positioned seamlessly

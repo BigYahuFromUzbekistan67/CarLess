@@ -45,6 +45,13 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
+function normalizeText(str) {
+  return String(str || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}
+
 // ============================================================
 // LOCAL IMAGE LOADER (all images pre-downloaded from Wikipedia)
 // ============================================================
@@ -248,9 +255,7 @@ const Router = {
     window.addEventListener('popstate', (e) => {
       const targetScreen = (e.state && e.state.screen) || 'screen-home';
       if (targetScreen !== this.currentScreen) {
-        if (targetScreen === 'screen-home') {
-          document.dispatchEvent(new CustomEvent('gameEnd', {}));
-        }
+        document.dispatchEvent(new CustomEvent('gameEnd', {}));
         this.show(targetScreen, {}, { skipHistory: true });
       }
     });
@@ -298,10 +303,11 @@ function showResultScreen(options) {
   const { gameId, gameName, score, maxScore, isNewRecord, message, onPlayAgain, onHome } = options;
   
   const resultScreen = document.getElementById('screen-result');
-  const pct = maxScore > 0 ? Math.round((score / maxScore) * 100) : score;
+  const hasMax = typeof maxScore === 'number' && maxScore > 0;
+  const pct = hasMax ? Math.round((score / maxScore) * 100) : null;
   
   document.getElementById('result-game-name').textContent = gameName;
-  document.getElementById('result-score').textContent = typeof maxScore === 'number' && maxScore > 0 
+  document.getElementById('result-score').textContent = hasMax 
     ? `${score} / ${maxScore}` 
     : score;
   document.getElementById('result-highscore').textContent = ScoreManager.getHighScore(gameId);
@@ -316,11 +322,17 @@ function showResultScreen(options) {
 
 function getResultMessage(pct, score) {
   const t = (key, fallback) => (typeof I18n !== 'undefined' ? I18n.t(key) : fallback);
+  if (score === 0) return t('msg_zero', "Better luck next time! Study up! 📚");
+  if (pct === null) {
+    if (score >= 15) return t('msg_perfect', "Perfect score! You're a true car enthusiast! 🏆");
+    if (score >= 8) return t('msg_excellent', "Excellent! You really know your cars! 🥇");
+    if (score >= 4) return t('msg_good', "Good job! Room for improvement though. 🥈");
+    return t('msg_not_bad', "Not bad, keep practicing! 🥉");
+  }
   if (pct === 100) return t('msg_perfect', "Perfect score! You're a true car enthusiast! 🏆");
   if (pct >= 80) return t('msg_excellent', "Excellent! You really know your cars! 🥇");
   if (pct >= 60) return t('msg_good', "Good job! Room for improvement though. 🥈");
   if (pct >= 40) return t('msg_not_bad', "Not bad, keep practicing! 🥉");
-  if (score === 0) return t('msg_zero', "Better luck next time! Study up! 📚");
   return t('msg_default', "Keep learning and try again! 🚗");
 }
 

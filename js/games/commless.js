@@ -9,11 +9,19 @@ const CommLess = {
   isPlaying: false,
   isWaitingNext: false,
   isNewRecord: false,
-  
+
+  t(key, vars, fallback) {
+    if (typeof I18n !== 'undefined') return I18n.t(key, vars);
+    return fallback;
+  },
+
   init() {
     document.addEventListener('screenChange', (e) => {
-      if (e.detail.screen === 'screen-commless' && !this.isPlaying) {
-        this.startGame();
+      if (e.detail.screen === 'screen-commless') {
+        if (!this.isPlaying) this.startGame();
+      } else {
+        this.isPlaying = false;
+        this.isWaitingNext = false;
       }
     });
 
@@ -22,17 +30,38 @@ const CommLess = {
       this.isWaitingNext = false;
     });
 
+    document.addEventListener('languageChange', () => {
+      if (Router.currentScreen === 'screen-commless' && this.currentRound) {
+        this.updateHud();
+      }
+    });
+
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && this.isWaitingNext && Router.currentScreen === 'screen-commless') {
-        e.preventDefault();
+      if (Router.currentScreen !== 'screen-commless' || e.repeat) return;
+
+      if (e.key === 'Enter' && this.isWaitingNext) {
         const nextBtn = document.getElementById('cl-next');
-        if (nextBtn && nextBtn.style.display !== 'none') {
-          nextBtn.click();
+        if (e.target === nextBtn) return; // let native button click trigger advance() once
+        e.preventDefault();
+        this.advance();
+      } else if (!this.isWaitingNext && ['1', '2', '3', '4'].includes(e.key)) {
+        const btns = document.querySelectorAll('#cl-options .option-btn');
+        const idx = parseInt(e.key, 10) - 1;
+        if (btns[idx] && !btns[idx].disabled) {
+          e.preventDefault();
+          btns[idx].click();
         }
       }
     });
   },
-  
+
+  updateHud() {
+    const scoreEl = document.getElementById('cl-score');
+    const roundEl = document.getElementById('cl-round');
+    if (scoreEl) scoreEl.textContent = this.t('hud_score', { n: this.score }, `Score: ${this.score}`);
+    if (roundEl) roundEl.textContent = this.t('hud_round_of', { n: this.totalRounds, total: RADIO_DB.length }, `Round ${this.totalRounds} / ${RADIO_DB.length}`);
+  },
+
   startGame() {
     this.isPlaying = true;
     this.isWaitingNext = false;
@@ -42,14 +71,14 @@ const CommLess = {
     this.usedIds = [];
     this.nextRound();
   },
-  
+
   nextRound() {
     this.isWaitingNext = false;
     const skipBtn = document.getElementById('cl-next');
     if (skipBtn) skipBtn.style.display = 'none';
 
     let available = RADIO_DB.filter(r => !this.usedIds.includes(r.id));
-    
+
     if (available.length === 0) {
       if (this.totalRounds > 0) {
         this.endGame();
@@ -58,70 +87,68 @@ const CommLess = {
       this.usedIds = [];
       available = RADIO_DB;
     }
-    
+
     this.currentRound = available[Math.floor(Math.random() * available.length)];
     this.usedIds.push(this.currentRound.id);
     this.totalRounds++;
-    
-    // Randomly pick template 1 or 2 (if template 2 data available)
+
     const hasTemplate2 = this.currentRound.partialQuote && this.currentRound.missingPart;
     this.currentTemplate = hasTemplate2 && Math.random() > 0.5 ? 2 : 1;
-    
+
     if (Router.currentScreen !== 'screen-commless') {
       Router.show('screen-commless');
     }
     this.renderRound();
   },
-  
+
   renderRound() {
-    document.getElementById('cl-score').textContent = `Score: ${this.score}`;
-    document.getElementById('cl-round').textContent = `Round ${this.totalRounds}`;
+    this.updateHud();
     document.getElementById('cl-feedback').textContent = '';
     document.getElementById('cl-feedback').className = 'feedback';
-    
+
+    const finishBtn = document.getElementById('cl-finish');
+    if (finishBtn) {
+      finishBtn.style.display = this.totalRounds > 1 ? 'inline-flex' : 'none';
+      finishBtn.onclick = () => this.endGame();
+    }
+
     const radio = this.currentRound;
-    
+
     if (this.currentTemplate === 1) {
-      // Template 1: Full quote, guess the driver
-      document.getElementById('cl-template-label').textContent = '🎙️ Who said this on team radio?';
+      document.getElementById('cl-template-label').textContent = this.t('cl_who_said', {}, '🎙️ Who said this on team radio?');
       document.getElementById('cl-quote').textContent = `"${radio.fullQuote}"`;
       document.getElementById('cl-context').textContent = `${radio.team} — ${radio.year}`;
-      
-      // Build options: correct driver + 3 wrong
+
       const correct = radio.correctDriver;
       const wrongOptions = radio.wrongDrivers || getWrongDriverOptions(correct, 3);
       const options = shuffle([correct, ...wrongOptions.slice(0, 3)]);
-      
+
       this.renderOptions(options, correct, (selected) => this.checkAnswerT1(selected, correct));
-      
     } else {
-      // Template 2: Incomplete quote, guess the missing part
       document.getElementById('cl-template-label').textContent = `🎙️ ${radio.driver} (${radio.team}, ${radio.year}) said...`;
-      
-      // Format quote with blank
-      const displayQuote = `"${radio.partialQuote.replace('___', '[ ??? ]')}"`;
+
+      const displayQuote = `"${radio.partialQuote.replace(/___/g, '[ ??? ]')}"`;
       document.getElementById('cl-quote').textContent = displayQuote;
-      document.getElementById('cl-context').textContent = 'What was the missing part?';
-      
+      document.getElementById('cl-context').textContent = this.t('cl_missing_prompt', {}, 'What was the missing part?');
+
       const correct = radio.missingPart;
       const wrongParts = radio.wrongParts || [];
       const options = shuffle([correct, ...wrongParts.slice(0, 3)]);
-      
+
       this.renderOptions(options, correct, (selected) => this.checkAnswerT2(selected, correct));
     }
   },
-  
+
   renderOptions(options, correct, onAnswer) {
     const container = document.getElementById('cl-options');
     container.innerHTML = '';
-    
+
     options.forEach(opt => {
       const btn = document.createElement('button');
       btn.className = 'option-btn radio-option';
       btn.textContent = opt;
       btn.addEventListener('click', () => {
         if (!btn.disabled) {
-          // Disable all
           container.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
           onAnswer(opt, btn);
         }
@@ -136,70 +163,78 @@ const CommLess = {
       });
     }
   },
-  
+
   checkAnswerT1(selected, correct) {
-    const isCorrect = selected === correct;
-    this.processAnswer(isCorrect, selected, correct);
+    this.processAnswer(selected === correct, selected, correct);
   },
-  
+
   checkAnswerT2(selected, correct) {
-    const isCorrect = selected === correct;
-    this.processAnswer(isCorrect, selected, correct);
+    this.processAnswer(selected === correct, selected, correct);
   },
-  
+
   processAnswer(isCorrect, selected, correct) {
     const feedback = document.getElementById('cl-feedback');
-    
-    // Highlight options in CommLess only
+
     document.querySelectorAll('#cl-options .option-btn').forEach(btn => {
       if (btn.textContent === correct) btn.classList.add('correct');
       else if (btn.textContent === selected && !isCorrect) btn.classList.add('wrong');
     });
-    
+
     if (isCorrect) {
       this.score++;
-      feedback.textContent = `✅ Correct! ${this.currentTemplate === 1 ? correct + ' said this.' : '"' + correct + '" was the missing word.'}`;
+      feedback.textContent = `✅ ${this.t('common_correct_short', {}, 'Correct!')} ${this.currentTemplate === 1 ? correct + ' said this.' : '"' + correct + '" was the missing word.'}`;
       feedback.className = 'feedback correct';
     } else {
-      feedback.textContent = `❌ Wrong! The answer was: "${correct}"`;
+      feedback.textContent = this.t('common_wrong_answer', { answer: correct }, `❌ Wrong! The answer was: "${correct}"`);
       feedback.className = 'feedback wrong';
     }
-    
-    document.getElementById('cl-score').textContent = `Score: ${this.score}`;
+
+    this.updateHud();
     if (ScoreManager.setHighScore('commless', this.score)) {
       this.isNewRecord = true;
     }
-    
-    // Next round or end
+
+    const finishBtn = document.getElementById('cl-finish');
+    if (finishBtn) finishBtn.style.display = 'inline-flex';
+
     this.isWaitingNext = true;
     const skipBtn = document.getElementById('cl-next');
     const isLast = this.usedIds.length >= RADIO_DB.length;
-    skipBtn.textContent = isLast ? 'Finish 🏁' : 'Next → (or press Enter)';
+    skipBtn.textContent = isLast
+      ? this.t('common_finish', {}, 'Finish 🏁')
+      : this.t('common_next', {}, 'Next →');
     skipBtn.style.display = 'block';
-    skipBtn.onclick = () => {
-      skipBtn.style.display = 'none';
-      this.isWaitingNext = false;
-      if (isLast) {
-        this.endGame();
-      } else {
-        this.nextRound();
-      }
-    };
-    skipBtn.focus();
+    skipBtn.onclick = () => this.advance();
+    requestAnimationFrame(() => skipBtn.focus());
   },
-  
+
+  advance() {
+    if (!this.isWaitingNext) return;
+    this.isWaitingNext = false;
+    const skipBtn = document.getElementById('cl-next');
+    if (skipBtn) skipBtn.style.display = 'none';
+
+    const isLast = this.usedIds.length >= RADIO_DB.length;
+    if (isLast) {
+      this.endGame();
+    } else {
+      this.nextRound();
+    }
+  },
+
   endGame() {
+    const answeredCount = this.isWaitingNext ? this.totalRounds : Math.max(this.score, this.totalRounds - 1);
     this.isPlaying = false;
     this.isWaitingNext = false;
     if (ScoreManager.setHighScore('commless', this.score)) {
       this.isNewRecord = true;
     }
-    
+
     showResultScreen({
       gameId: 'commless',
       gameName: 'CommLess',
       score: this.score,
-      maxScore: this.totalRounds,
+      maxScore: Math.max(1, answeredCount),
       isNewRecord: this.isNewRecord,
       onPlayAgain: () => Router.show('screen-commless')
     });
