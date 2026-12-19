@@ -30,7 +30,9 @@ const DailyChallenge = {
   timerRaf: null,
   timerDeadline: 0,
   revRaf: null,
+  ptsRaf: null,
   blipTimeout: null,
+  goldTimeout: null,
   countdownInterval: null,
   godRunOffset: 0,
   isGodRun: false,
@@ -263,7 +265,9 @@ const DailyChallenge = {
   stopAllTimers() {
     if (this.timerRaf) { cancelAnimationFrame(this.timerRaf); this.timerRaf = null; }
     if (this.revRaf) { cancelAnimationFrame(this.revRaf); this.revRaf = null; }
+    if (this.ptsRaf) { cancelAnimationFrame(this.ptsRaf); this.ptsRaf = null; }
     if (this.blipTimeout) { clearTimeout(this.blipTimeout); this.blipTimeout = null; }
+    if (this.goldTimeout) { clearTimeout(this.goldTimeout); this.goldTimeout = null; }
     this.stopMidnightCountdown();
   },
 
@@ -1022,14 +1026,19 @@ const DailyChallenge = {
     // Animate points counter in sync with the constant-duration gauge rev!
     const targetSpeed = (this.score / this.MAX_SCORE) * this.MAX_SPEED;
     const ptsStart = performance.now();
+    if (this.ptsRaf) cancelAnimationFrame(this.ptsRaf);
     const animPts = (now) => {
       const t = Math.min(1, (now - ptsStart) / this.REV_DURATION_MS);
       const eased = 1 - Math.pow(1 - t, 3);
       rrPts.textContent = `+${Math.round(pts * eased)}`;
-      if (t < 1) requestAnimationFrame(animPts);
-      else rrPts.textContent = `+${pts}`;
+      if (t < 1) {
+        this.ptsRaf = requestAnimationFrame(animPts);
+      } else {
+        this.ptsRaf = null;
+        rrPts.textContent = `+${pts}`;
+      }
     };
-    requestAnimationFrame(animPts);
+    this.ptsRaf = requestAnimationFrame(animPts);
 
     // Constant-duration synchronized RPM + Speedometer rev!
     this.setRpmChip(chipText, chipColor);
@@ -1042,7 +1051,9 @@ const DailyChallenge = {
 
     // If gold was already unlocked earlier, keep gold styling active; if unlocked right now, trigger golden flare mid-rev
     if (justUnlockedGold) {
-      setTimeout(() => {
+      if (this.goldTimeout) clearTimeout(this.goldTimeout);
+      this.goldTimeout = setTimeout(() => {
+        this.goldTimeout = null;
         this.applyGoldAppearance(true);
         if (typeof SoundFX !== 'undefined') SoundFX.playGoldUnlock();
       }, Math.round(this.REV_DURATION_MS * 0.65));
