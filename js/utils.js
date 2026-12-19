@@ -4,25 +4,46 @@
 // SCORE MANAGEMENT
 // ============================================================
 const ScoreManager = {
+  _readScores() {
+    try {
+      return JSON.parse(localStorage.getItem('carless_highscores') || '{}') || {};
+    } catch (_) {
+      return {};
+    }
+  },
+
   getHighScore(gameId) {
-    const scores = JSON.parse(localStorage.getItem('carless_highscores') || '{}');
+    const scores = this._readScores();
     return scores[gameId] || 0;
   },
   
   setHighScore(gameId, score) {
-    const scores = JSON.parse(localStorage.getItem('carless_highscores') || '{}');
+    const scores = this._readScores();
     if (score > (scores[gameId] || 0)) {
       scores[gameId] = score;
-      localStorage.setItem('carless_highscores', JSON.stringify(scores));
+      try {
+        localStorage.setItem('carless_highscores', JSON.stringify(scores));
+      } catch (_) {
+        // Ignore storage write errors (e.g. private mode / quota exceeded)
+      }
       return true; // new record
     }
     return false;
   },
   
   getAllHighScores() {
-    return JSON.parse(localStorage.getItem('carless_highscores') || '{}');
+    return this._readScores();
   }
 };
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 
 // ============================================================
 // LOCAL IMAGE LOADER (all images pre-downloaded from Wikipedia)
@@ -103,7 +124,7 @@ function createAutocomplete(inputEl, suggestions, onSelect) {
     }
     
     dropdown.innerHTML = matches.map(m => 
-      `<div class="autocomplete-item" data-value="${m}">${highlightMatch(m, query)}</div>`
+      `<div class="autocomplete-item" data-value="${escapeHtml(m)}">${highlightMatch(m, query)}</div>`
     ).join('');
     dropdown.style.display = 'block';
     
@@ -141,8 +162,10 @@ function createAutocomplete(inputEl, suggestions, onSelect) {
 }
 
 function highlightMatch(text, query) {
-  const regex = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
-  return text.replace(regex, '<strong>$1</strong>');
+  const safeText = escapeHtml(text);
+  const safeQuery = escapeHtml(query);
+  const regex = new RegExp(`(${safeQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+  return safeText.replace(regex, '<strong>$1</strong>');
 }
 
 // ============================================================

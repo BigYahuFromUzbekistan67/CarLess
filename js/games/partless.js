@@ -9,15 +9,19 @@ const PartLess = {
   phase: 1, // 1 = name, 2 = function
   isPlaying: false,
   isWaitingNext: false,
+  phase2Timer: null,
   
   init() {
     document.addEventListener('screenChange', (e) => {
       if (e.detail.screen === 'screen-partless' && !this.isPlaying) {
         this.startGame();
+      } else if (e.detail.screen !== 'screen-partless') {
+        this.clearTimers();
       }
     });
 
     document.addEventListener('gameEnd', () => {
+      this.clearTimers();
       this.isPlaying = false;
       this.isWaitingNext = false;
     });
@@ -33,7 +37,15 @@ const PartLess = {
     });
   },
   
+  clearTimers() {
+    if (this.phase2Timer) {
+      clearTimeout(this.phase2Timer);
+      this.phase2Timer = null;
+    }
+  },
+
   startGame() {
+    this.clearTimers();
     this.isPlaying = true;
     this.isWaitingNext = false;
     this.score = 0;
@@ -107,7 +119,12 @@ const PartLess = {
     
     this.renderOptions(options, correct, (isCorrect) => {
       // Advance to phase 2 whether correct or wrong, so user is never stuck
-      setTimeout(() => this.renderPhase2(isCorrect), 1400);
+      this.clearTimers();
+      this.phase2Timer = setTimeout(() => {
+        this.phase2Timer = null;
+        if (!this.isPlaying || Router.currentScreen !== 'screen-partless') return;
+        this.renderPhase2(isCorrect);
+      }, 1400);
     });
   },
   

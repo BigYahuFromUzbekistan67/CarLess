@@ -151,6 +151,7 @@ const TextLess = {
       input.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
           e.preventDefault();
+          e.stopPropagation();
           if (i < allInputs.length - 1) {
             allInputs[i + 1].focus();
           } else {
@@ -271,8 +272,8 @@ const TextLess = {
       tableHtml += `
         <tr>
           <td><strong>${r.num}</strong></td>
-          <td><span style="${userStyle}">${r.user}</span></td>
-          <td><strong style="color: var(--text-primary);">${r.correct}</strong></td>
+          <td><span style="${userStyle}">${escapeHtml(r.user)}</span></td>
+          <td><strong style="color: var(--text-primary);">${escapeHtml(r.correct)}</strong></td>
           <td>${icon}</td>
         </tr>
       `;

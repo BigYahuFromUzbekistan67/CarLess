@@ -8,6 +8,7 @@ const CommLess = {
   currentTemplate: null, // 1 or 2
   isPlaying: false,
   isWaitingNext: false,
+  isNewRecord: false,
   
   init() {
     document.addEventListener('screenChange', (e) => {
@@ -35,6 +36,7 @@ const CommLess = {
   startGame() {
     this.isPlaying = true;
     this.isWaitingNext = false;
+    this.isNewRecord = false;
     this.score = 0;
     this.totalRounds = 0;
     this.usedIds = [];
@@ -148,8 +150,8 @@ const CommLess = {
   processAnswer(isCorrect, selected, correct) {
     const feedback = document.getElementById('cl-feedback');
     
-    // Highlight options
-    document.querySelectorAll('.option-btn').forEach(btn => {
+    // Highlight options in CommLess only
+    document.querySelectorAll('#cl-options .option-btn').forEach(btn => {
       if (btn.textContent === correct) btn.classList.add('correct');
       else if (btn.textContent === selected && !isCorrect) btn.classList.add('wrong');
     });
@@ -164,7 +166,9 @@ const CommLess = {
     }
     
     document.getElementById('cl-score').textContent = `Score: ${this.score}`;
-    ScoreManager.setHighScore('commless', this.score);
+    if (ScoreManager.setHighScore('commless', this.score)) {
+      this.isNewRecord = true;
+    }
     
     // Next round or end
     this.isWaitingNext = true;
@@ -187,14 +191,16 @@ const CommLess = {
   endGame() {
     this.isPlaying = false;
     this.isWaitingNext = false;
-    const isNewRecord = ScoreManager.setHighScore('commless', this.score);
+    if (ScoreManager.setHighScore('commless', this.score)) {
+      this.isNewRecord = true;
+    }
     
     showResultScreen({
       gameId: 'commless',
       gameName: 'CommLess',
       score: this.score,
       maxScore: this.totalRounds,
-      isNewRecord,
+      isNewRecord: this.isNewRecord,
       onPlayAgain: () => Router.show('screen-commless')
     });
   }

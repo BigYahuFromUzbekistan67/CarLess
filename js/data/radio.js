@@ -228,10 +228,10 @@ const RADIO_DB = [
   // === NICO ROSBERG ===
   {
     id: 24, driver: "Nico Rosberg", team: "Mercedes", year: 2016,
-    fullQuote: "Valtteri, it's James. Just to let you know, you are free to race Lewis.",
+    fullQuote: "We did it! I'm world champion! Unbelievable! Thank you so much!",
     correctDriver: "Nico Rosberg",
-    wrongDrivers: ["Lewis Hamilton", "Valtteri Bottas", "James Vowles"],
-    partialQuote: "I'm world champion! Unbelievable! Thank you so much!",
+    wrongDrivers: ["Lewis Hamilton", "Valtteri Bottas", "Sebastian Vettel"],
+    partialQuote: "We did it! I'm ___! Unbelievable! Thank you so much!",
     missingPart: "world champion",
     wrongParts: ["the best", "number one", "the winner"]
   },
